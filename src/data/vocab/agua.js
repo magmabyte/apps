@@ -54,10 +54,11 @@ const R = [
   ['traje_de_bano', 'traje de baño', 'swimsuit', 'el', 'n', 4, 'Llevo un traje de baño rojo.', 'I am wearing a red swimsuit.', 'Spain: bañador. Argentina: malla. Colombia: vestido de baño.', ['bathing suit', 'bañador']],
   ['protector_solar', 'protector solar', 'sunscreen', 'el', 'n', 4, 'Hace sol: necesito protector solar.', 'It is sunny: I need sunscreen.', 'Also bloqueador (Latin America) or crema solar (Spain).', ['sunblock', 'crema solar', 'bloqueador']],
   ['oceano', 'océano', 'ocean', 'el', 'n', 4, 'El océano es muy grande.', 'The ocean is very big.', 'The accent marks the beat: o-CÉ-a-no.'],
-  ['costa', 'costa', 'coast', 'la', 'n', 4, 'Vivimos en la costa.', 'We live on the coast.', 'Costa Rica = "rich coast".'],
+  ['costa', 'costa', 'coast', 'la', 'n', 4, 'Vivimos en la costa.', 'We live on the coast.', 'Costa Rica = "rich coast".', ['shore', 'seaside']],
   ['pulpo', 'pulpo', 'octopus', 'el', 'n', 4, 'El pulpo tiene ocho brazos.', 'The octopus has eight arms.', 'Not "pulp"! Fruit pulp is pulpa.'],
   ['delfin', 'delfín', 'dolphin', 'el', 'n', 4, 'El delfín salta en el agua.', 'The dolphin jumps in the water.', 'Spanish has no ph: dolphin with an f. Plural: delfines.'],
   ['oleaje', 'oleaje', 'swell (waves)', 'el', 'n', 4, 'Hoy hay mucho oleaje.', 'There is a big swell today.', 'ola + -aje = lots of waves. Words in -aje are masculine.', ['surf', 'swell']],
+  ['salpicar', 'salpicar', 'to splash', null, 'v', 4, 'Los niños salpican en la playa.', 'The children splash on the beach.', 'sal + picar: once, to sprinkle with salt.', ['splash']],
   // Z5 Ciudad Plata: big port, city water, forecasts
   ['piscina', 'piscina', 'swimming pool', 'la', 'n', 5, 'El hotel tiene piscina.', 'The hotel has a swimming pool.', 'Mexico: alberca. Argentina: pileta. Latin for "fish pond".', ['pool', 'alberca', 'pileta']],
   ['ducha', 'ducha', 'shower', 'la', 'n', 5, 'La ducha no tiene agua caliente.', 'The shower has no hot water.', 'Mexico: regadera. To take one: ducharse.', ['regadera']],
@@ -79,12 +80,14 @@ const R = [
   ['profundo', 'profundo', 'deep', null, 'adj', 6, 'El mar era muy profundo.', 'The sea was very deep.', 'Like "profound". Also hondo. Works for deep sleep too.', ['profunda', 'hondo', 'profound']],
   ['flotar', 'flotar', 'to float', null, 'v', 6, 'Las palabras flotaban en el aire.', 'The words floated in the air.', 'float + ar. Not every verb is this kind to you!', ['float']],
   ['hundirse', 'hundirse', 'to sink', null, 'v', 6, 'El barco se hundió de noche.', 'The boat sank at night.', 'Reflexive: things sink themselves. A sunken ship: hundido.', ['sink', 'hundir']],
-  ['naufragio', 'naufragio', 'shipwreck', 'el', 'n', 6, 'Mi abuelo me contó un naufragio.', 'Grandpa told me about a shipwreck.', 'nau (as in nautical) + frag (as in fragment): broken ship.'],
+  ['naufragio', 'naufragio', 'shipwreck', 'el', 'n', 6, 'Hubo un naufragio cerca del faro.', 'There was a shipwreck near the lighthouse.', 'nau (as in nautical) + frag (as in fragment): broken ship.'],
   ['sirena', 'sirena', 'mermaid', 'la', 'n', 6, 'La sirena cantaba en la roca.', 'The mermaid sang on the rock.', 'Also an ambulance "siren": both make you turn your head.', ['siren']],
   ['arcoiris', 'arcoíris', 'rainbow', 'el', 'n', 6, 'Después de la lluvia salió un arcoíris.', 'After the rain came a rainbow.', 'arco + Iris, Greek goddess. Also «arco iris». Plural same.', ['arco iris']],
   ['relampago', 'relámpago', 'lightning', 'el', 'n', 6, 'Vi un relámpago en el cielo.', 'I saw lightning in the sky.', 'There is a LAMP inside: re-LÁMP-ago. A bolt that hits: rayo.', ['flash of lightning', 'rayo']],
   ['trueno', 'trueno', 'thunder', 'el', 'n', 6, 'El trueno despertó al niño.', 'The thunder woke the boy.', 'First relámpago (see it), then trueno (hear it).', ['thunderclap']],
   ['lagrima', 'lágrima', 'tear (crying)', 'la', 'n', 6, 'Rosa tenía una lágrima en la cara.', 'Rosa had a tear on her face.', 'A salty gota. Think "lachrymose", a fancy word for weepy.', ['tear', 'teardrop']],
   ['cascada', 'cascada', 'waterfall', 'la', 'n', 6, 'Encontramos una cascada en el bosque.', 'We found a waterfall in the forest.', 'Like "cascade". Huge ones: cataratas (Iguazú).', ['cascade', 'catarata']],
+  ['congelar', 'congelar', 'to freeze', null, 'v', 6, 'El frío congeló el lago.', 'The cold froze the lake.', 'Like "congeal". Frozen food: congelados.', ['freeze', 'helar']],
+  ['inundar', 'inundar', 'to flood', null, 'v', 6, 'La lluvia inundó las calles.', 'The rain flooded the streets.', 'Like "inundate". A flood: una inundación.', ['flood']],
 ];
 export default R.map(([id, es, en, art, pos, z, ex, exEn, note, alt]) => ({ id, es, en, art, pos, z, ex, exEn, ...(note && { note }), ...(alt && { alt }) }));

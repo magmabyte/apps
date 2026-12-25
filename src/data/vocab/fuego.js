@@ -1,7 +1,7 @@
 // FUEGO: food, drink, kitchen. {id, es, en, art, pos, z(one), ex, exEn, alt?, note?}
 export default [
   // zone 1
-  { id: 'fuego', es: 'fuego', en: 'fire', art: 'el', pos: 'n', z: 1, ex: '¡Cuidado con el fuego!', exEn: 'Careful with the fire!', note: 'Focus comes from the same word: a hearth.' },
+  { id: 'fuego', es: 'fuego', en: 'fire', art: 'el', pos: 'n', z: 1, ex: '¡Cuidado con el fuego!', exEn: 'Careful with the fire!', alt: ['blaze'], note: '"Focus" is the same word: Latin for hearth.' },
   { id: 'llama', es: 'llama', en: 'flame; llama', art: 'la', pos: 'n', z: 1, ex: 'La llama es mi amiga.', exEn: 'The llama is my friend.', alt: ['flame', 'llama'], note: 'Triple word! Animal, flame, and "she calls".' },
   { id: 'comida', es: 'comida', en: 'food', art: 'la', pos: 'n', z: 1, ex: 'La comida de Rosa es buena.', exEn: "Rosa's food is good.", alt: ['meal', 'lunch'], note: 'Also "meal". In Mexico and Spain, often lunch.' },
   { id: 'pan', es: 'pan', en: 'bread', art: 'el', pos: 'n', z: 1, ex: 'Quiero pan, por favor.', exEn: 'I want bread, please.', note: 'A panadería is where the pan lives.' },
@@ -32,6 +32,12 @@ export default [
   { id: 'azucar', es: 'azúcar', en: 'sugar', art: 'el', pos: 'n', z: 2, ex: 'Café sin azúcar, por favor.', exEn: 'Coffee without sugar, please.', note: 'El or la: both are correct. Rare!' },
   { id: 'sal', es: 'sal', en: 'salt', art: 'la', pos: 'n', z: 2, ex: 'La sopa no tiene sal.', exEn: 'The soup has no salt.', note: 'Feminine: la sal. A salary was once salt money.' },
   { id: 'rico', es: 'rico', en: 'tasty', art: null, pos: 'adj', z: 2, ex: '¡Qué rico está el pan!', exEn: 'How tasty the bread is!', alt: ['delicious', 'rich', 'rica'], note: "Also \"rich\": with money, it's a rich person." },
+  { id: 'comprar', es: 'comprar', en: 'to buy', art: null, pos: 'v', z: 2, ex: 'Quiero comprar pan y queso.', exEn: 'I want to buy bread and cheese.', alt: ['buy'], note: 'To go shopping: ir de compras.' },
+  { id: 'vender', es: 'vender', en: 'to sell', art: null, pos: 'v', z: 2, ex: '¿Vende usted manzanas?', exEn: 'Do you sell apples?', alt: ['sell'], note: 'A vendor vende.' },
+  { id: 'dinero', es: 'dinero', en: 'money', art: 'el', pos: 'n', z: 2, ex: 'No tengo mucho dinero.', exEn: "I don't have much money.", alt: ['plata', 'cash'], note: 'From the Roman denarius. Latin America: plata.' },
+  { id: 'mostrador', es: 'mostrador', en: 'counter', art: 'el', pos: 'n', z: 2, ex: 'El pan está en el mostrador.', exEn: 'The bread is on the counter.', note: 'From mostrar, to show: where goods are shown.' },
+  { id: 'barato', es: 'barato', en: 'cheap', art: null, pos: 'adj', z: 2, ex: 'El arroz es muy barato.', exEn: 'The rice is very cheap.', alt: ['inexpensive'], note: 'Changes with its noun: la fruta barata.' },
+  { id: 'caro', es: 'caro', en: 'expensive', art: null, pos: 'adj', z: 2, ex: 'El queso es muy caro.', exEn: 'The cheese is very expensive.', alt: ['dear', 'pricey'], note: 'One R! With two, carro is a car.' },
   // zone 3
   { id: 'sed', es: 'sed', en: 'thirst', art: 'la', pos: 'n', z: 3, ex: 'Tengo mucha sed.', exEn: "I'm very thirsty.", alt: ['thirsty'], note: 'You HAVE thirst in Spanish: tengo sed.' },
   { id: 'caliente', es: 'caliente', en: 'hot (to touch)', art: null, pos: 'adj', z: 3, ex: 'El té está muy caliente.', exEn: 'The tea is very hot.', alt: ['hot'], note: 'For things. Hot weather: hace calor.' },

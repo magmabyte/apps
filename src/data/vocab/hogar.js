@@ -1,7 +1,7 @@
 // HOGAR: home, family, people, clothes. {id, es, en, art, pos, z(one), ex, exEn, alt?, note?}
 export default [
   // zone 1
-  { id: 'casa', es: 'casa', en: 'house', art: 'la', pos: 'n', z: 1, ex: 'Mi casa es tu casa.', exEn: 'My house is your house.', note: '"En casa" = at home. No article needed.' },
+  { id: 'casa', es: 'casa', en: 'house', art: 'la', pos: 'n', z: 1, ex: 'Mi casa es tu casa.', exEn: 'My house is your house.', alt: ['home'], note: '"En casa" = at home. No article needed.' },
   { id: 'familia', es: 'familia', en: 'family', art: 'la', pos: 'n', z: 1, ex: 'Mi familia es grande.', exEn: 'My family is big.', note: 'One family = singular: la familia ES grande.' },
   { id: 'abuela', es: 'abuela', en: 'grandmother', art: 'la', pos: 'n', z: 1, ex: 'Mi abuela se llama Rosa.', exEn: 'My grandmother is called Rosa.', alt: ['grandma', 'granny'], note: 'Sweeter still: abuelita.' },
   { id: 'madre', es: 'madre', en: 'mother', art: 'la', pos: 'n', z: 1, ex: 'Mi madre es de aquí.', exEn: 'My mother is from here.', alt: ['mum', 'mom', 'mamá'], note: 'Speaking to her, say mamá.' },
@@ -32,12 +32,15 @@ export default [
   { id: 'caja', es: 'caja', en: 'box', art: 'la', pos: 'n', z: 2, ex: '¿Qué hay en la caja?', exEn: 'What is in the box?', note: 'In a shop, la caja is where you pay.' },
   { id: 'cuadro', es: 'cuadro', en: 'painting', art: 'el', pos: 'n', z: 2, ex: 'Hay un cuadro en la casa.', exEn: 'There is a painting in the house.', alt: ['picture'], note: 'Think of a "quadrangle" hanging on the wall.' },
   { id: 'television', es: 'televisión', en: 'television', art: 'la', pos: 'n', z: 2, ex: 'La abuela mira la televisión.', exEn: 'Grandma watches television.', alt: ['TV', 'tele'], note: 'Words in -ción and -sión are feminine.' },
+  { id: 'abrir', es: 'abrir', en: 'to open', art: null, pos: 'v', z: 2, ex: '¿Puedes abrir la ventana?', exEn: 'Can you open the window?', alt: ['open'], note: 'On doors and signs: abierto = open.' },
+  { id: 'cerrar', es: 'cerrar', en: 'to close', art: null, pos: 'v', z: 2, ex: '¿Puedes cerrar la puerta?', exEn: 'Can you close the door?', alt: ['close', 'to shut', 'shut'], note: 'E splits when stressed: yo cierro.' },
+  { id: 'dormir', es: 'dormir', en: 'to sleep', art: null, pos: 'v', z: 2, ex: 'El gato duerme en mi cama.', exEn: 'The cat sleeps on my bed.', alt: ['sleep'], note: 'O splits when stressed: duermo. Think "dormitory".' },
   // zone 3
   { id: 'hombre', es: 'hombre', en: 'man', art: 'el', pos: 'n', z: 3, ex: 'El hombre lleva un sombrero.', exEn: 'The man is wearing a hat.', note: '"¡Hombre!" is also a friendly "hey, come on!".' },
   { id: 'mujer', es: 'mujer', en: 'woman', art: 'la', pos: 'n', z: 3, ex: 'La mujer trabaja en el campo.', exEn: 'The woman works in the fields.', alt: ['wife'], note: 'Ends in -er, but it is la mujer.' },
   { id: 'gente', es: 'gente', en: 'people', art: 'la', pos: 'n', z: 3, ex: 'La gente aquí es amable.', exEn: 'The people here are kind.', note: 'Singular in Spanish: la gente ES amable.' },
   { id: 'vivir', es: 'vivir', en: 'to live', art: null, pos: 'v', z: 3, ex: 'Vivo en una casa pequeña.', exEn: 'I live in a small house.', alt: ['live'], note: 'A vivid, vivacious word: full of life.' },
-  { id: 'ropa', es: 'ropa', en: 'clothes', art: 'la', pos: 'n', z: 3, ex: 'La ropa es de muchos colores.', exEn: 'The clothes are many colours.', alt: ['clothing'], note: 'False friend: not a rope! And always singular.' },
+  { id: 'ropa', es: 'ropa', en: 'clothes', art: 'la', pos: 'n', z: 3, ex: 'Mi ropa está en la maleta.', exEn: 'My clothes are in the suitcase.', alt: ['clothing'], note: 'False friend: not a rope! And always singular.' },
   { id: 'zapato', es: 'zapato', en: 'shoe', art: 'el', pos: 'n', z: 3, ex: '¿Dónde está mi otro zapato?', exEn: 'Where is my other shoe?', note: 'Usually in pairs: los zapatos.' },
   { id: 'camisa', es: 'camisa', en: 'shirt', art: 'la', pos: 'n', z: 3, ex: 'Tu camisa es muy bonita.', exEn: 'Your shirt is very pretty.', note: 'T-shirt = camiseta, a "little shirt".' },
   { id: 'sombrero', es: 'sombrero', en: 'hat', art: 'el', pos: 'n', z: 3, ex: 'El sombrero de Inti es rojo.', exEn: "Inti's hat is red.", note: 'From sombra (shade): a hat is a shade-maker.' },
@@ -79,13 +82,14 @@ export default [
   { id: 'novio', es: 'novio', en: 'boyfriend', art: 'el', pos: 'n', z: 6, ex: 'Mi tía bailaba con su novio.', exEn: 'My aunt used to dance with her boyfriend.', alt: ['groom', 'fiancé'], note: 'Girlfriend = novia. At a wedding: groom and bride.' },
   { id: 'boda', es: 'boda', en: 'wedding', art: 'la', pos: 'n', z: 6, ex: 'Toda la isla fue a la boda.', exEn: 'The whole island went to the wedding.', alt: ['marriage'], note: 'Think of "vows": boda comes from that word.' },
   { id: 'patio', es: 'patio', en: 'courtyard', art: 'el', pos: 'n', z: 6, ex: 'Había flores en el patio.', exEn: 'There were flowers in the courtyard.', alt: ['patio'], note: 'In Andalusia, the green heart of the house.' },
+  { id: 'foto', es: 'foto', en: 'photo', art: 'la', pos: 'n', z: 6, ex: 'Encontré una foto de Mateo.', exEn: 'I found a photo of Mateo.', alt: ['picture', 'photograph'], note: 'Ends in -o but feminine: short for la fotografía.' },
   { id: 'manta', es: 'manta', en: 'blanket', art: 'la', pos: 'n', z: 6, ex: 'La abuela me dio una manta.', exEn: 'Grandma gave me a blanket.', alt: ['cobija', 'frazada'], note: 'In Latin America also: cobija, frazada.' },
   { id: 'almohada', es: 'almohada', en: 'pillow', art: 'la', pos: 'n', z: 6, ex: 'Dormí sin almohada.', exEn: 'I slept without a pillow.', alt: ['cushion'], note: 'Al- words often come from Arabic, like algebra.' },
   { id: 'cortina', es: 'cortina', en: 'curtain', art: 'la', pos: 'n', z: 6, ex: 'Abrió la cortina y vio el mar.', exEn: 'She opened the curtain and saw the sea.', note: 'Nearly the English word: cortina, curtain.' },
-  { id: 'toalla', es: 'toalla', en: 'towel', art: 'la', pos: 'n', z: 6, ex: '¿Dónde dejaste la toalla?', exEn: 'Where did you leave the towel?', note: 'Say all three beats: to-A-lla.' },
   { id: 'jabon', es: 'jabón', en: 'soap', art: 'el', pos: 'n', z: 6, ex: 'El jabón huele a flores.', exEn: 'The soap smells of flowers.', note: 'The J is a strong H: "ha-BON".' },
   { id: 'anillo', es: 'anillo', en: 'ring', art: 'el', pos: 'n', z: 6, ex: 'Encontré un anillo en la playa.', exEn: 'I found a ring on the beach.', alt: ['sortija'], note: 'A small ring... for a finger or a planet.' },
   { id: 'defender', es: 'defender', en: 'to defend', art: null, pos: 'v', z: 6, ex: 'Mi perro me defendió.', exEn: 'My dog defended me.', alt: ['defend'], note: 'E splits when stressed: yo defiendo.' },
   { id: 'morder', es: 'morder', en: 'to bite', art: null, pos: 'v', z: 6, ex: 'El perro no muerde.', exEn: "The dog doesn't bite.", alt: ['bite'], note: 'O splits when stressed: el perro muerde.' },
   { id: 'aranar', es: 'arañar', en: 'to scratch', art: null, pos: 'v', z: 6, ex: 'El gato arañó la puerta.', exEn: 'The cat scratched the door.', alt: ['scratch'], note: 'Hiding inside: araña, the spider!' },
+  { id: 'alfombra', es: 'alfombra', en: 'rug', art: 'la', pos: 'n', z: 6, ex: 'El gato dormía en la alfombra.', exEn: 'The cat was sleeping on the rug.', alt: ['carpet', 'tapete'], note: 'Another al- word from Arabic. Some fly, in stories.' },
 ];

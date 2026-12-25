@@ -5,7 +5,7 @@ const R = [
   ['planta', 'planta', 'plant', 'la', 'n', 1, 'La planta es de Rosa.', 'The plant is Rosa\'s.', 'Also the "floor" of a building: la primera planta.'],
   ['flor', 'flor', 'flower', 'la', 'n', 1, 'La flor es roja.', 'The flower is red.', 'Feminine although it ends in -or: la flor, las flores.'],
   ['arbol', 'árbol', 'tree', 'el', 'n', 1, 'El árbol es muy grande.', 'The tree is very big.', 'Arbor Day is tree day. Beat on the first part: ÁR-bol.'],
-  ['hoja', 'hoja', 'leaf', 'la', 'n', 1, 'La hoja es verde.', 'The leaf is green.', 'Silent h: O-ha. Also a "sheet" of paper, as in "foliage".', ['sheet']],
+  ['hoja', 'hoja', 'leaf', 'la', 'n', 1, 'La hoja es verde.', 'The leaf is green.', 'Silent h: O-ha. Cousin of "foliage". Also a "sheet" of paper.', ['sheet']],
   ['animal', 'animal', 'animal', 'el', 'n', 1, 'El gato es un animal.', 'The cat is an animal.', 'Same word, new music: a-ni-MAL. Plural: animales.'],
   ['jardin', 'jardín', 'garden', 'el', 'n', 1, 'La abuela está en el jardín.', 'Grandma is in the garden.', 'j is a strong h: har-DEEN. For vegetables: huerto.', ['yard']],
   ['hierba', 'hierba', 'grass', 'la', 'n', 1, 'Hay un Eco en la hierba.', 'There is an Eco in the grass.', 'Also "herb". Often said pasto or zacate in Latin America.', ['herb', 'yerba', 'pasto', 'lawn']],
@@ -29,6 +29,7 @@ const R = [
   ['rana', 'rana', 'frog', 'la', 'n', 2, 'La rana es pequeña y verde.', 'The frog is small and green.', 'Children sing «sana, sana, colita de rana» when it hurts.'],
   ['vaca', 'vaca', 'cow', 'la', 'n', 2, 'La vaca nos da leche.', 'The cow gives us milk.', 'v sounds like b: BA-ca. "Vaccine" comes from cows!'],
   ['cerdo', 'cerdo', 'pig', 'el', 'n', 2, 'El cerdo come de todo.', 'The pig eats everything.', 'Also "pork". Regional: puerco, chancho, cochino, marrano.', ['pork', 'puerco', 'chancho', 'cerda']],
+  ['cortar', 'cortar', 'to cut', null, 'v', 2, 'No cortes las flores, por favor.', "Don't cut the flowers, please.", 'A café cortado is coffee "cut" with a little milk.', ['cut']],
   // Z3 Pueblo Raíz: terraces and farm
   ['semilla', 'semilla', 'seed', 'la', 'n', 3, 'La semilla está en la tierra.', 'The seed is in the soil.', 'Think "seminar": a place where ideas are sown.'],
   ['campo', 'campo', 'countryside', 'el', 'n', 3, 'Estoy tranquilo en el campo.', 'I am calm in the countryside.', 'Also "field". You camp in the campo.', ['field', 'country']],
@@ -85,5 +86,7 @@ const R = [
   ['recoger', 'recoger', 'to pick up', null, 'v', 6, 'Recogimos naranjas toda la tarde.', 'We picked oranges all afternoon.', 'Fruit, toys, people at the station. yo recojo, with j.', ['to gather', 'to collect', 'to pick', 'pick up']],
   ['paisaje', 'paisaje', 'landscape', 'el', 'n', 6, 'El paisaje era muy bonito.', 'The landscape was very pretty.', 'From país. Words in -aje are masculine: el viaje, el mensaje.', ['scenery']],
   ['cosecha', 'cosecha', 'harvest', 'la', 'n', 6, 'Ese año la cosecha fue buena.', 'That year the harvest was good.', '«De tu propia cosecha» = something you made up yourself.', ['crop']],
+  ['brotar', 'brotar', 'to sprout', null, 'v', 6, 'La semilla brotó en primavera.', 'The seed sprouted in spring.', 'Un brote is a sprout, a bud. Water from a spring brota too.', ['sprout']],
+  ['enredar', 'enredar', 'to tangle', null, 'v', 6, 'El gato enredó la lana.', 'The cat tangled the wool.', 'Look inside: red (net). To tangle is to net something up.', ['tangle', 'to entangle']],
 ];
 export default R.map(([id, es, en, art, pos, z, ex, exEn, note, alt]) => ({ id, es, en, art, pos, z, ex, exEn, ...(note && { note }), ...(alt && { alt }) }));

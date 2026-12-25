@@ -34,9 +34,9 @@ const R = [
   // Z3 Pueblo Raíz: mountains, caves, how your body feels
   ['montana', 'montaña', 'mountain', 'la', 'n', 3, 'La montaña es muy alta.', 'The mountain is very high.', 'The US state Montana lost its ñ. «Montaña rusa»: roller coaster.'],
   ['cueva', 'cueva', 'cave', 'la', 'n', 3, 'La cueva está muy oscura.', 'The cave is very dark.', 'Do not mix up with nueva (new), which only looks similar.'],
+  ['cristal', 'cristal', 'crystal', 'el', 'n', 3, 'Hay un cristal azul en la cueva.', 'There is a blue crystal in the cave.', 'Also "glass", as in a window. A window pane: un cristal.', ['glass']],
   ['valle', 'valle', 'valley', 'el', 'n', 3, 'El río cruza el valle.', 'The river crosses the valley.', 'Masculine: el valle. The fence is la valla.'],
   ['ciudad', 'ciudad', 'city', 'la', 'n', 3, 'La ciudad está lejos.', 'The city is far away.', 'Words in -dad are feminine, like "-ty": ciudad, city.', ['town']],
-  ['escalera', 'escalera', 'stairs', 'la', 'n', 3, 'La escalera es muy larga.', 'The stairs are very long.', 'Also "ladder". Think "escalator".', ['staircase', 'ladder', 'escaleras']],
   ['tortuga', 'tortuga', 'turtle', 'la', 'n', 3, 'La tortuga es lenta y feliz.', 'The turtle is slow and happy.', 'On land or in water, Spanish uses one word for both.', ['tortoise']],
   ['corazon', 'corazón', 'heart', 'el', 'n', 3, 'Inti tiene un buen corazón.', 'Inti has a good heart.', 'Also a sweet name for someone: «Hola, corazón.»'],
   ['espalda', 'espalda', 'back (body)', 'la', 'n', 3, 'Me duele la espalda.', 'My back hurts.', 'Spanish says "the back hurts me": la espalda, not mi.', ['back']],
@@ -46,6 +46,9 @@ const R = [
   ['doler', 'doler', 'to hurt', null, 'v', 3, 'Me duelen los pies.', 'My feet hurt.', 'Works like gustar: me duele el pie, me duelen los pies.', ['hurt', 'to ache']],
   ['enfermo', 'enfermo', 'sick', null, 'adj', 3, 'Nico está enfermo hoy.', 'Nico is sick today.', 'A state: estar enfermo. In an "infirmary" you find enfermos.', ['ill', 'enferma']],
   ['medico', 'médico', 'doctor', 'el', 'n', 3, 'El médico está muy cansado.', 'The doctor is very tired.', 'To their face, say doctor or doctora. A woman: médica.', ['physician', 'médica', 'doctora', 'medic']],
+  ['golpear', 'golpear', 'to hit', null, 'v', 3, 'La piedra golpea la montaña.', 'The stone hits the mountain.', 'Un golpe is a blow, a knock', ['hit', 'to strike', 'to knock']],
+  ['tirar', 'tirar', 'to throw', null, 'v', 3, 'No tires piedras en la cueva.', "Don't throw stones in the cave.", 'Also "to pull": on a door, tire = pull', ['throw', 'to pull', 'lanzar']],
+  ['pisar', 'pisar', 'to step on', null, 'v', 3, 'La llama me pisa el pie.', 'The llama steps on my foot.', 'El piso is what you step on: the floor', ['to tread on', 'step on', 'to stomp']],
   // Z4 Bahía Ritmo: moving, resting, singing bodies
   ['hamaca', 'hamaca', 'hammock', 'la', 'n', 4, 'Duermo en la hamaca.', 'I sleep in the hammock.', 'A Taíno word that sailed from the Caribbean into English.'],
   ['hombro', 'hombro', 'shoulder', 'el', 'n', 4, 'El loro duerme en mi hombro.', 'The parrot sleeps on my shoulder.', 'One letter from hombre (man). Silent h in both.'],
@@ -63,9 +66,9 @@ const R = [
   // Z5 Ciudad Plata + Desierto Nada: the big city
   ['edificio', 'edificio', 'building', 'el', 'n', 5, 'El edificio tiene diez pisos.', 'The building has ten floors.', 'Like "edifice", but an everyday word.'],
   ['hospital', 'hospital', 'hospital', 'el', 'n', 5, '¿Cómo voy al hospital?', 'How do I get to the hospital?', 'Silent h, beat at the end: os-pi-TAL.'],
-  ['farmacia', 'farmacia', 'pharmacy', 'la', 'n', 5, 'Voy a la farmacia por pastillas.', 'I go to the pharmacy for pills.', 'Look for the green cross. ph becomes f.', ['chemist', 'drugstore']],
+  ['farmacia', 'farmacia', 'pharmacy', 'la', 'n', 5, 'Voy a la farmacia por pastillas.', 'I am going to the pharmacy for pills.', 'Look for the green cross. ph becomes f.', ['chemist', 'drugstore']],
   ['museo', 'museo', 'museum', 'el', 'n', 5, 'El museo está cerrado los lunes.', 'The museum is closed on Mondays.', 'Home of the Muses. Three beats: mu-SE-o.'],
-  ['parque', 'parque', 'park', 'el', 'n', 5, 'Vamos a caminar por el parque.', 'Let us walk through the park.', 'To park a car is aparcar (Spain) or estacionar.'],
+  ['parque', 'parque', 'park', 'el', 'n', 5, 'Vamos a caminar por el parque.', 'We are going to walk through the park.', 'To park a car is aparcar (Spain) or estacionar.'],
   ['barrio', 'barrio', 'neighbourhood', 'el', 'n', 5, 'Este barrio es muy tranquilo.', 'This neighbourhood is very quiet.', 'Any district, rich or poor. Tango was born in the barrios.', ['neighborhood', 'district', 'quarter', 'colonia']],
   ['hotel', 'hotel', 'hotel', 'el', 'n', 5, 'El hotel está cerca del puerto.', 'The hotel is near the port.', 'Silent h: o-TEL.'],
   ['estadio', 'estadio', 'stadium', 'el', 'n', 5, 'El estadio está a la izquierda.', 'The stadium is on the left.', 'e- before st, as always: es-ta-dio.'],
@@ -81,11 +84,14 @@ const R = [
   ['castillo', 'castillo', 'castle', 'el', 'n', 6, 'El rey vivía en un castillo.', 'The king lived in a castle.', 'Castilla, home of castellano, was the "land of castles".'],
   ['palacio', 'palacio', 'palace', 'el', 'n', 6, 'El palacio tenía muchas fuentes.', 'The palace had many fountains.', 'Like the Alhambra, with its water, courtyards and orange trees.'],
   ['colina', 'colina', 'hill', 'la', 'n', 6, 'Corrimos hasta la colina.', 'We ran to the hill.', 'Smaller than a montaña. Also cerro or loma.', ['cerro', 'loma']],
-  ['mundo', 'mundo', 'world', 'el', 'n', 6, 'Todo el mundo cantaba.', 'Everybody was singing.', 'todo el mundo = everybody, with a singular verb.'],
+  ['mundo', 'mundo', 'world', 'el', 'n', 6, 'Es la mejor isla del mundo.', 'It is the best island in the world.', 'todo el mundo = everybody, with a singular verb.'],
   ['cerebro', 'cerebro', 'brain', 'el', 'n', 6, 'El cerebro aprende cuando duermes.', 'The brain learns while you sleep.', 'Like "cerebral". True, too: sleep on your new words!'],
   ['sangre', 'sangre', 'blood', 'la', 'n', 6, 'Me caí y vi sangre.', 'I fell and I saw blood.', 'Feminine: la sangre. Sangría is named after its red colour.'],
   ['cicatriz', 'cicatriz', 'scar', 'la', 'n', 6, 'El pirata tenía una cicatriz.', 'The pirate had a scar.', 'z becomes c in the plural: cicatrices.'],
   ['manotazo', 'manotazo', 'slap', 'el', 'n', 6, 'El oso dio un manotazo.', 'The bear gave a swipe.', 'mano + -azo: a blow with the hand. Codazo: with the elbow.', ['swipe', 'smack', 'big slap']],
   ['pedrusco', 'pedrusco', 'rough boulder', 'el', 'n', 6, 'Un pedrusco cayó en el camino.', 'A rough boulder fell on the road.', 'piedra + -usco = big, rough, ugly stone. Also a huge jewel!', ['boulder', 'rough rock', 'big rock']],
+  ['temblar', 'temblar', 'to tremble', null, 'v', 6, 'La tierra tembló anoche.', 'The earth trembled last night.', 'E splits: tiemblo. Un temblor is a small earthquake', ['tremble', 'to shake']],
+  ['cavar', 'cavar', 'to dig', null, 'v', 6, 'El perro cavó un hoyo.', 'The dog dug a hole.', 'Think "cave" and "cavity": something dug out', ['dig']],
+  ['resistir', 'resistir', 'to resist', null, 'v', 6, 'El faro resistió la tormenta.', 'The lighthouse withstood the storm.', 'Hold on! "¡Resiste!"', ['resist', 'to endure', 'to withstand']],
 ];
 export default R.map(([id, es, en, art, pos, z, ex, exEn, note, alt]) => ({ id, es, en, art, pos, z, ex, exEn, ...(note && { note }), ...(alt && { alt }) }));
