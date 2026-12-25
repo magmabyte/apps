@@ -1,0 +1,2 @@
+export default { start: { map: 'torre_1', at: 'atras', zone: 6, lvl: 0, known: 6, sellos: 5, party: [['aguacero', 37], ['gatazo', 36], ['pedrusco', 36], ['estrella', 36], ['flor', 36], ['pimenton', 36]], flags: ['has_cuaderno', 'z6_puerta'] },
+  steps: [['talk', 'c1'], ['talk', 'c2'], ['talk', 'c3'], ['talk', 'c4'], ['use', 13, 9], ['use', 3, 11], ['use', 3, 5], ['use', 10, 4], ['use', 17, 5], ['use', 17, 11], ['talk', 'g1'], ['talk', 'g2'], ['use', 10, 2], ['use', 8, 6], ['until', 'z7_vega', ['talk', 'vega']], ['use', 14, 2], ['until', 'fin', ['talk', 'nadie']]] };

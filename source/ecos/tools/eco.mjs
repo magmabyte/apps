@@ -1,0 +1,5 @@
+// node tools/eco.mjs <artfile-basename> [name,name...]  -> out/eco_<file>.png : each row = front, front pose1, back
+import { Forge } from '../src/core/forge.js'; import { sheet, writePNG } from './png.mjs'; import fs from 'node:fs';
+const [file, only] = process.argv.slice(2); const m = (await import(`../src/data/art/${file}.js`)).default; const names = only ? only.split(',') : Object.keys(m); const S = [];
+for (const n of names) for (const [v, p] of [['front', 0], ['front', 1], ['back', 0]]) { const f = new Forge(64, 64); m[n](f, v, p); f.outline(); let minx = 64, maxx = 0, miny = 64, maxy = 0; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (f.d[(y * 64 + x) * 4 + 3]) { minx = Math.min(minx, x); maxx = Math.max(maxx, x); miny = Math.min(miny, y); maxy = Math.max(maxy, y); } console.log(n, v, p, `bbox x${minx}-${maxx} y${miny}-${maxy}`); S.push({ w: 64, h: 64, d: f.d }); }
+fs.mkdirSync('out', { recursive: true }); const s = sheet(S, names.length > 3 ? 6 : 3, names.length > 3 ? 3 : 5); const p = `out/eco_${file}${only ? '_' + names.join('-') : ''}.png`; writePNG(p, s.w, s.h, s.d); console.log(p, s.w + 'x' + s.h);
