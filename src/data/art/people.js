@@ -9,6 +9,7 @@ const HAIR = {
   short: { d: [2, '.....hhhhhh...../...hiiihhhhh..../..hiiihhhhhhH.../..hihhhhhhhhhH../..hhhhhhhhhhhH../..hhHhhhhHhhHH../..hH.HhhH..HHH../..H..........J..'],
     u: [2, '.....hhhhhh...../...hiiihhhhh..../..hiiihhhhhhhH../..hihhhhhhhhhH../..hhhhhhhhhhhH../..hhhhhhhhhhHH../..hhhhhhhhhhHH../..HhhhhhhhhHHJ../...HhHhhHhHHJ.../....JHHJHHJ.....'],
     r: [2, '.....hhhhhh...../...hhiiihhhh..../..hhiiihhhhhhH../..hhihhhhhhhhH../..hhhhhhhhhhhH../..hhhhhhhHhhHH../..hhhhhHH.HH..../..HhhhH........./..JHhH........../...JH...........'] },
+  buzz: { d: [2, '.....hhhhhh...../...hhiiHhhhh..../..hhiHhhHhhhhH../..hhhHhhhHhhHH../..hHHHHHHHHHHH../..H..........J..'], u: [2, '.....hhhhhh...../...hhiiHhhhh..../..hhiHhhHhhhhH../..hhhHhhhHhhHH../..hHhhhHhhhHhH../..hhhHhhhHhhHH../..HhhhhHhhhHHJ../...HHhhHhHHJ.../....SJHHHJS.....'], r: [2, '.....hhhhhh...../...hhiiHhhhh..../..hhiHhhHhhhhH../..hhhHhhhHhhHH../..hHhhhHHHHHH.../..hhhHhH......../..HhhhH........./...HHJ..........'] },
   messy: { d: [1, '....h..hh..h..../...hhhhhhhhhh.../..hhiiihhhhhhH../.hhiiihhhhhhhhH./..hihhhhhhhhhH../.hhhhhhhhhhhhhH./..hhHhhHhhHhHH../.hhH.hH.hH.HHHJ./..H..H..J...HJ..'],
     u: [1, '....h..hh..h..../...hhhhhhhhhh.../..hhiiihhhhhhH../.hhiiihhhhhhhhH./..hihhhhhhhhhH../.hhhhhhhhhhhhhH./..hhhhhhhhhhHH../.hhhhhhHhhhhHHJ./..HhhHhhhhHhHJ../...HHhhHhhHHJ.../....J.HJ.HJ.....'],
     r: [1, '...h..hh.h....../..hhhhhhhhhhh.../..hhiiihhhhhhhH./.hhiiihhhhhhhH../..hihhhhhhhhhhH./.hhhhhhhhhhhhH../..hhhhhhHhhHhH../.hhhhhH.HH.HH.../..HhhhH...H..J../.J.HhH........../...J.J..........'] },
@@ -18,9 +19,9 @@ const HAIR = {
   slick: { d: [2, '.....hhhhhh...../...hhhiiihhh..../..hhhhiiihhhH.../..hhhHhhhhhhHH../..hhH.sHhhhhHH../..hH.zss.HhhHH../..H.......HHHJ../..J..........J..'],
     u: [2, '.....hhhhhh...../...hhiiihhhh..../..hhiiihhhhhhH../..hhihhhhhhhhH../..hhhhhhhhhhhH../..hhhhhhhhhhHH../..hhhhhhhhhhHH../..HhhhhhhhhHHJ../...HHhhhhHHHJ.../....JJHHHJJ.....'],
     r: [2, '.....hhhhhh...../...hhiiihhhhh.../..hhiiihhhhhhH../..hihhhhhhhhhH../..hhhhhhhhHH..../..hhhhhhhH....../..hhhhhHH......./..HhhhH........./...HHJ..........'] },
-  crop: { d: [1, '......hh.hh...../....hhhhhhhh..../...hiiihhhhhH.../..hiiihhHhhhhH../..hihhhHhhhhhH../..hhhhHhhhhhHH../.hhhhhhhhhH..HH../.hhhhhhhH....H../..hhhhhhH....H../..hhhhhHH......./..HhhhHJ......../...HhH..........'],
+  crop: { d: [0, '................/......hh.hhh..../....hhiihhhhhh../...hiiihhhhhH.../..hiiihhHhhhhH../..hihhhHhhhhhHh./..hhhhHhhhhhHH../..hhhhhhhH.hHH../.hhhhhhhH....H../..hhhhhH.....H../..hhhhHJ......../..HhhhHJ........'],
     u: [1, '.....hh.hh....../....hhhhhhhh..../...hhiiihhhhh.../..hhiiihhHhhhH../..hhihhhhHhhhH../..hhhHhhhHhhhH../..hhhHhhhhHhHH../..HhhHhhhhHhHH../...HhHhHhHhHJ.../....HJHHJHJJ..../.....SSSSSS.....'],
-    r: [1, '....hh.hh......./...hhhhhhhhh..../..hhhiiihhhhhh../..hhiiihhHhhhhH./..hhihhhhHhhhhH./..hhhhhhHhhhhHH./..HhhhhhHhhhHH../...HhHH.hhhH..../...JHJ..hhH...../....J...hH....../........H.......'] },
+    r: [0, '................/....hhh.hhh...../..hhhiiihhhhh.../..hhiiihhHhhhhh../.hhihhhhHhhhhhH../..hhhhhhHhhhhHH./..hhhhhhHhhhhHH./..hhhhhHhhh.HH../.hHhhhhhhH....../..HhhhhHH......./..JHhhhHJ......./...HHHJ........./....J...........'] },
   balding: { d: [5, '..h..........H../..hh........HH../..hh........HJ../..hH........HJ../..H..........J..'],
     u: [5, '..h..........H../..hhh......HHH../..hhhhhhhhhhHH../..HhhhhhhhhHHJ../...HHhhhhHHHJ.../....JJHHHJJ.....'],
     r: [5, '..hh............/..hhhhh........./..hhhhhH......../..HhhhH........./..JHhH........../...JJ...........'] },
@@ -102,8 +103,8 @@ const HEAD = {
   r: [3, '.....sssssss..../...zzssssssss.../..zzssssssssss../..zsssssssssss../..ssssssssssss../..ssssssssssss../..sssssSssssss../..Sssssssssss.../...SsssssssS..../....SSSSSSS.....'],
 };
 const FACE = {
-  d: { std: '....wk....kw..../....we....ew..../...r........r...', soft: '................/.....k....k...../...r........r...', dot: '.....k....k...../.....k....k...../...r........r...', shut: '................/....kk....kk..../...r........r...', keen: '..........kkk.../..........ew..../................' },
-  r: { std: '.........wk...../.........we...../........r.......', soft: '................/..........k...../........r.......', dot: '..........k...../..........k...../........r.......', shut: '................/.........kk...../........r.......', keen: '.........kkk..../.........we...../................' },
+  d: { std: '....wk....kw..../....we....ew..../...r........r...', soft: '................/.....k....k...../...r........r...', dot: '.....k....k...../.....k....k...../...r........r...', shut: '................/....kk....kk..../...r........r...', keen: '.........kkkk.../..........ew..../..........ew....' },
+  r: { std: '.........wk...../.........we...../........r.......', soft: '................/..........k...../........r.......', dot: '..........k...../..........k...../........r.......', shut: '................/.........kk...../........r.......', keen: '.........kkk..../.........we...../.........we.....' },
 };
 
 function drawHead(f, L, d, fr) {
@@ -112,25 +113,30 @@ function drawHead(f, L, d, fr) {
   if (d !== 'u') {
     if (has('mustache')) st(f, 10, d === 'd' ? '.....hhhhhh...../.....H....H.....' : '.........hhhh.../.........H......');
     if (has('bigote')) st(f, 10, d === 'd' ? '......hhhh....../.....h....h.....' : '..........hhh.../.........h......');
-    if (has('pencil')) st(f, 10, d === 'd' ? '......h..h......' : '...........h....');
+    if (has('pencil')) st(f, 10, d === 'd' ? '......HHHH....../.....H....H.....' : '..........HHH.../.........H......');
     if (has('beard')) st(f, 9, d === 'd' ? '..h..........H../..hh.hhhhhh.HH../..hhhhHHHHhhHH../...hhhhhhhhHH.../....hhhhhhHJ..../.....HhhHJ.....' : '....hh........../....hhhh.hhhh.../....hhhhhHHhh.../.....hhhhhhhH.../......hhhhhH..../.......HHHJ.....');
+    if (has('barba')) st(f, 10, d === 'd' ? '..h..........H../..hhh.HHHH.hHH../...hhhhhhhhHH.../....HHHHHHHJ....' : '..hhhh........../...hhhh...HHH.../....hhhhhhhhH.../.....HHHHHHJ....');
     if (has('stubble')) st(f, 11, d === 'd' ? '...S........S.../....S.SSSS.S....' : '.......S...SS.../........SSSS....');
     if (has('freckles')) st(f, 10, d === 'd' ? '...S.S....S.S...' : '........S.S.....');
   }
   if (hr[d]) st(f, ...hr[d]);
   // eyes go over the fringe, so nobody ever loses their expression to a haircut
-  const eyes = () => { const e = FACE[d][L.face || 'std']; f.at(L.hat === 'hood' && d === 'r' ? 1 : 0, 0, () => st(f, 8, L.blush === false ? e.replace(/r/g, '.') : e, { ...LEG, w: 'sclera:3' })); if (L.mouth) { if (d === 'd') f.dot(7, 11, 'skin:1').dot(8, 11, 'skin:1'); else f.dot(11, 11, 'skin:1'); } }; if (d !== 'u' && !has('shade')) eyes();
+  const eyes = () => { const e = FACE[d][L.face || 'std']; f.at(L.hat === 'hood' && d === 'r' ? 1 : 0, 0, () => st(f, L.face === 'keen' ? 7 : 8, L.blush === false ? e.replace(/r/g, '.') : e, { ...LEG, w: 'sclera:3' })); if (L.mouth) { if (d === 'd') f.dot(7, 11, 'skin:1').dot(8, 11, 'skin:1'); else f.dot(11, 11, 'skin:1'); } }; if (d !== 'u' && !has('shade')) eyes();
   if (d !== 'u' && has('shade')) { st(f, 5, d === 'd' ? '..XXXXXXXXXXXX../..XXXXXXXXXXXX../..XXXXXXXXXXXX../..XXXXXXXXXXXX../..XXXwXXXXwXXX../..XXXXXXXXXXXX../...XXXXXXXXXX.../....XXXXXXXX....' : '..XXXXXXXXXXXX../..XXXXXXXXXXXX../..XXXXXXXXXXXX../..XXXXXXXXXXXX../..XXXXXXXXwXXX../..XXXXXXXXXXX.../...XXXXXXXXX..../....XXXXXXX.....', { X: 'dark:3', w: 'glow:3' }); }
   if (d !== 'u' && has('glasses')) st(f, 7, d === 'd' ? '...PPPP..PPPP.../..PP..PPPP..PP../...P..P..P..P.../...PPPP..PPPP...' : '........PPPP..../.....PPPp.eP..../........P.kP..../........PPPP....', { P: L.gc || 'gold:3', p: '#e8f6ff', e: 'ink:3', k: 'eye:3' });
   if (d !== 'u' && has('shades')) st(f, 8, d === 'd' ? '...kkkkkkkkkk.../....kwk..kwk....' : '.....kkkkkkkk.../.........kwk....', { k: '#2a2440', w: '#7a8ad0' });
   if (hat) { st(f, ...hat[d]); if (L.hat === 'hood' && d === 'r') eyes(); }
   if (has('headphones')) st(f, d === 'r' ? 1 : 1, d === 'r' ? '.....aaA......../......aA......../......aA......../......aA......../......aA......../......aA......../.....aaaA......./.....aqaA......./.....aaAA......./......QQ........' : '....aaaaaaaa..../..qa........aA../.qa..........aA./.a............A./................/................/.aa..........aA./.aa..........aA./.aa..........AA./.QQ..........QQ.');
   if (has('flower')) st(f, 2, d === 'r' ? '....ww........../...wggw........./...wggw........./....ww..........' : d === 'd' ? '..........ww..../.........wggw.../.........wggw.../..........ww....' : '....ww........../...wggw........./...wggw........./....ww..........', { w: L.fc || '#ff5a8a', g: '#ffe070' });
+  if (has('sunpin')) st(f, 1, d === 'r' ? '....g.........../...gwg........../....g...........' : d === 'd' ? '..........g...../.........gwg..../..........g.....' : '.....g........../....gwg........./.....g..........');
+  if (has('sprout')) st(f, 1, d === 'u' ? '...l.l........../...lL.........../....L...........' : '..........l.l.../...........Ll.../...........L....', { L: '#3f8a3c', l: '#7cd060' });
+  if (has('pen')) st(f, 2, d === 'u' ? '.b............../..b.............' : d === 'd' ? '..............b./.............b..' : '..b............./...b............', { b: '#4a5ae0' });
   if (has('bow')) st(f, 2, d === 'r' ? '..aa..a........./..aaaaa........./..Aa.AA.........' : '.........aa.aa../.........aaAaa../..........A.A...');
   if (has('earrings') && d !== 'u') { if (d === 'd') f.dot(2, 11, 'gold:4').dot(13, 11, 'gold:3'); else f.dot(6, 11, 'gold:4'); }
+  if (has('kerchief')) st(f, 2, d === 'u' ? '.....qaaaaa...../...qaaaaaaaA..../..qaaaaaaaaaAA../..aaaaaaaaaaAA..' : '.....qaaaaa...../...qaawaawaaA.../..qaaaaaaaaaAA../..aA........AA..');
   if (has('band')) st(f, 5, d === 'd' ? '..qaaaaaaaaaaA..' : d === 'u' ? '..qaaaaaaaaaaA..' : '..qaaaaaaaaaaA..');
   if (has('scarfup')) st(f, 10, d === 'u' ? '..ccccccccccCC../..CccccccccCCV../...CCCCCCCCVV.../.........cC...../.........cC...../.........CV.....' : d === 'd' ? '..xcccccccccCC../..ccccccccccCC../..CcCccccCccCV../...CCCCCCCCVV.../....cC........../....cC........../....CV..........' : '..ccccccccccxx../..cccccccccccC../..CcccCcccccC.../...CCCCCCCCV..../..cCC.........../.cCV............');
-  if (has('scarf')) st(f, 12, d === 'u' ? '...cccccccccC.../....CCCCCCCV..../.........cC...../.........CV.....' : d === 'd' ? '...xcccccccCC.../....CCCCCCCV..../.....cC........./.....cC........./.....CV.........' : '....cccccccC..../.....CCCCCC...../...cC.........../...CV...........');
+  if (has('scarf')) st(f, 12, d === 'u' ? '...cccccccccC.../....CCCCCCCV..../.........cC...../.........CV.....' : d === 'd' ? '...xcccccccCC.../....CCCCCCCV..../.....cC........./.....cC........./.....CV.........' : '....cccccccC..../.....CCCCCC...../...cC.........../...CV...........', L.scarfC ? { ...LEG, x: 'fade:4', c: 'fade:3', C: 'fade:2', V: 'fade:1' } : LEG);
 }
 
 function sleeves(L) { const c = L.sleeve === 'short' ? 1 : L.sleeve === 'none' ? 0 : 9; const m = L.sm || (L.top_s === 'overall' ? 'c' : 'top'); return { c, m }; }
@@ -182,7 +188,7 @@ const lum = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * .3 + (
 export function drawPerson(f, L, dir = 'down', frame = 0) {
   if (typeof L === 'string') L = LOOKS[L]; if (dir === 'left') { f.flipped(7.5, () => drawPerson(f, L, 'right', frame)); return; }
   const M = { skin: L.skin || SK.b, hair: L.hair || '#4a3040', top: L.top || '#d84848', bot: L.bot || '#4a5a90', a: L.a || '#d84848', c: L.c || '#f0d070', shoe: L.shoe || '#5a4048' }; for (const k in M) f.mat(k, k === 'skin' ? SKIN[M[k]] || M[k] : M[k]);
-  f.mat('white', '#f4f0ea').mat('gold', '#d89a38').mat('ink', ['#2a1c34', '#2a1c34', '#2a1c34', L.eyeInk || '#2a1c34', '#2a1c34', '#fff']).mat('paper', L.apron || '#f0e4c4').mat('dark', ['#1a1626', '#1a1626', '#1a1626', '#252036', '#1a1626', '#1a1626']).mat('glow', ['#cfd8f0', '#cfd8f0', '#cfd8f0', '#dfe6fa', '#fff', '#fff']);
+  if (L.scarfC) f.mat('fade', L.scarfC); f.mat('white', '#f4f0ea').mat('gold', '#d89a38').mat('ink', ['#2a1c34', '#2a1c34', '#2a1c34', L.eyeInk || '#2a1c34', '#2a1c34', '#fff']).mat('paper', L.apron || '#f0e4c4').mat('dark', ['#1a1626', '#1a1626', '#1a1626', '#252036', '#1a1626', '#1a1626']).mat('glow', ['#cfd8f0', '#cfd8f0', '#cfd8f0', '#dfe6fa', '#fff', '#fff']);
   f.mat('sclera', ['#fff', '#fff', '#fff', L.sclera || (lum(L.skin || SK.b) < 130 ? '#f0dccc' : '#fffaf4'), '#fff', '#fff']); const ey = L.eye || '#5a3a4a'; f.mat('eye', [ey, ey, ey, ey, ey, ey]); const bl = L.blushC || '#f08878'; f.mat('blush', [bl, bl, bl, bl, bl, bl]); f.mat('lip', ['#c83850', '#c83850', '#c83850', '#d83858', '#f06078', '#fff']);
   const d = dir === 'down' ? 'd' : dir === 'up' ? 'u' : 'r', step = frame ? 1 : 0, k = L.kid ? 2 : 0; const top = TOP[L.top_s || 'tee'], hr = HAIR[L.hs || 'short'];
   const X = (n, order) => { const e = EXTRA[n] && EXTRA[n][d]; if (e) st(f, ...e, { ...LEG, l: '#4a9a50' }); };
@@ -224,16 +230,16 @@ export const LOOKS = {
   player_e: { skin: SK.c, hair: '#2a2838', hs: 'short', top_s: 'tee', top: '#48b060', bot: '#c8a878', legs: 'shorts', shoe: '#3a4a6a', a: '#e85838', c: '#f8e8c0', sleeve: 'short', acc: ['glasses'], gc: '#4a68d8', ex: ['pack'], eye: '#4a3028' },
   player_f: { skin: SK.a, hair: '#f0d078', hs: 'long', top_s: 'hoodie', top: '#9a6ad0', bot: '#4a4668', shoe: '#f0a0b0', a: '#e87898', c: '#f8d060', ex: ['pack'], eye: '#4a6ac8' },
   // cast
-  rosa: { mouth: 1, skin: SK.b, hair: '#d8d6e4', hs: 'bun', top_s: 'tee', top: '#c8508a', bot: '#7a4a9a', a: '#c89ad8', legs: 'long', shoe: '#5a4048', apron: '#fbf3e4', ex: ['apron', 'flowers'], stoop: 1, face: 'shut', kid: 0 },
+  rosa: { mouth: 1, skin: SK.b, hair: '#d8d6e4', hs: 'bun', top_s: 'tee', top: '#c8508a', bot: '#7a4a9a', a: '#c89ad8', legs: 'long', shoe: '#5a4048', apron: '#fbf3e4', ex: ['apron', 'flowers'], acc: ['sunpin'], stoop: 1, face: 'shut', kid: 0 },
   nico: { skin: SK.c, hair: '#2e2638', hs: 'messy', top_s: 'hoodie', top: '#e03c3c', bot: '#38507a', shoe: '#f0ece4', a: '#3aa8d8', acc: ['headphones'], eye: '#7a4a28' },
-  pena: { skin: SK.b, hair: '#c86030', hs: 'curly', top_s: 'coat', top: '#f4f2f0', c: '#48a088', bot: '#5a4a7a', shoe: '#6a4838', acc: ['glasses'], gc: '#e8b040' },
+  pena: { skin: SK.b, hair: '#c86030', hs: 'curly', top_s: 'coat', top: '#f4f2f0', c: '#48a088', bot: '#5a4a7a', shoe: '#6a4838', acc: ['glasses', 'pen'], gc: '#e8b040' },
   lupe: { mouth: 1, skin: SK.d, hair: '#38242c', hs: 'pony', hat: 'bandana', a: '#e03a34', top_s: 'tee', top: '#f0ead8', sleeve: 'short', bot: '#6a3a3a', legs: 'long', apron: '#f08a3a', ex: ['apron'], held: 'ladle', eye: '#5a2a1a' },
-  inti: { skin: SK.d, hair: '#c8c4cc', hs: 'nape', hat: 'chullo', a: '#c8404a', c: '#f0b840', top_s: 'tee', top: '#5a4a6a', bot: '#6a5040', shoe: '#8a6040', ex: ['poncho'], face: 'shut', acc: ['mustache'] },
+  inti: { skin: SK.d, hair: '#c8c4cc', hs: 'nape', hat: 'chullo', a: '#c8404a', c: '#f0b840', top_s: 'tee', top: '#5a4a6a', bot: '#6a5040', shoe: '#8a6040', ex: ['poncho'], face: 'shut', acc: ['mustache', 'sprout'] },
   celia: { mouth: 1, skin: SK.e, hair: '#3a2430', hs: 'afro', acc: ['flower', 'earrings'], top_s: 'gown', top: '#ffc828', a: '#f07838', sleeve: 'none', legs: 'bare', shoe: '#f07838', eye: '#5a2a18', blushC: '#c85848' },
   astor: { skin: SK.a, hair: '#241f30', hs: 'slick', hat: 'fedora', a: '#33304a', c: '#c03048', top_s: 'suit', top: '#38344e', bot: '#33304a', shoe: '#1c1a28', ex: ['rose'], acc: ['pencil'], blush: false },
   alma: { skin: SK.a, hair: '#b0b0c4', hs: 'braid', top_s: 'robe', top: '#6a88c0', a: '#4a5a98', c: '#f0ece8', legs: 'bare', shoe: '#5a4a5a', ex: ['shawl'], face: 'shut' },
-  vega: { skin: SK.a, hair: '#dfe4f6', hs: 'crop', top_s: 'longcoat', top: '#7c8296', c: '#5a5478', bot: '#3a3a50', shoe: '#2c2a3a', acc: ['scarfup'], face: 'keen', eye: '#6a7ad8', glove: 'shoe', blush: false },
-  nadie: { skin: SK.a, hair: '#c8c8d4', hs: 'nape', hat: 'wide', a: '#4c4c60', c: '#2c2a3c', top_s: 'longcoat', top: '#6a6a7e', bot: '#3a3a4c', shoe: '#24222e', acc: ['shade'], glove: 'shoe' },
+  vega: { skin: SK.a, hair: '#dfe4f6', hs: 'crop', top_s: 'longcoat', top: '#7c8296', c: '#5a5478', bot: '#3a3a50', shoe: '#2c2a3a', acc: ['scarfup'], face: 'keen', eye: '#3f62f0', glove: 'shoe', blush: false },
+  nadie: { skin: SK.a, hair: '#c8c8d4', hs: 'nape', hat: 'wide', a: '#4c4c60', c: '#2c2a3c', top_s: 'longcoat', top: '#6a6a7e', bot: '#3a3a4c', shoe: '#24222e', acc: ['shade', 'scarf'], scarfC: '#9a96a6', glove: 'shoe' },
   mateo: { skin: SK.b, hair: '#ecebf2', hs: 'slick', top_s: 'longcoat', top: '#8a7a88', c: '#f0c050', bot: '#5a5060', shoe: '#5a4038', acc: ['mustache', 'scarf'], face: 'dot' },
   callado_m: { skin: SK.b, hair: '#5a5464', hs: 'none', hat: 'hood', top_s: 'hoodie', top: '#8e90a2', c: '#5c5670', bot: '#4c4c5e', shoe: '#34323e', acc: ['scarfup'], blush: false },
   callada_f: { skin: SK.c, hair: '#5a4458', hs: 'none', hat: 'hood', top_s: 'hoodie', top: '#a09cb0', c: '#74607e', bot: '#5a5a6c', skirt: 1, legs: 'bare', shoe: '#34323e', acc: ['scarfup'], blush: false },
@@ -241,13 +247,13 @@ export const LOOKS = {
   don_paco: { mouth: 1, skin: SK.c, hair: '#f0eef0', hs: 'short', hat: 'sailor', a: '#2f4a7a', top_s: 'stripe', top: '#3a6ab0', bot: '#38486a', shoe: '#e8b030', acc: ['beard'], face: 'dot' },
   doctora: { skin: SK.d, hair: '#3f7f92', hs: 'bun', top_s: 'coat', top: '#d8f2e8', c: '#f07078', bot: '#f07078', legs: 'bare', shoe: '#f4f0ea', acc: ['band'], a: '#f07078' },
   tendero: { skin: SK.c, hair: '#4a3028', hs: 'slick', top_s: 'shirt', top: '#f0e8d8', bot: '#5a4a40', apron: '#4a9a6a', ex: ['apron'], acc: ['bigote'], shoe: '#4a342c' },
-  tendera: { skin: SK.b, hair: '#8a4a30', hs: 'pony', top_s: 'shirt', top: '#f0d8a8', bot: '#5a5a80', a: '#4a9a6a', apron: '#4a9a6a', ex: ['apron'], shoe: '#4a342c' },
+  tendera: { skin: SK.b, hair: '#8a4a30', hs: 'pony', top_s: 'shirt', top: '#f0d8a8', bot: '#5a5a80', a: '#4a9a6a', apron: '#4a9a6a', ex: ['apron'], acc: ['kerchief'], shoe: '#4a342c' },
   // islanders
-  nino: { mouth: 1, kid: 1, skin: SK.d, hair: '#2e2430', hs: 'short', top_s: 'tee', top: '#f0a030', sleeve: 'short', bot: '#3f70b0', legs: 'shorts', shoe: '#e8e4e0' },
+  nino: { mouth: 1, kid: 1, skin: SK.d, hair: '#2e2430', hs: 'buzz', top_s: 'tee', top: '#f0a030', sleeve: 'short', bot: '#3f70b0', legs: 'shorts', shoe: '#e8e4e0' },
   nina: { mouth: 1, kid: 1, skin: SK.b, hair: '#5a3428', hs: 'twin', a: '#f05878', top_s: 'dress', top: '#f07898', legs: 'bare', shoe: '#c83a50', sleeve: 'short' },
   chico: { skin: SK.d, hair: '#3a2a30', hs: 'short', hat: 'cap', a: '#2f9a8a', c: '#f8f0e0', top_s: 'tee', top: '#f4ecd8', sleeve: 'short', bot: '#4a6aa0', shoe: '#e05a3a' },
-  chica: { skin: SK.c, hair: '#3a2438', hs: 'long', top_s: 'tee', top: '#f07060', sleeve: 'short', bot: '#4878c0', skirt: 1, legs: 'bare', shoe: '#f0ece4' },
-  hombre: { skin: SK.c, hair: '#38281f', hs: 'short', top_s: 'shirt', top: '#58a0c8', bot: '#7a6248', shoe: '#4a342c', acc: ['stubble'] },
+  chica: { skin: SK.c, hair: '#3a2438', hs: 'long', top_s: 'tee', top: '#f07060', sleeve: 'short', bot: '#4878c0', skirt: 1, legs: 'bare', shoe: '#f0ece4', a: '#f27464', acc: ['band', 'earrings'] },
+  hombre: { skin: SK.c, hair: '#38281f', hs: 'short', top_s: 'shirt', top: '#58a0c8', bot: '#7a6248', shoe: '#4a342c', acc: ['barba'] },
   mujer: { skin: SK.d, hair: '#2f2030', hs: 'bun', top_s: 'dress', top: '#a04890', a: '#f0c050', legs: 'bare', shoe: '#5a2a4a', acc: ['earrings'] },
   abuelo: { skin: SK.b, hair: '#e4e2ea', hs: 'balding', top_s: 'jacket', top: '#7a8a5a', c: '#f0e8d8', bot: '#6a5a50', shoe: '#4a3a34', acc: ['mustache'], face: 'shut', stoop: 1 },
   abuela: { mouth: 1, skin: SK.c, hair: '#cfcbd8', hs: 'bun', top_s: 'tee', top: '#4a8a98', bot: '#38607a', a: '#e8d8b0', legs: 'long', shoe: '#4a3a44', ex: ['shawl'], face: 'shut', stoop: 1 },
@@ -259,7 +265,7 @@ export const LOOKS = {
   bailarina: { skin: SK.c, hair: '#2a1f2c', hs: 'bun', acc: ['flower', 'earrings'], top_s: 'gown', top: '#d8304a', a: '#30202c', sleeve: 'none', legs: 'bare', shoe: '#30202c' },
   turista: { mouth: 1, skin: SK.a, hair: '#e0b060', hs: 'short', hat: 'visor', a: '#f07a9a', top_s: 'tee', top: '#48c0b8', sleeve: 'short', bot: '#e8d8b0', legs: 'shorts', shoe: '#a87848', acc: ['shades'], ex: ['camera'], blushC: '#f07060' },
   obrero: { skin: SK.d, hair: '#3a2a28', hs: 'short', hat: 'helmet', a: '#f8c030', c: '#e8f048', top_s: 'tee', top: '#f07830', bot: '#48587a', shoe: '#8a5a30', ex: ['hiviz'], acc: ['stubble'] },
-  policia: { skin: SK.c, hair: '#2a2430', hs: 'short', hat: 'police', a: '#3f62a8', top_s: 'shirt', top: '#4a7ac8', bot: '#2c3a5a', shoe: '#22202c', ex: ['badge', 'belt'] },
+  policia: { skin: SK.c, hair: '#2a2430', hs: 'short', hat: 'police', a: '#3f62a8', top_s: 'shirt', top: '#4a7ac8', bot: '#2c3a5a', shoe: '#22202c', ex: ['badge', 'belt'], acc: ['bigote'] },
   granjera: { skin: SK.c, hair: '#a85a2a', hs: 'braid', hat: 'straw', a: '#50a058', top_s: 'overall', c: '#e85858', bot: '#4a70b0', shoe: '#7a5038', acc: ['freckles'] },
   pastor: { skin: SK.d, hair: '#3a3038', hs: 'short', hat: 'beret', a: '#5a6a48', top_s: 'jacket', top: '#efe6d4', c: '#8a5a3a', bot: '#5a4a48', shoe: '#6a4a34', held: 'crook', sm: 'c' },
   bibliotecario: { skin: SK.e, hair: '#8a8898', hs: 'balding', top_s: 'jacket', top: '#8a5a48', c: '#d8c8a0', bot: '#4a4658', shoe: '#3a2a28', acc: ['glasses'], gc: '#e0b050', a: '#3a7a88', held: 'book' },

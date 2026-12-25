@@ -64,7 +64,7 @@ export const maps = {
       { id: 'nino2', look: 'nino', name: 'Pepe', x: 8, y: 16, dir: 'right', trainer: { team: [['piedrita', 6]], see: 4, before: '{¡Alto! ¡Tengo una piedra!|Stop! I have a stone!|3}', win: '{¡Mi piedra! ¡Mi pobre piedra!|My stone! My poor stone!|3}', after: '{Las piedras no hablan. Pero escuchan.|Stones do not talk. But they listen.|5}', reward: 40 } },
       { id: 'callado', look: 'callado_m', x: 15, y: 6, dir: 'down', unless: 'z1_callado', script: 'z1_callado_s' }, { id: 'pesc', look: 'pescador', name: 'Simón', x: 16, y: 41, dir: 'right', script: 'z1_pescador' }],
     items: [[24, 46, 'te', 1], [4, 24, 'lupa', 1], [24, 14, 'cafe', 1], [22, 29, 'caramelo', 1]],
-    spots: { sur: [13, 50, 'up'], norte: [14, 1, 'down'] }, warps: [{ x: 13, y: 51, w: 2, to: 'puerto_hola@norte' }, { x: 14, y: 0, w: 2, to: 'villa_mercado@sur' }], triggers: [{ x: 12, y: 8, w: 6, h: 1, script: 'z1_callado_s', unless: 'z1_callado', if: 'has_eco' }],
+    spots: { sur: [13, 50, 'up'], norte: [14, 1, 'down'] }, warps: [{ x: 13, y: 51, w: 2, to: 'puerto_hola@norte' }, { x: 14, y: 0, w: 2, to: 'villa_mercado@atras' }], triggers: [{ x: 12, y: 8, w: 6, h: 1, script: 'z1_callado_s', unless: 'z1_callado', if: 'has_eco' }],
     grass: [['gatito', 24, 3, 5], ['pajarito', 24, 3, 5], ['oruga', 18, 3, 5], ['pollito', 14, 3, 5], ['piedrita', 10, 4, 6], ['florecita', 8, 4, 6], ['perrito', 6, 5, 6]], night: [['aranita', 26, 4, 6], ['estrellita', 8, 5, 6]], water: [['pececito', 8, 4, 7], ['gotita', 1, 5, 6]], rate: .12,
   },
 };

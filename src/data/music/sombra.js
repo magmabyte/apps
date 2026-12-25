@@ -16,7 +16,7 @@ const torre = track({ bpm: 60, ch: [
 // MAESTRO — polished floor, incense, someone very good at something is watching you.
 const mA = 'Am | F | G | Am | Dm | Am/E | B7 | E7', mB = 'C | G/B | Dm/A | Am | F | C/E | Dm7 | E7', mP = [mA, mB, mA].join(' | ');
 const mAm = 'o5 l8 a2 r16 a16 b16 >c16 d c | c4. <a f2 | b2 r16 g16 a16 b16 >c <b | >c16 <b16 a a2 r4 | >d2 r16 d16 e16 f16 e d | c4. <a e2 | f+4 a4 b4 >d+4 | e2. r4';
-const mBm = 'o6 l8 c2 <g4 e4 | b2 g4 d4 | a4. g f4 d4 | e2. c4 | f4 a4 >c4 <a4 | g4. e c4 e4 | f4 a4 >d4 c4 | <b4 a4 g+2';
+const mBm = 'o6 l8 c2 <g4 e4 | b2 g4 d4 | a4. g f4 d4 | e2. c4 | f4 a4 >c4 <a4 | g4. e c4 e4 | f4 a4 >d4 c4 | <b4. a g+2';
 const maestro = track({ bpm: 102, ch: [
   { i: 'pulse50', v: .46, n: seq(mAm, vol(mBm, .5), mAm) },
   { i: 'flute', v: .36, pan: .2, n: seq(R(8), mBm, 'o5 l8 e2 e4 g4 | a2 f4 c4 | g4. d <b4 >d4 | e2 >c4 <b4 | f2 a4 >d4 | c2 e4 c4 | <f+2 a4 f+4 | g+4 b4 >d4 <b4') },

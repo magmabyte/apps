@@ -22,7 +22,7 @@ export const RUTA_P = 'C | G/B | Am | F | C/E | F | Dm7 | G7', RUTA_P2 = 'C | G/
 const r6 = 'o5 l8 c4. g g4 e f | g4 b4 a g f d | e4. a a4 g e | f2 r c f a | g4. e c4 e g | a4 >c4 <a g f e';
 export const RUTA = seq(r6, 'o5 l8 d4. e f g a f | g2. r4'), RUTA2 = seq(r6, 'o5 l8 d4 f a g4 b4 | >c2. r4');
 const rB = 'F | G | Em | Am | F | G | C | C7', rC = 'Am | Am/G | F | C/E | Dm7 | Am/C | D7/F+ | G7';
-const rBm = 'o5 l8 a4. g a4 >c4 | <b4. a g4 d4 | b4. g e4 g4 | a2. g a | a4. b >c4 <a4 | b4. >c d4 <b4 | >c4. <g e g >c d | e2 <b-4 g4';
+const rBm = 'o5 l8 f4. >c c4 <a b | >d4. <b g4 r g | e4. b b4 g a | >c4. <a e4 r e | f4. >c c4 d e | d4. <b g4 b >d | e4. c <g4 >c e | e4 c4 <b-4 g4';
 const rCm = 'o5 l8 a4. e e4 d e | c4. <a a4 b >c | f4. c c4 <a >c | e2 r e f g | a4. f d4 f a | >c4. <a e4 a >c< | a4 f+4 d4 e f+ | g4 g g g4 r <g';
 const rP = [RUTA_P, RUTA_P2, rB, rC, RUTA_P2].join(' | ');
 const ruta1 = track({ bpm: 148, ch: [
