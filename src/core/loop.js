@@ -25,7 +25,7 @@ async function frame(now) {
     if (L.paused && !L.bot) { acc = 0; draw(); return; } acc += dt * L.turbo; let n = 0;
     while (acc >= 16.6 && n < Math.max(4, L.turbo * 2)) {
       acc -= 16.6; n++; L.t++; I.step(); for (const u of L.up) try { u(L.t); } catch (e) { if (!broken.has(u)) { broken.add(u); console.error('update', e); } }
-      if (!(I.typing && (I.pad && L.t % 3 || I.touch && L.t % 10 < 3))) { const w = waiters; waiters = []; for (const r of w) r(); await macro(); } I.end(); // spelling with a gamepad: clocks run at a third of the speed; on a phone at 70 %
+      if (!(I.typing && (I.pad && L.t % 3 || I.hush || I.touch && L.t % 10 < 3))) { const w = waiters; waiters = []; for (const r of w) r(); await macro(); } I.end(); // spelling with a gamepad: clocks run at a third of the speed; on a phone at 70 %, and they wait until the phone's keyboard is open
     }
     if (n >= 4 && L.turbo === 1) acc = 0; if (n) draw();
     if (L.turbo === 1) { const lim = L.fade > .98 ? 40 : 8; let k = 0; const quiet = L.fade > .98 || !L.calm || L.calm(); const job = () => { if (quiet) return L.idle.shift(); const i = L.idle.findIndex(j => !j.heavy); return i < 0 ? null : L.idle.splice(i, 1)[0]; }; let f; while (L.idle.length && (k++ === 0 && performance.now() - now < 11 || performance.now() - now < lim) && (f = job())) { try { f(); } catch (e) { console.warn('idle', e); } } } // bake future sprites in the time left over
