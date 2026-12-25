@@ -18,7 +18,7 @@ noscript{line-height:1.4}
 <main id="game" aria-label="ECOS game screen. Keyboard: arrows or WASD to move, Enter to confirm, X to go back or open the menu, C to flip subtitles."></main>
 <noscript>This game needs JavaScript.</noscript>
 
-<script>window.VOICE_INDEX={};</script>
+<script>window.VOICE_INDEX={"1dznff415zs5vo":["w1",0,3360],"11ht83n1o6silb":["x1",0,7104],"1i5rb7r1tbyl8b":["w1",3360,4992],"1317ata1uv7waq":["x1",7104,5760],"1i7rsvyehmsle":["w1",8352,3936],"5r9dxa1fptyc2":["x1",12864,7104],"1husgzjqa89yz":["w1",12288,3456],"s75fis14czok0":["x1",19968,5376],"1kyqdom1yplze":["w1",15744,3360],"10894s51j99qt":["x1",25344,7392],"1capug93umyvx":["w1",19104,3552],"u3d5l07o9n7s":["x1",32736,5280],"1a9mb416r416g":["w1",22656,4896],"13rukzrnalgwb":["x1",38016,5664],"a8r7dm12lfdeu":["w1",27552,3744],"nj440991ryvt":["x1",43680,8064],"uohncr70bh6v":["w1",31296,4128],"1g9yrlg56ktig":["x1",51744,5856],"1kyqb2fmsnz57":["w1",35424,3840],"4skd19otpwvx":["x1",57600,5760]};</script>
 <script>
 (() => {
   var __defProp = Object.defineProperty;
@@ -816,6 +816,19 @@ noscript{line-height:1.4}
   });
 
   // src/core/loop.js
+  var loop_exports = {};
+  __export(loop_exports, {
+    E: () => E,
+    L: () => L,
+    fade: () => fade,
+    flash: () => flash,
+    layer: () => layer,
+    shake: () => shake,
+    start: () => start,
+    tick: () => tick,
+    tween: () => tween,
+    wait: () => wait
+  });
   async function wait(ms) {
     let n = Math.max(1, Math.round(ms * 0.06));
     while (n--) await tick();
@@ -1414,7 +1427,27 @@ noscript{line-height:1.4}
       q2 += d * 0.85;
     }
   }
+  function speak(key, o) {
+    const q2 = said.get(key);
+    if (!q2 || !SV || !A.vol.voice || !ac) return 0;
+    try {
+      stopVoice();
+      const u = new SpeechSynthesisUtterance(q2[1].replace(/[«»]/g, "").replace(/^…\s*/, ""));
+      u.voice = SV[0];
+      u.lang = SV[0].lang;
+      u.pitch = PITCH[q2[0]] || 1;
+      u.rate = (q2[0] === "word" ? 0.85 : 0.95) * Math.min(1.1, o.rate || 1);
+      u.volume = Math.min(1, A.vol.voice);
+      syn.speak(u);
+      const d = q2[1].length * 0.07 + 0.4;
+      dip(0.4, d);
+      return d;
+    } catch {
+      return 0;
+    }
+  }
   function stopVoice() {
+    if (syn?.speaking) syn.cancel();
     if (vs) {
       try {
         vs.stop();
@@ -1425,6 +1458,7 @@ noscript{line-height:1.4}
   }
   async function voice(key, o = {}) {
     const ix = A.voiceIdx[key];
+    if (!ix) return speak(key, o);
     if (!ix || !ac || !A.vol.voice) return 0;
     try {
       let buf = clips.get(key);
@@ -1450,7 +1484,7 @@ noscript{line-height:1.4}
       return 0;
     }
   }
-  var A, ac, mus, sfx, voi, noise, duck, midi, waves, INST, parsed, prep, SFX, vkey, packs, vs, clips, pack, hasVoice, speaking;
+  var A, ac, mus, sfx, voi, noise, duck, midi, waves, INST, parsed, prep, SFX, vkey, packs, vs, clips, pack, said, PITCH, SV, syn, findVoices, hasVoice, speaking;
   var init_audio = __esm({
     "src/core/audio.js"() {
       init_mml();
@@ -1542,11 +1576,16 @@ noscript{line-height:1.4}
       vkey = (who, s5) => {
         let h1 = 3735928559, h2 = 1103547991;
         for (const c of who + "|" + s5) {
-          const k2 = c.codePointAt(0);
-          h1 = Math.imul(h1 ^ k2, 2654435761);
-          h2 = Math.imul(h2 ^ k2, 1597334677);
+          const k3 = c.codePointAt(0);
+          h1 = Math.imul(h1 ^ k3, 2654435761);
+          h2 = Math.imul(h2 ^ k3, 1597334677);
         }
-        return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
+        const k2 = (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
+        if (!said.has(k2)) {
+          if (said.size > 4e3) said.clear();
+          said.set(k2, [who, s5]);
+        }
+        return k2;
       };
       packs = {};
       A.loadPack = null;
@@ -1560,8 +1599,23 @@ noscript{line-height:1.4}
         if (A.loadPack) pack(p).catch(() => {
         });
       };
-      hasVoice = (k2) => !!A.voiceIdx[k2] && !!A.loadPack;
-      speaking = () => !!vs;
+      said = /* @__PURE__ */ new Map();
+      PITCH = { rosa: 1.25, nico: 1.15, pena: 1.2, lupe: 1.1, inti: 0.7, celia: 1.3, astor: 0.8, alma: 1.05, vega: 1.1, nadie: 0.55, mateo: 0.65, callado_m: 0.75, callada_f: 1.1, don_paco: 0.65, tomas: 1.6, nino: 1.6, nina: 1.7, eco: 1.5, call: 1.3 };
+      SV = null;
+      syn = typeof speechSynthesis === "undefined" ? null : speechSynthesis;
+      findVoices = () => {
+        try {
+          const v = syn.getVoices().filter((v2) => /^es/i.test(v2.lang));
+          if (v.length) SV = v.sort((a, b) => /MX|US|419/.test(b.lang) - /MX|US|419/.test(a.lang) || /natural|google|premium|enhanced/i.test(b.name) - /natural|google|premium|enhanced/i.test(a.name));
+        } catch {
+        }
+      };
+      if (syn) {
+        findVoices();
+        syn.addEventListener?.("voiceschanged", findVoices);
+      }
+      hasVoice = (k2) => !!A.voiceIdx[k2] && !!A.loadPack || !!(SV && said.has(k2) && A.vol.voice);
+      speaking = () => !!vs || !!syn?.speaking;
     }
   });
 
@@ -1572,15 +1626,16 @@ noscript{line-height:1.4}
     if (d !== "u") {
       if (has2("mustache")) st(f, 10, d === "d" ? ".....hhhhhh...../.....H....H....." : ".........hhhh.../.........H......");
       if (has2("bigote")) st(f, 10, d === "d" ? "......hhhh....../.....h....h....." : "..........hhh.../.........h......");
-      if (has2("pencil")) st(f, 10, d === "d" ? "......h..h......" : "...........h....");
+      if (has2("pencil")) st(f, 10, d === "d" ? "......HHHH....../.....H....H....." : "..........HHH.../.........H......");
       if (has2("beard")) st(f, 9, d === "d" ? "..h..........H../..hh.hhhhhh.HH../..hhhhHHHHhhHH../...hhhhhhhhHH.../....hhhhhhHJ..../.....HhhHJ....." : "....hh........../....hhhh.hhhh.../....hhhhhHHhh.../.....hhhhhhhH.../......hhhhhH..../.......HHHJ.....");
+      if (has2("barba")) st(f, 10, d === "d" ? "..h..........H../..hhh.HHHH.hHH../...hhhhhhhhHH.../....HHHHHHHJ...." : "..hhhh........../...hhhh...HHH.../....hhhhhhhhH.../.....HHHHHHJ....");
       if (has2("stubble")) st(f, 11, d === "d" ? "...S........S.../....S.SSSS.S...." : ".......S...SS.../........SSSS....");
       if (has2("freckles")) st(f, 10, d === "d" ? "...S.S....S.S..." : "........S.S.....");
     }
     if (hr[d]) st(f, ...hr[d]);
     const eyes = () => {
       const e = FACE[d][L2.face || "std"];
-      f.at(L2.hat === "hood" && d === "r" ? 1 : 0, 0, () => st(f, 8, L2.blush === false ? e.replace(/r/g, ".") : e, { ...LEG, w: "sclera:3" }));
+      f.at(L2.hat === "hood" && d === "r" ? 1 : 0, 0, () => st(f, L2.face === "keen" ? 7 : 8, L2.blush === false ? e.replace(/r/g, ".") : e, { ...LEG, w: "sclera:3" }));
       if (L2.mouth) {
         if (d === "d") f.dot(7, 11, "skin:1").dot(8, 11, "skin:1");
         else f.dot(11, 11, "skin:1");
@@ -1598,14 +1653,18 @@ noscript{line-height:1.4}
     }
     if (has2("headphones")) st(f, d === "r" ? 1 : 1, d === "r" ? ".....aaA......../......aA......../......aA......../......aA......../......aA......../......aA......../.....aaaA......./.....aqaA......./.....aaAA......./......QQ........" : "....aaaaaaaa..../..qa........aA../.qa..........aA./.a............A./................/................/.aa..........aA./.aa..........aA./.aa..........AA./.QQ..........QQ.");
     if (has2("flower")) st(f, 2, d === "r" ? "....ww........../...wggw........./...wggw........./....ww.........." : d === "d" ? "..........ww..../.........wggw.../.........wggw.../..........ww...." : "....ww........../...wggw........./...wggw........./....ww..........", { w: L2.fc || "#ff5a8a", g: "#ffe070" });
+    if (has2("sunpin")) st(f, 1, d === "r" ? "....g.........../...gwg........../....g..........." : d === "d" ? "..........g...../.........gwg..../..........g....." : ".....g........../....gwg........./.....g..........");
+    if (has2("sprout")) st(f, 1, d === "u" ? "...l.l........../...lL.........../....L..........." : "..........l.l.../...........Ll.../...........L....", { L: "#3f8a3c", l: "#7cd060" });
+    if (has2("pen")) st(f, 2, d === "u" ? ".b............../..b............." : d === "d" ? "..............b./.............b.." : "..b............./...b............", { b: "#4a5ae0" });
     if (has2("bow")) st(f, 2, d === "r" ? "..aa..a........./..aaaaa........./..Aa.AA........." : ".........aa.aa../.........aaAaa../..........A.A...");
     if (has2("earrings") && d !== "u") {
       if (d === "d") f.dot(2, 11, "gold:4").dot(13, 11, "gold:3");
       else f.dot(6, 11, "gold:4");
     }
+    if (has2("kerchief")) st(f, 2, d === "u" ? ".....qaaaaa...../...qaaaaaaaA..../..qaaaaaaaaaAA../..aaaaaaaaaaAA.." : ".....qaaaaa...../...qaawaawaaA.../..qaaaaaaaaaAA../..aA........AA..");
     if (has2("band")) st(f, 5, d === "d" ? "..qaaaaaaaaaaA.." : d === "u" ? "..qaaaaaaaaaaA.." : "..qaaaaaaaaaaA..");
     if (has2("scarfup")) st(f, 10, d === "u" ? "..ccccccccccCC../..CccccccccCCV../...CCCCCCCCVV.../.........cC...../.........cC...../.........CV....." : d === "d" ? "..xcccccccccCC../..ccccccccccCC../..CcCccccCccCV../...CCCCCCCCVV.../....cC........../....cC........../....CV.........." : "..ccccccccccxx../..cccccccccccC../..CcccCcccccC.../...CCCCCCCCV..../..cCC.........../.cCV............");
-    if (has2("scarf")) st(f, 12, d === "u" ? "...cccccccccC.../....CCCCCCCV..../.........cC...../.........CV....." : d === "d" ? "...xcccccccCC.../....CCCCCCCV..../.....cC........./.....cC........./.....CV........." : "....cccccccC..../.....CCCCCC...../...cC.........../...CV...........");
+    if (has2("scarf")) st(f, 12, d === "u" ? "...cccccccccC.../....CCCCCCCV..../.........cC...../.........CV....." : d === "d" ? "...xcccccccCC.../....CCCCCCCV..../.....cC........./.....cC........./.....CV........." : "....cccccccC..../.....CCCCCC...../...cC.........../...CV...........", L2.scarfC ? { ...LEG, x: "fade:4", c: "fade:3", C: "fade:2", V: "fade:1" } : LEG);
   }
   function sleeves(L2) {
     const c = L2.sleeve === "short" ? 1 : L2.sleeve === "none" ? 0 : 9;
@@ -1678,6 +1737,7 @@ noscript{line-height:1.4}
     }
     const M3 = { skin: L2.skin || SK.b, hair: L2.hair || "#4a3040", top: L2.top || "#d84848", bot: L2.bot || "#4a5a90", a: L2.a || "#d84848", c: L2.c || "#f0d070", shoe: L2.shoe || "#5a4048" };
     for (const k3 in M3) f.mat(k3, k3 === "skin" ? SKIN[M3[k3]] || M3[k3] : M3[k3]);
+    if (L2.scarfC) f.mat("fade", L2.scarfC);
     f.mat("white", "#f4f0ea").mat("gold", "#d89a38").mat("ink", ["#2a1c34", "#2a1c34", "#2a1c34", L2.eyeInk || "#2a1c34", "#2a1c34", "#fff"]).mat("paper", L2.apron || "#f0e4c4").mat("dark", ["#1a1626", "#1a1626", "#1a1626", "#252036", "#1a1626", "#1a1626"]).mat("glow", ["#cfd8f0", "#cfd8f0", "#cfd8f0", "#dfe6fa", "#fff", "#fff"]);
     f.mat("sclera", ["#fff", "#fff", "#fff", L2.sclera || (lum(L2.skin || SK.b) < 130 ? "#f0dccc" : "#fffaf4"), "#fff", "#fff"]);
     const ey = L2.eye || "#5a3a4a";
@@ -1753,6 +1813,7 @@ noscript{line-height:1.4}
           u: [2, ".....hhhhhh...../...hiiihhhhh..../..hiiihhhhhhhH../..hihhhhhhhhhH../..hhhhhhhhhhhH../..hhhhhhhhhhHH../..hhhhhhhhhhHH../..HhhhhhhhhHHJ../...HhHhhHhHHJ.../....JHHJHHJ....."],
           r: [2, ".....hhhhhh...../...hhiiihhhh..../..hhiiihhhhhhH../..hhihhhhhhhhH../..hhhhhhhhhhhH../..hhhhhhhHhhHH../..hhhhhHH.HH..../..HhhhH........./..JHhH........../...JH..........."]
         },
+        buzz: { d: [2, ".....hhhhhh...../...hhiiHhhhh..../..hhiHhhHhhhhH../..hhhHhhhHhhHH../..hHHHHHHHHHHH../..H..........J.."], u: [2, ".....hhhhhh...../...hhiiHhhhh..../..hhiHhhHhhhhH../..hhhHhhhHhhHH../..hHhhhHhhhHhH../..hhhHhhhHhhHH../..HhhhhHhhhHHJ../...HHhhHhHHJ.../....SJHHHJS....."], r: [2, ".....hhhhhh...../...hhiiHhhhh..../..hhiHhhHhhhhH../..hhhHhhhHhhHH../..hHhhhHHHHHH.../..hhhHhH......../..HhhhH........./...HHJ.........."] },
         messy: {
           d: [1, "....h..hh..h..../...hhhhhhhhhh.../..hhiiihhhhhhH../.hhiiihhhhhhhhH./..hihhhhhhhhhH../.hhhhhhhhhhhhhH./..hhHhhHhhHhHH../.hhH.hH.hH.HHHJ./..H..H..J...HJ.."],
           u: [1, "....h..hh..h..../...hhhhhhhhhh.../..hhiiihhhhhhH../.hhiiihhhhhhhhH./..hihhhhhhhhhH../.hhhhhhhhhhhhhH./..hhhhhhhhhhHH../.hhhhhhHhhhhHHJ./..HhhHhhhhHhHJ../...HHhhHhhHHJ.../....J.HJ.HJ....."],
@@ -1769,9 +1830,9 @@ noscript{line-height:1.4}
           r: [2, ".....hhhhhh...../...hhiiihhhhh.../..hhiiihhhhhhH../..hihhhhhhhhhH../..hhhhhhhhHH..../..hhhhhhhH....../..hhhhhHH......./..HhhhH........./...HHJ.........."]
         },
         crop: {
-          d: [1, "......hh.hh...../....hhhhhhhh..../...hiiihhhhhH.../..hiiihhHhhhhH../..hihhhHhhhhhH../..hhhhHhhhhhHH../.hhhhhhhhhH..HH../.hhhhhhhH....H../..hhhhhhH....H../..hhhhhHH......./..HhhhHJ......../...HhH.........."],
+          d: [0, "................/......hh.hhh..../....hhiihhhhhh../...hiiihhhhhH.../..hiiihhHhhhhH../..hihhhHhhhhhHh./..hhhhHhhhhhHH../..hhhhhhhH.hHH../.hhhhhhhH....H../..hhhhhH.....H../..hhhhHJ......../..HhhhHJ........"],
           u: [1, ".....hh.hh....../....hhhhhhhh..../...hhiiihhhhh.../..hhiiihhHhhhH../..hhihhhhHhhhH../..hhhHhhhHhhhH../..hhhHhhhhHhHH../..HhhHhhhhHhHH../...HhHhHhHhHJ.../....HJHHJHJJ..../.....SSSSSS....."],
-          r: [1, "....hh.hh......./...hhhhhhhhh..../..hhhiiihhhhhh../..hhiiihhHhhhhH./..hhihhhhHhhhhH./..hhhhhhHhhhhHH./..HhhhhhHhhhHH../...HhHH.hhhH..../...JHJ..hhH...../....J...hH....../........H......."]
+          r: [0, "................/....hhh.hhh...../..hhhiiihhhhh.../..hhiiihhHhhhhh../.hhihhhhHhhhhhH../..hhhhhhHhhhhHH./..hhhhhhHhhhhHH./..hhhhhHhhh.HH../.hHhhhhhhH....../..HhhhhHH......./..JHhhhHJ......./...HHHJ........./....J..........."]
         },
         balding: {
           d: [5, "..h..........H../..hh........HH../..hh........HJ../..hH........HJ../..H..........J.."],
@@ -1866,8 +1927,8 @@ noscript{line-height:1.4}
         r: [3, ".....sssssss..../...zzssssssss.../..zzssssssssss../..zsssssssssss../..ssssssssssss../..ssssssssssss../..sssssSssssss../..Sssssssssss.../...SsssssssS..../....SSSSSSS....."]
       };
       FACE = {
-        d: { std: "....wk....kw..../....we....ew..../...r........r...", soft: "................/.....k....k...../...r........r...", dot: ".....k....k...../.....k....k...../...r........r...", shut: "................/....kk....kk..../...r........r...", keen: "..........kkk.../..........ew..../................" },
-        r: { std: ".........wk...../.........we...../........r.......", soft: "................/..........k...../........r.......", dot: "..........k...../..........k...../........r.......", shut: "................/.........kk...../........r.......", keen: ".........kkk..../.........we...../................" }
+        d: { std: "....wk....kw..../....we....ew..../...r........r...", soft: "................/.....k....k...../...r........r...", dot: ".....k....k...../.....k....k...../...r........r...", shut: "................/....kk....kk..../...r........r...", keen: ".........kkkk.../..........ew..../..........ew...." },
+        r: { std: ".........wk...../.........we...../........r.......", soft: "................/..........k...../........r.......", dot: "..........k...../..........k...../........r.......", shut: "................/.........kk...../........r.......", keen: ".........kkk..../.........we...../.........we....." }
       };
       B0 = (f, L2) => {
         arm(f, 3, 14, 5, L2, false, -1);
@@ -1920,16 +1981,16 @@ noscript{line-height:1.4}
         player_e: { skin: SK.c, hair: "#2a2838", hs: "short", top_s: "tee", top: "#48b060", bot: "#c8a878", legs: "shorts", shoe: "#3a4a6a", a: "#e85838", c: "#f8e8c0", sleeve: "short", acc: ["glasses"], gc: "#4a68d8", ex: ["pack"], eye: "#4a3028" },
         player_f: { skin: SK.a, hair: "#f0d078", hs: "long", top_s: "hoodie", top: "#9a6ad0", bot: "#4a4668", shoe: "#f0a0b0", a: "#e87898", c: "#f8d060", ex: ["pack"], eye: "#4a6ac8" },
         // cast
-        rosa: { mouth: 1, skin: SK.b, hair: "#d8d6e4", hs: "bun", top_s: "tee", top: "#c8508a", bot: "#7a4a9a", a: "#c89ad8", legs: "long", shoe: "#5a4048", apron: "#fbf3e4", ex: ["apron", "flowers"], stoop: 1, face: "shut", kid: 0 },
+        rosa: { mouth: 1, skin: SK.b, hair: "#d8d6e4", hs: "bun", top_s: "tee", top: "#c8508a", bot: "#7a4a9a", a: "#c89ad8", legs: "long", shoe: "#5a4048", apron: "#fbf3e4", ex: ["apron", "flowers"], acc: ["sunpin"], stoop: 1, face: "shut", kid: 0 },
         nico: { skin: SK.c, hair: "#2e2638", hs: "messy", top_s: "hoodie", top: "#e03c3c", bot: "#38507a", shoe: "#f0ece4", a: "#3aa8d8", acc: ["headphones"], eye: "#7a4a28" },
-        pena: { skin: SK.b, hair: "#c86030", hs: "curly", top_s: "coat", top: "#f4f2f0", c: "#48a088", bot: "#5a4a7a", shoe: "#6a4838", acc: ["glasses"], gc: "#e8b040" },
+        pena: { skin: SK.b, hair: "#c86030", hs: "curly", top_s: "coat", top: "#f4f2f0", c: "#48a088", bot: "#5a4a7a", shoe: "#6a4838", acc: ["glasses", "pen"], gc: "#e8b040" },
         lupe: { mouth: 1, skin: SK.d, hair: "#38242c", hs: "pony", hat: "bandana", a: "#e03a34", top_s: "tee", top: "#f0ead8", sleeve: "short", bot: "#6a3a3a", legs: "long", apron: "#f08a3a", ex: ["apron"], held: "ladle", eye: "#5a2a1a" },
-        inti: { skin: SK.d, hair: "#c8c4cc", hs: "nape", hat: "chullo", a: "#c8404a", c: "#f0b840", top_s: "tee", top: "#5a4a6a", bot: "#6a5040", shoe: "#8a6040", ex: ["poncho"], face: "shut", acc: ["mustache"] },
+        inti: { skin: SK.d, hair: "#c8c4cc", hs: "nape", hat: "chullo", a: "#c8404a", c: "#f0b840", top_s: "tee", top: "#5a4a6a", bot: "#6a5040", shoe: "#8a6040", ex: ["poncho"], face: "shut", acc: ["mustache", "sprout"] },
         celia: { mouth: 1, skin: SK.e, hair: "#3a2430", hs: "afro", acc: ["flower", "earrings"], top_s: "gown", top: "#ffc828", a: "#f07838", sleeve: "none", legs: "bare", shoe: "#f07838", eye: "#5a2a18", blushC: "#c85848" },
         astor: { skin: SK.a, hair: "#241f30", hs: "slick", hat: "fedora", a: "#33304a", c: "#c03048", top_s: "suit", top: "#38344e", bot: "#33304a", shoe: "#1c1a28", ex: ["rose"], acc: ["pencil"], blush: false },
         alma: { skin: SK.a, hair: "#b0b0c4", hs: "braid", top_s: "robe", top: "#6a88c0", a: "#4a5a98", c: "#f0ece8", legs: "bare", shoe: "#5a4a5a", ex: ["shawl"], face: "shut" },
-        vega: { skin: SK.a, hair: "#dfe4f6", hs: "crop", top_s: "longcoat", top: "#7c8296", c: "#5a5478", bot: "#3a3a50", shoe: "#2c2a3a", acc: ["scarfup"], face: "keen", eye: "#6a7ad8", glove: "shoe", blush: false },
-        nadie: { skin: SK.a, hair: "#c8c8d4", hs: "nape", hat: "wide", a: "#4c4c60", c: "#2c2a3c", top_s: "longcoat", top: "#6a6a7e", bot: "#3a3a4c", shoe: "#24222e", acc: ["shade"], glove: "shoe" },
+        vega: { skin: SK.a, hair: "#dfe4f6", hs: "crop", top_s: "longcoat", top: "#7c8296", c: "#5a5478", bot: "#3a3a50", shoe: "#2c2a3a", acc: ["scarfup"], face: "keen", eye: "#3f62f0", glove: "shoe", blush: false },
+        nadie: { skin: SK.a, hair: "#c8c8d4", hs: "nape", hat: "wide", a: "#4c4c60", c: "#2c2a3c", top_s: "longcoat", top: "#6a6a7e", bot: "#3a3a4c", shoe: "#24222e", acc: ["shade", "scarf"], scarfC: "#9a96a6", glove: "shoe" },
         mateo: { skin: SK.b, hair: "#ecebf2", hs: "slick", top_s: "longcoat", top: "#8a7a88", c: "#f0c050", bot: "#5a5060", shoe: "#5a4038", acc: ["mustache", "scarf"], face: "dot" },
         callado_m: { skin: SK.b, hair: "#5a5464", hs: "none", hat: "hood", top_s: "hoodie", top: "#8e90a2", c: "#5c5670", bot: "#4c4c5e", shoe: "#34323e", acc: ["scarfup"], blush: false },
         callada_f: { skin: SK.c, hair: "#5a4458", hs: "none", hat: "hood", top_s: "hoodie", top: "#a09cb0", c: "#74607e", bot: "#5a5a6c", skirt: 1, legs: "bare", shoe: "#34323e", acc: ["scarfup"], blush: false },
@@ -1937,13 +1998,13 @@ noscript{line-height:1.4}
         don_paco: { mouth: 1, skin: SK.c, hair: "#f0eef0", hs: "short", hat: "sailor", a: "#2f4a7a", top_s: "stripe", top: "#3a6ab0", bot: "#38486a", shoe: "#e8b030", acc: ["beard"], face: "dot" },
         doctora: { skin: SK.d, hair: "#3f7f92", hs: "bun", top_s: "coat", top: "#d8f2e8", c: "#f07078", bot: "#f07078", legs: "bare", shoe: "#f4f0ea", acc: ["band"], a: "#f07078" },
         tendero: { skin: SK.c, hair: "#4a3028", hs: "slick", top_s: "shirt", top: "#f0e8d8", bot: "#5a4a40", apron: "#4a9a6a", ex: ["apron"], acc: ["bigote"], shoe: "#4a342c" },
-        tendera: { skin: SK.b, hair: "#8a4a30", hs: "pony", top_s: "shirt", top: "#f0d8a8", bot: "#5a5a80", a: "#4a9a6a", apron: "#4a9a6a", ex: ["apron"], shoe: "#4a342c" },
+        tendera: { skin: SK.b, hair: "#8a4a30", hs: "pony", top_s: "shirt", top: "#f0d8a8", bot: "#5a5a80", a: "#4a9a6a", apron: "#4a9a6a", ex: ["apron"], acc: ["kerchief"], shoe: "#4a342c" },
         // islanders
-        nino: { mouth: 1, kid: 1, skin: SK.d, hair: "#2e2430", hs: "short", top_s: "tee", top: "#f0a030", sleeve: "short", bot: "#3f70b0", legs: "shorts", shoe: "#e8e4e0" },
+        nino: { mouth: 1, kid: 1, skin: SK.d, hair: "#2e2430", hs: "buzz", top_s: "tee", top: "#f0a030", sleeve: "short", bot: "#3f70b0", legs: "shorts", shoe: "#e8e4e0" },
         nina: { mouth: 1, kid: 1, skin: SK.b, hair: "#5a3428", hs: "twin", a: "#f05878", top_s: "dress", top: "#f07898", legs: "bare", shoe: "#c83a50", sleeve: "short" },
         chico: { skin: SK.d, hair: "#3a2a30", hs: "short", hat: "cap", a: "#2f9a8a", c: "#f8f0e0", top_s: "tee", top: "#f4ecd8", sleeve: "short", bot: "#4a6aa0", shoe: "#e05a3a" },
-        chica: { skin: SK.c, hair: "#3a2438", hs: "long", top_s: "tee", top: "#f07060", sleeve: "short", bot: "#4878c0", skirt: 1, legs: "bare", shoe: "#f0ece4" },
-        hombre: { skin: SK.c, hair: "#38281f", hs: "short", top_s: "shirt", top: "#58a0c8", bot: "#7a6248", shoe: "#4a342c", acc: ["stubble"] },
+        chica: { skin: SK.c, hair: "#3a2438", hs: "long", top_s: "tee", top: "#f07060", sleeve: "short", bot: "#4878c0", skirt: 1, legs: "bare", shoe: "#f0ece4", a: "#f27464", acc: ["band", "earrings"] },
+        hombre: { skin: SK.c, hair: "#38281f", hs: "short", top_s: "shirt", top: "#58a0c8", bot: "#7a6248", shoe: "#4a342c", acc: ["barba"] },
         mujer: { skin: SK.d, hair: "#2f2030", hs: "bun", top_s: "dress", top: "#a04890", a: "#f0c050", legs: "bare", shoe: "#5a2a4a", acc: ["earrings"] },
         abuelo: { skin: SK.b, hair: "#e4e2ea", hs: "balding", top_s: "jacket", top: "#7a8a5a", c: "#f0e8d8", bot: "#6a5a50", shoe: "#4a3a34", acc: ["mustache"], face: "shut", stoop: 1 },
         abuela: { mouth: 1, skin: SK.c, hair: "#cfcbd8", hs: "bun", top_s: "tee", top: "#4a8a98", bot: "#38607a", a: "#e8d8b0", legs: "long", shoe: "#4a3a44", ex: ["shawl"], face: "shut", stoop: 1 },
@@ -1955,7 +2016,7 @@ noscript{line-height:1.4}
         bailarina: { skin: SK.c, hair: "#2a1f2c", hs: "bun", acc: ["flower", "earrings"], top_s: "gown", top: "#d8304a", a: "#30202c", sleeve: "none", legs: "bare", shoe: "#30202c" },
         turista: { mouth: 1, skin: SK.a, hair: "#e0b060", hs: "short", hat: "visor", a: "#f07a9a", top_s: "tee", top: "#48c0b8", sleeve: "short", bot: "#e8d8b0", legs: "shorts", shoe: "#a87848", acc: ["shades"], ex: ["camera"], blushC: "#f07060" },
         obrero: { skin: SK.d, hair: "#3a2a28", hs: "short", hat: "helmet", a: "#f8c030", c: "#e8f048", top_s: "tee", top: "#f07830", bot: "#48587a", shoe: "#8a5a30", ex: ["hiviz"], acc: ["stubble"] },
-        policia: { skin: SK.c, hair: "#2a2430", hs: "short", hat: "police", a: "#3f62a8", top_s: "shirt", top: "#4a7ac8", bot: "#2c3a5a", shoe: "#22202c", ex: ["badge", "belt"] },
+        policia: { skin: SK.c, hair: "#2a2430", hs: "short", hat: "police", a: "#3f62a8", top_s: "shirt", top: "#4a7ac8", bot: "#2c3a5a", shoe: "#22202c", ex: ["badge", "belt"], acc: ["bigote"] },
         granjera: { skin: SK.c, hair: "#a85a2a", hs: "braid", hat: "straw", a: "#50a058", top_s: "overall", c: "#e85858", bot: "#4a70b0", shoe: "#7a5038", acc: ["freckles"] },
         pastor: { skin: SK.d, hair: "#3a3038", hs: "short", hat: "beret", a: "#5a6a48", top_s: "jacket", top: "#efe6d4", c: "#8a5a3a", bot: "#5a4a48", shoe: "#6a4a34", held: "crook", sm: "c" },
         bibliotecario: { skin: SK.e, hair: "#8a8898", hs: "balding", top_s: "jacket", top: "#8a5a48", c: "#d8c8a0", bot: "#4a4658", shoe: "#3a2a28", acc: ["glasses"], gc: "#e0b050", a: "#3a7a88", held: "book" }
@@ -6603,7 +6664,7 @@ noscript{line-height:1.4}
     "src/data/vocab/hogar.js"() {
       hogar_default = [
         // zone 1
-        { id: "casa", es: "casa", en: "house", art: "la", pos: "n", z: 1, ex: "Mi casa es tu casa.", exEn: "My house is your house.", note: '"En casa" = at home. No article needed.' },
+        { id: "casa", es: "casa", en: "house", art: "la", pos: "n", z: 1, ex: "Mi casa es tu casa.", exEn: "My house is your house.", alt: ["home"], note: '"En casa" = at home. No article needed.' },
         { id: "familia", es: "familia", en: "family", art: "la", pos: "n", z: 1, ex: "Mi familia es grande.", exEn: "My family is big.", note: "One family = singular: la familia ES grande." },
         { id: "abuela", es: "abuela", en: "grandmother", art: "la", pos: "n", z: 1, ex: "Mi abuela se llama Rosa.", exEn: "My grandmother is called Rosa.", alt: ["grandma", "granny"], note: "Sweeter still: abuelita." },
         { id: "madre", es: "madre", en: "mother", art: "la", pos: "n", z: 1, ex: "Mi madre es de aquí.", exEn: "My mother is from here.", alt: ["mum", "mom", "mamá"], note: "Speaking to her, say mamá." },
@@ -6634,12 +6695,15 @@ noscript{line-height:1.4}
         { id: "caja", es: "caja", en: "box", art: "la", pos: "n", z: 2, ex: "¿Qué hay en la caja?", exEn: "What is in the box?", note: "In a shop, la caja is where you pay." },
         { id: "cuadro", es: "cuadro", en: "painting", art: "el", pos: "n", z: 2, ex: "Hay un cuadro en la casa.", exEn: "There is a painting in the house.", alt: ["picture"], note: 'Think of a "quadrangle" hanging on the wall.' },
         { id: "television", es: "televisión", en: "television", art: "la", pos: "n", z: 2, ex: "La abuela mira la televisión.", exEn: "Grandma watches television.", alt: ["TV", "tele"], note: "Words in -ción and -sión are feminine." },
+        { id: "abrir", es: "abrir", en: "to open", art: null, pos: "v", z: 2, ex: "¿Puedes abrir la ventana?", exEn: "Can you open the window?", alt: ["open"], note: "On doors and signs: abierto = open." },
+        { id: "cerrar", es: "cerrar", en: "to close", art: null, pos: "v", z: 2, ex: "¿Puedes cerrar la puerta?", exEn: "Can you close the door?", alt: ["close", "to shut", "shut"], note: "E splits when stressed: yo cierro." },
+        { id: "dormir", es: "dormir", en: "to sleep", art: null, pos: "v", z: 2, ex: "El gato duerme en mi cama.", exEn: "The cat sleeps on my bed.", alt: ["sleep"], note: 'O splits when stressed: duermo. Think "dormitory".' },
         // zone 3
         { id: "hombre", es: "hombre", en: "man", art: "el", pos: "n", z: 3, ex: "El hombre lleva un sombrero.", exEn: "The man is wearing a hat.", note: '"¡Hombre!" is also a friendly "hey, come on!".' },
         { id: "mujer", es: "mujer", en: "woman", art: "la", pos: "n", z: 3, ex: "La mujer trabaja en el campo.", exEn: "The woman works in the fields.", alt: ["wife"], note: "Ends in -er, but it is la mujer." },
         { id: "gente", es: "gente", en: "people", art: "la", pos: "n", z: 3, ex: "La gente aquí es amable.", exEn: "The people here are kind.", note: "Singular in Spanish: la gente ES amable." },
         { id: "vivir", es: "vivir", en: "to live", art: null, pos: "v", z: 3, ex: "Vivo en una casa pequeña.", exEn: "I live in a small house.", alt: ["live"], note: "A vivid, vivacious word: full of life." },
-        { id: "ropa", es: "ropa", en: "clothes", art: "la", pos: "n", z: 3, ex: "La ropa es de muchos colores.", exEn: "The clothes are many colours.", alt: ["clothing"], note: "False friend: not a rope! And always singular." },
+        { id: "ropa", es: "ropa", en: "clothes", art: "la", pos: "n", z: 3, ex: "Mi ropa está en la maleta.", exEn: "My clothes are in the suitcase.", alt: ["clothing"], note: "False friend: not a rope! And always singular." },
         { id: "zapato", es: "zapato", en: "shoe", art: "el", pos: "n", z: 3, ex: "¿Dónde está mi otro zapato?", exEn: "Where is my other shoe?", note: "Usually in pairs: los zapatos." },
         { id: "camisa", es: "camisa", en: "shirt", art: "la", pos: "n", z: 3, ex: "Tu camisa es muy bonita.", exEn: "Your shirt is very pretty.", note: 'T-shirt = camiseta, a "little shirt".' },
         { id: "sombrero", es: "sombrero", en: "hat", art: "el", pos: "n", z: 3, ex: "El sombrero de Inti es rojo.", exEn: "Inti's hat is red.", note: "From sombra (shade): a hat is a shade-maker." },
@@ -6681,15 +6745,16 @@ noscript{line-height:1.4}
         { id: "novio", es: "novio", en: "boyfriend", art: "el", pos: "n", z: 6, ex: "Mi tía bailaba con su novio.", exEn: "My aunt used to dance with her boyfriend.", alt: ["groom", "fiancé"], note: "Girlfriend = novia. At a wedding: groom and bride." },
         { id: "boda", es: "boda", en: "wedding", art: "la", pos: "n", z: 6, ex: "Toda la isla fue a la boda.", exEn: "The whole island went to the wedding.", alt: ["marriage"], note: 'Think of "vows": boda comes from that word.' },
         { id: "patio", es: "patio", en: "courtyard", art: "el", pos: "n", z: 6, ex: "Había flores en el patio.", exEn: "There were flowers in the courtyard.", alt: ["patio"], note: "In Andalusia, the green heart of the house." },
+        { id: "foto", es: "foto", en: "photo", art: "la", pos: "n", z: 6, ex: "Encontré una foto de Mateo.", exEn: "I found a photo of Mateo.", alt: ["picture", "photograph"], note: "Ends in -o but feminine: short for la fotografía." },
         { id: "manta", es: "manta", en: "blanket", art: "la", pos: "n", z: 6, ex: "La abuela me dio una manta.", exEn: "Grandma gave me a blanket.", alt: ["cobija", "frazada"], note: "In Latin America also: cobija, frazada." },
         { id: "almohada", es: "almohada", en: "pillow", art: "la", pos: "n", z: 6, ex: "Dormí sin almohada.", exEn: "I slept without a pillow.", alt: ["cushion"], note: "Al- words often come from Arabic, like algebra." },
         { id: "cortina", es: "cortina", en: "curtain", art: "la", pos: "n", z: 6, ex: "Abrió la cortina y vio el mar.", exEn: "She opened the curtain and saw the sea.", note: "Nearly the English word: cortina, curtain." },
-        { id: "toalla", es: "toalla", en: "towel", art: "la", pos: "n", z: 6, ex: "¿Dónde dejaste la toalla?", exEn: "Where did you leave the towel?", note: "Say all three beats: to-A-lla." },
         { id: "jabon", es: "jabón", en: "soap", art: "el", pos: "n", z: 6, ex: "El jabón huele a flores.", exEn: "The soap smells of flowers.", note: 'The J is a strong H: "ha-BON".' },
         { id: "anillo", es: "anillo", en: "ring", art: "el", pos: "n", z: 6, ex: "Encontré un anillo en la playa.", exEn: "I found a ring on the beach.", alt: ["sortija"], note: "A small ring... for a finger or a planet." },
         { id: "defender", es: "defender", en: "to defend", art: null, pos: "v", z: 6, ex: "Mi perro me defendió.", exEn: "My dog defended me.", alt: ["defend"], note: "E splits when stressed: yo defiendo." },
         { id: "morder", es: "morder", en: "to bite", art: null, pos: "v", z: 6, ex: "El perro no muerde.", exEn: "The dog doesn't bite.", alt: ["bite"], note: "O splits when stressed: el perro muerde." },
-        { id: "aranar", es: "arañar", en: "to scratch", art: null, pos: "v", z: 6, ex: "El gato arañó la puerta.", exEn: "The cat scratched the door.", alt: ["scratch"], note: "Hiding inside: araña, the spider!" }
+        { id: "aranar", es: "arañar", en: "to scratch", art: null, pos: "v", z: 6, ex: "El gato arañó la puerta.", exEn: "The cat scratched the door.", alt: ["scratch"], note: "Hiding inside: araña, the spider!" },
+        { id: "alfombra", es: "alfombra", en: "rug", art: "la", pos: "n", z: 6, ex: "El gato dormía en la alfombra.", exEn: "The cat was sleeping on the rug.", alt: ["carpet", "tapete"], note: "Another al- word from Arabic. Some fly, in stories." }
       ];
     }
   });
@@ -6700,7 +6765,7 @@ noscript{line-height:1.4}
     "src/data/vocab/fuego.js"() {
       fuego_default = [
         // zone 1
-        { id: "fuego", es: "fuego", en: "fire", art: "el", pos: "n", z: 1, ex: "¡Cuidado con el fuego!", exEn: "Careful with the fire!", note: "Focus comes from the same word: a hearth." },
+        { id: "fuego", es: "fuego", en: "fire", art: "el", pos: "n", z: 1, ex: "¡Cuidado con el fuego!", exEn: "Careful with the fire!", alt: ["blaze"], note: '"Focus" is the same word: Latin for hearth.' },
         { id: "llama", es: "llama", en: "flame; llama", art: "la", pos: "n", z: 1, ex: "La llama es mi amiga.", exEn: "The llama is my friend.", alt: ["flame", "llama"], note: 'Triple word! Animal, flame, and "she calls".' },
         { id: "comida", es: "comida", en: "food", art: "la", pos: "n", z: 1, ex: "La comida de Rosa es buena.", exEn: "Rosa's food is good.", alt: ["meal", "lunch"], note: 'Also "meal". In Mexico and Spain, often lunch.' },
         { id: "pan", es: "pan", en: "bread", art: "el", pos: "n", z: 1, ex: "Quiero pan, por favor.", exEn: "I want bread, please.", note: "A panadería is where the pan lives." },
@@ -6731,6 +6796,12 @@ noscript{line-height:1.4}
         { id: "azucar", es: "azúcar", en: "sugar", art: "el", pos: "n", z: 2, ex: "Café sin azúcar, por favor.", exEn: "Coffee without sugar, please.", note: "El or la: both are correct. Rare!" },
         { id: "sal", es: "sal", en: "salt", art: "la", pos: "n", z: 2, ex: "La sopa no tiene sal.", exEn: "The soup has no salt.", note: "Feminine: la sal. A salary was once salt money." },
         { id: "rico", es: "rico", en: "tasty", art: null, pos: "adj", z: 2, ex: "¡Qué rico está el pan!", exEn: "How tasty the bread is!", alt: ["delicious", "rich", "rica"], note: `Also "rich": with money, it's a rich person.` },
+        { id: "comprar", es: "comprar", en: "to buy", art: null, pos: "v", z: 2, ex: "Quiero comprar pan y queso.", exEn: "I want to buy bread and cheese.", alt: ["buy"], note: "To go shopping: ir de compras." },
+        { id: "vender", es: "vender", en: "to sell", art: null, pos: "v", z: 2, ex: "¿Vende usted manzanas?", exEn: "Do you sell apples?", alt: ["sell"], note: "A vendor vende." },
+        { id: "dinero", es: "dinero", en: "money", art: "el", pos: "n", z: 2, ex: "No tengo mucho dinero.", exEn: "I don't have much money.", alt: ["plata", "cash"], note: "From the Roman denarius. Latin America: plata." },
+        { id: "mostrador", es: "mostrador", en: "counter", art: "el", pos: "n", z: 2, ex: "El pan está en el mostrador.", exEn: "The bread is on the counter.", note: "From mostrar, to show: where goods are shown." },
+        { id: "barato", es: "barato", en: "cheap", art: null, pos: "adj", z: 2, ex: "El arroz es muy barato.", exEn: "The rice is very cheap.", alt: ["inexpensive"], note: "Changes with its noun: la fruta barata." },
+        { id: "caro", es: "caro", en: "expensive", art: null, pos: "adj", z: 2, ex: "El queso es muy caro.", exEn: "The cheese is very expensive.", alt: ["dear", "pricey"], note: "One R! With two, carro is a car." },
         // zone 3
         { id: "sed", es: "sed", en: "thirst", art: "la", pos: "n", z: 3, ex: "Tengo mucha sed.", exEn: "I'm very thirsty.", alt: ["thirsty"], note: "You HAVE thirst in Spanish: tengo sed." },
         { id: "caliente", es: "caliente", en: "hot (to touch)", art: null, pos: "adj", z: 3, ex: "El té está muy caliente.", exEn: "The tea is very hot.", alt: ["hot"], note: "For things. Hot weather: hace calor." },
@@ -6849,10 +6920,11 @@ noscript{line-height:1.4}
         ["traje_de_bano", "traje de baño", "swimsuit", "el", "n", 4, "Llevo un traje de baño rojo.", "I am wearing a red swimsuit.", "Spain: bañador. Argentina: malla. Colombia: vestido de baño.", ["bathing suit", "bañador"]],
         ["protector_solar", "protector solar", "sunscreen", "el", "n", 4, "Hace sol: necesito protector solar.", "It is sunny: I need sunscreen.", "Also bloqueador (Latin America) or crema solar (Spain).", ["sunblock", "crema solar", "bloqueador"]],
         ["oceano", "océano", "ocean", "el", "n", 4, "El océano es muy grande.", "The ocean is very big.", "The accent marks the beat: o-CÉ-a-no."],
-        ["costa", "costa", "coast", "la", "n", 4, "Vivimos en la costa.", "We live on the coast.", 'Costa Rica = "rich coast".'],
+        ["costa", "costa", "coast", "la", "n", 4, "Vivimos en la costa.", "We live on the coast.", 'Costa Rica = "rich coast".', ["shore", "seaside"]],
         ["pulpo", "pulpo", "octopus", "el", "n", 4, "El pulpo tiene ocho brazos.", "The octopus has eight arms.", 'Not "pulp"! Fruit pulp is pulpa.'],
         ["delfin", "delfín", "dolphin", "el", "n", 4, "El delfín salta en el agua.", "The dolphin jumps in the water.", "Spanish has no ph: dolphin with an f. Plural: delfines."],
         ["oleaje", "oleaje", "swell (waves)", "el", "n", 4, "Hoy hay mucho oleaje.", "There is a big swell today.", "ola + -aje = lots of waves. Words in -aje are masculine.", ["surf", "swell"]],
+        ["salpicar", "salpicar", "to splash", null, "v", 4, "Los niños salpican en la playa.", "The children splash on the beach.", "sal + picar: once, to sprinkle with salt.", ["splash"]],
         // Z5 Ciudad Plata: big port, city water, forecasts
         ["piscina", "piscina", "swimming pool", "la", "n", 5, "El hotel tiene piscina.", "The hotel has a swimming pool.", 'Mexico: alberca. Argentina: pileta. Latin for "fish pond".', ["pool", "alberca", "pileta"]],
         ["ducha", "ducha", "shower", "la", "n", 5, "La ducha no tiene agua caliente.", "The shower has no hot water.", "Mexico: regadera. To take one: ducharse.", ["regadera"]],
@@ -6874,13 +6946,15 @@ noscript{line-height:1.4}
         ["profundo", "profundo", "deep", null, "adj", 6, "El mar era muy profundo.", "The sea was very deep.", 'Like "profound". Also hondo. Works for deep sleep too.', ["profunda", "hondo", "profound"]],
         ["flotar", "flotar", "to float", null, "v", 6, "Las palabras flotaban en el aire.", "The words floated in the air.", "float + ar. Not every verb is this kind to you!", ["float"]],
         ["hundirse", "hundirse", "to sink", null, "v", 6, "El barco se hundió de noche.", "The boat sank at night.", "Reflexive: things sink themselves. A sunken ship: hundido.", ["sink", "hundir"]],
-        ["naufragio", "naufragio", "shipwreck", "el", "n", 6, "Mi abuelo me contó un naufragio.", "Grandpa told me about a shipwreck.", "nau (as in nautical) + frag (as in fragment): broken ship."],
+        ["naufragio", "naufragio", "shipwreck", "el", "n", 6, "Hubo un naufragio cerca del faro.", "There was a shipwreck near the lighthouse.", "nau (as in nautical) + frag (as in fragment): broken ship."],
         ["sirena", "sirena", "mermaid", "la", "n", 6, "La sirena cantaba en la roca.", "The mermaid sang on the rock.", 'Also an ambulance "siren": both make you turn your head.', ["siren"]],
         ["arcoiris", "arcoíris", "rainbow", "el", "n", 6, "Después de la lluvia salió un arcoíris.", "After the rain came a rainbow.", "arco + Iris, Greek goddess. Also «arco iris». Plural same.", ["arco iris"]],
         ["relampago", "relámpago", "lightning", "el", "n", 6, "Vi un relámpago en el cielo.", "I saw lightning in the sky.", "There is a LAMP inside: re-LÁMP-ago. A bolt that hits: rayo.", ["flash of lightning", "rayo"]],
         ["trueno", "trueno", "thunder", "el", "n", 6, "El trueno despertó al niño.", "The thunder woke the boy.", "First relámpago (see it), then trueno (hear it).", ["thunderclap"]],
         ["lagrima", "lágrima", "tear (crying)", "la", "n", 6, "Rosa tenía una lágrima en la cara.", "Rosa had a tear on her face.", 'A salty gota. Think "lachrymose", a fancy word for weepy.', ["tear", "teardrop"]],
-        ["cascada", "cascada", "waterfall", "la", "n", 6, "Encontramos una cascada en el bosque.", "We found a waterfall in the forest.", 'Like "cascade". Huge ones: cataratas (Iguazú).', ["cascade", "catarata"]]
+        ["cascada", "cascada", "waterfall", "la", "n", 6, "Encontramos una cascada en el bosque.", "We found a waterfall in the forest.", 'Like "cascade". Huge ones: cataratas (Iguazú).', ["cascade", "catarata"]],
+        ["congelar", "congelar", "to freeze", null, "v", 6, "El frío congeló el lago.", "The cold froze the lake.", 'Like "congeal". Frozen food: congelados.', ["freeze", "helar"]],
+        ["inundar", "inundar", "to flood", null, "v", 6, "La lluvia inundó las calles.", "The rain flooded the streets.", 'Like "inundate". A flood: una inundación.', ["flood"]]
       ];
       agua_default = R.map(([id, es, en, art, pos, z, ex, exEn, note2, alt]) => ({ id, es, en, art, pos, z, ex, exEn, ...note2 && { note: note2 }, ...alt && { alt } }));
     }
@@ -6895,7 +6969,7 @@ noscript{line-height:1.4}
         ["planta", "planta", "plant", "la", "n", 1, "La planta es de Rosa.", "The plant is Rosa's.", 'Also the "floor" of a building: la primera planta.'],
         ["flor", "flor", "flower", "la", "n", 1, "La flor es roja.", "The flower is red.", "Feminine although it ends in -or: la flor, las flores."],
         ["arbol", "árbol", "tree", "el", "n", 1, "El árbol es muy grande.", "The tree is very big.", "Arbor Day is tree day. Beat on the first part: ÁR-bol."],
-        ["hoja", "hoja", "leaf", "la", "n", 1, "La hoja es verde.", "The leaf is green.", 'Silent h: O-ha. Also a "sheet" of paper, as in "foliage".', ["sheet"]],
+        ["hoja", "hoja", "leaf", "la", "n", 1, "La hoja es verde.", "The leaf is green.", 'Silent h: O-ha. Cousin of "foliage". Also a "sheet" of paper.', ["sheet"]],
         ["animal", "animal", "animal", "el", "n", 1, "El gato es un animal.", "The cat is an animal.", "Same word, new music: a-ni-MAL. Plural: animales."],
         ["jardin", "jardín", "garden", "el", "n", 1, "La abuela está en el jardín.", "Grandma is in the garden.", "j is a strong h: har-DEEN. For vegetables: huerto.", ["yard"]],
         ["hierba", "hierba", "grass", "la", "n", 1, "Hay un Eco en la hierba.", "There is an Eco in the grass.", 'Also "herb". Often said pasto or zacate in Latin America.', ["herb", "yerba", "pasto", "lawn"]],
@@ -6919,6 +6993,7 @@ noscript{line-height:1.4}
         ["rana", "rana", "frog", "la", "n", 2, "La rana es pequeña y verde.", "The frog is small and green.", "Children sing «sana, sana, colita de rana» when it hurts."],
         ["vaca", "vaca", "cow", "la", "n", 2, "La vaca nos da leche.", "The cow gives us milk.", 'v sounds like b: BA-ca. "Vaccine" comes from cows!'],
         ["cerdo", "cerdo", "pig", "el", "n", 2, "El cerdo come de todo.", "The pig eats everything.", 'Also "pork". Regional: puerco, chancho, cochino, marrano.', ["pork", "puerco", "chancho", "cerda"]],
+        ["cortar", "cortar", "to cut", null, "v", 2, "No cortes las flores, por favor.", "Don't cut the flowers, please.", 'A café cortado is coffee "cut" with a little milk.', ["cut"]],
         // Z3 Pueblo Raíz: terraces and farm
         ["semilla", "semilla", "seed", "la", "n", 3, "La semilla está en la tierra.", "The seed is in the soil.", 'Think "seminar": a place where ideas are sown.'],
         ["campo", "campo", "countryside", "el", "n", 3, "Estoy tranquilo en el campo.", "I am calm in the countryside.", 'Also "field". You camp in the campo.', ["field", "country"]],
@@ -6974,7 +7049,9 @@ noscript{line-height:1.4}
         ["florecer", "florecer", "to bloom", null, "v", 6, "El jardín floreció otra vez.", "The garden bloomed again.", 'From flor. Like crecer: yo florezco. Think "flourish".', ["to flower", "to blossom", "bloom"]],
         ["recoger", "recoger", "to pick up", null, "v", 6, "Recogimos naranjas toda la tarde.", "We picked oranges all afternoon.", "Fruit, toys, people at the station. yo recojo, with j.", ["to gather", "to collect", "to pick", "pick up"]],
         ["paisaje", "paisaje", "landscape", "el", "n", 6, "El paisaje era muy bonito.", "The landscape was very pretty.", "From país. Words in -aje are masculine: el viaje, el mensaje.", ["scenery"]],
-        ["cosecha", "cosecha", "harvest", "la", "n", 6, "Ese año la cosecha fue buena.", "That year the harvest was good.", "«De tu propia cosecha» = something you made up yourself.", ["crop"]]
+        ["cosecha", "cosecha", "harvest", "la", "n", 6, "Ese año la cosecha fue buena.", "That year the harvest was good.", "«De tu propia cosecha» = something you made up yourself.", ["crop"]],
+        ["brotar", "brotar", "to sprout", null, "v", 6, "La semilla brotó en primavera.", "The seed sprouted in spring.", "Un brote is a sprout, a bud. Water from a spring brota too.", ["sprout"]],
+        ["enredar", "enredar", "to tangle", null, "v", 6, "El gato enredó la lana.", "The cat tangled the wool.", "Look inside: red (net). To tangle is to net something up.", ["tangle", "to entangle"]]
       ];
       planta_default = R2.map(([id, es, en, art, pos, z, ex, exEn, note2, alt]) => ({ id, es, en, art, pos, z, ex, exEn, ...note2 && { note: note2 }, ...alt && { alt } }));
     }
@@ -7018,9 +7095,9 @@ noscript{line-height:1.4}
         // Z3 Pueblo Raíz: mountains, caves, how your body feels
         ["montana", "montaña", "mountain", "la", "n", 3, "La montaña es muy alta.", "The mountain is very high.", "The US state Montana lost its ñ. «Montaña rusa»: roller coaster."],
         ["cueva", "cueva", "cave", "la", "n", 3, "La cueva está muy oscura.", "The cave is very dark.", "Do not mix up with nueva (new), which only looks similar."],
+        ["cristal", "cristal", "crystal", "el", "n", 3, "Hay un cristal azul en la cueva.", "There is a blue crystal in the cave.", 'Also "glass", as in a window. A window pane: un cristal.', ["glass"]],
         ["valle", "valle", "valley", "el", "n", 3, "El río cruza el valle.", "The river crosses the valley.", "Masculine: el valle. The fence is la valla."],
         ["ciudad", "ciudad", "city", "la", "n", 3, "La ciudad está lejos.", "The city is far away.", 'Words in -dad are feminine, like "-ty": ciudad, city.', ["town"]],
-        ["escalera", "escalera", "stairs", "la", "n", 3, "La escalera es muy larga.", "The stairs are very long.", 'Also "ladder". Think "escalator".', ["staircase", "ladder", "escaleras"]],
         ["tortuga", "tortuga", "turtle", "la", "n", 3, "La tortuga es lenta y feliz.", "The turtle is slow and happy.", "On land or in water, Spanish uses one word for both.", ["tortoise"]],
         ["corazon", "corazón", "heart", "el", "n", 3, "Inti tiene un buen corazón.", "Inti has a good heart.", "Also a sweet name for someone: «Hola, corazón.»"],
         ["espalda", "espalda", "back (body)", "la", "n", 3, "Me duele la espalda.", "My back hurts.", 'Spanish says "the back hurts me": la espalda, not mi.', ["back"]],
@@ -7030,6 +7107,9 @@ noscript{line-height:1.4}
         ["doler", "doler", "to hurt", null, "v", 3, "Me duelen los pies.", "My feet hurt.", "Works like gustar: me duele el pie, me duelen los pies.", ["hurt", "to ache"]],
         ["enfermo", "enfermo", "sick", null, "adj", 3, "Nico está enfermo hoy.", "Nico is sick today.", 'A state: estar enfermo. In an "infirmary" you find enfermos.', ["ill", "enferma"]],
         ["medico", "médico", "doctor", "el", "n", 3, "El médico está muy cansado.", "The doctor is very tired.", "To their face, say doctor or doctora. A woman: médica.", ["physician", "médica", "doctora", "medic"]],
+        ["golpear", "golpear", "to hit", null, "v", 3, "La piedra golpea la montaña.", "The stone hits the mountain.", "Un golpe is a blow, a knock", ["hit", "to strike", "to knock"]],
+        ["tirar", "tirar", "to throw", null, "v", 3, "No tires piedras en la cueva.", "Don't throw stones in the cave.", 'Also "to pull": on a door, tire = pull', ["throw", "to pull", "lanzar"]],
+        ["pisar", "pisar", "to step on", null, "v", 3, "La llama me pisa el pie.", "The llama steps on my foot.", "El piso is what you step on: the floor", ["to tread on", "step on", "to stomp"]],
         // Z4 Bahía Ritmo: moving, resting, singing bodies
         ["hamaca", "hamaca", "hammock", "la", "n", 4, "Duermo en la hamaca.", "I sleep in the hammock.", "A Taíno word that sailed from the Caribbean into English."],
         ["hombro", "hombro", "shoulder", "el", "n", 4, "El loro duerme en mi hombro.", "The parrot sleeps on my shoulder.", "One letter from hombre (man). Silent h in both."],
@@ -7047,9 +7127,9 @@ noscript{line-height:1.4}
         // Z5 Ciudad Plata + Desierto Nada: the big city
         ["edificio", "edificio", "building", "el", "n", 5, "El edificio tiene diez pisos.", "The building has ten floors.", 'Like "edifice", but an everyday word.'],
         ["hospital", "hospital", "hospital", "el", "n", 5, "¿Cómo voy al hospital?", "How do I get to the hospital?", "Silent h, beat at the end: os-pi-TAL."],
-        ["farmacia", "farmacia", "pharmacy", "la", "n", 5, "Voy a la farmacia por pastillas.", "I go to the pharmacy for pills.", "Look for the green cross. ph becomes f.", ["chemist", "drugstore"]],
+        ["farmacia", "farmacia", "pharmacy", "la", "n", 5, "Voy a la farmacia por pastillas.", "I am going to the pharmacy for pills.", "Look for the green cross. ph becomes f.", ["chemist", "drugstore"]],
         ["museo", "museo", "museum", "el", "n", 5, "El museo está cerrado los lunes.", "The museum is closed on Mondays.", "Home of the Muses. Three beats: mu-SE-o."],
-        ["parque", "parque", "park", "el", "n", 5, "Vamos a caminar por el parque.", "Let us walk through the park.", "To park a car is aparcar (Spain) or estacionar."],
+        ["parque", "parque", "park", "el", "n", 5, "Vamos a caminar por el parque.", "We are going to walk through the park.", "To park a car is aparcar (Spain) or estacionar."],
         ["barrio", "barrio", "neighbourhood", "el", "n", 5, "Este barrio es muy tranquilo.", "This neighbourhood is very quiet.", "Any district, rich or poor. Tango was born in the barrios.", ["neighborhood", "district", "quarter", "colonia"]],
         ["hotel", "hotel", "hotel", "el", "n", 5, "El hotel está cerca del puerto.", "The hotel is near the port.", "Silent h: o-TEL."],
         ["estadio", "estadio", "stadium", "el", "n", 5, "El estadio está a la izquierda.", "The stadium is on the left.", "e- before st, as always: es-ta-dio."],
@@ -7065,12 +7145,15 @@ noscript{line-height:1.4}
         ["castillo", "castillo", "castle", "el", "n", 6, "El rey vivía en un castillo.", "The king lived in a castle.", 'Castilla, home of castellano, was the "land of castles".'],
         ["palacio", "palacio", "palace", "el", "n", 6, "El palacio tenía muchas fuentes.", "The palace had many fountains.", "Like the Alhambra, with its water, courtyards and orange trees."],
         ["colina", "colina", "hill", "la", "n", 6, "Corrimos hasta la colina.", "We ran to the hill.", "Smaller than a montaña. Also cerro or loma.", ["cerro", "loma"]],
-        ["mundo", "mundo", "world", "el", "n", 6, "Todo el mundo cantaba.", "Everybody was singing.", "todo el mundo = everybody, with a singular verb."],
+        ["mundo", "mundo", "world", "el", "n", 6, "Es la mejor isla del mundo.", "It is the best island in the world.", "todo el mundo = everybody, with a singular verb."],
         ["cerebro", "cerebro", "brain", "el", "n", 6, "El cerebro aprende cuando duermes.", "The brain learns while you sleep.", 'Like "cerebral". True, too: sleep on your new words!'],
         ["sangre", "sangre", "blood", "la", "n", 6, "Me caí y vi sangre.", "I fell and I saw blood.", "Feminine: la sangre. Sangría is named after its red colour."],
         ["cicatriz", "cicatriz", "scar", "la", "n", 6, "El pirata tenía una cicatriz.", "The pirate had a scar.", "z becomes c in the plural: cicatrices."],
         ["manotazo", "manotazo", "slap", "el", "n", 6, "El oso dio un manotazo.", "The bear gave a swipe.", "mano + -azo: a blow with the hand. Codazo: with the elbow.", ["swipe", "smack", "big slap"]],
-        ["pedrusco", "pedrusco", "rough boulder", "el", "n", 6, "Un pedrusco cayó en el camino.", "A rough boulder fell on the road.", "piedra + -usco = big, rough, ugly stone. Also a huge jewel!", ["boulder", "rough rock", "big rock"]]
+        ["pedrusco", "pedrusco", "rough boulder", "el", "n", 6, "Un pedrusco cayó en el camino.", "A rough boulder fell on the road.", "piedra + -usco = big, rough, ugly stone. Also a huge jewel!", ["boulder", "rough rock", "big rock"]],
+        ["temblar", "temblar", "to tremble", null, "v", 6, "La tierra tembló anoche.", "The earth trembled last night.", "E splits: tiemblo. Un temblor is a small earthquake", ["tremble", "to shake"]],
+        ["cavar", "cavar", "to dig", null, "v", 6, "El perro cavó un hoyo.", "The dog dug a hole.", 'Think "cave" and "cavity": something dug out', ["dig"]],
+        ["resistir", "resistir", "to resist", null, "v", 6, "El faro resistió la tormenta.", "The lighthouse withstood the storm.", 'Hold on! "¡Resiste!"', ["resist", "to endure", "to withstand"]]
       ];
       tierra_default2 = R3.map(([id, es, en, art, pos, z, ex, exEn, note2, alt]) => ({ id, es, en, art, pos, z, ex, exEn, ...note2 && { note: note2 }, ...alt && { alt } }));
     }
@@ -7084,13 +7167,13 @@ noscript{line-height:1.4}
         // Z1
         { id: "pajaro", es: "pájaro", en: "bird", art: "el", pos: "n", z: 1, ex: "El pájaro canta en la calle.", exEn: "The bird sings in the street.", note: "Stress the first part: PÁ-ja-ro. The j is a strong English h" },
         { id: "ir", es: "ir", en: "to go", art: null, pos: "v", z: 1, ex: "Voy a la casa de Rosa.", exEn: "I am going to Rosa's house.", note: "Wildly irregular: voy, vas, va, vamos, van" },
-        { id: "venir", es: "venir", en: "to come", art: null, pos: "v", z: 1, ex: "¿Vienes con nosotros?", exEn: "Are you coming with us?", note: "Move towards the speaker: ven aquí! Going to a friend? Use ir" },
-        { id: "llegar", es: "llegar", en: "to arrive", art: null, pos: "v", z: 1, ex: "Hoy llego a la isla.", exEn: "Today I arrive on the island.", alt: ["to get to"] },
+        { id: "venir", es: "venir", en: "to come", art: null, pos: "v", z: 1, ex: "¿Vienes con nosotros?", exEn: "Are you coming with us?", note: "Move towards the speaker: ¡ven aquí! Going to a friend? Use ir" },
+        { id: "llegar", es: "llegar", en: "to arrive", art: null, pos: "v", z: 1, ex: "Hoy llego a la isla.", exEn: "Today I arrive on the island.", alt: ["to get to"], note: "Takes a: llegar a casa = to get home. I arrived = llegué" },
         { id: "viaje", es: "viaje", en: "trip", art: "el", pos: "n", z: 1, ex: "¡Buen viaje!", exEn: "Have a good trip!", alt: ["journey", "travel"], note: "Ends in -e, but it is masculine: el viaje" },
         { id: "pasaporte", es: "pasaporte", en: "passport", art: "el", pos: "n", z: 1, ex: "Mi pasaporte, por favor.", exEn: "My passport, please.", note: 'It lets you "pasar" (pass) the "puerto" (port)' },
         { id: "mapa", es: "mapa", en: "map", art: "el", pos: "n", z: 1, ex: "El mapa es muy grande.", exEn: "The map is very big.", note: "Gender trap! Ends in -a but is masculine: el mapa" },
         { id: "aqui", es: "aquí", en: "here", art: null, pos: "adv", z: 1, ex: "Yo soy de aquí.", exEn: "I am from here.", alt: ["acá"], note: "In much of Latin America you also hear acá" },
-        { id: "calle", es: "calle", en: "street", art: "la", pos: "n", z: 1, ex: "Mi casa está en esta calle.", exEn: "My house is on this street.", note: 'The ll sounds like an English y: "KA-yeh"' },
+        { id: "calle", es: "calle", en: "street", art: "la", pos: "n", z: 1, ex: "Mi casa está en esta calle.", exEn: "My house is on this street.", alt: ["road"], note: 'The ll sounds like an English y: "KA-yeh"' },
         { id: "entrar", es: "entrar", en: "to enter", art: null, pos: "v", z: 1, ex: "¿Puedo entrar?", exEn: "May I come in?", alt: ["to come in", "to go in"], note: "Followed by en or a: entrar en la casa" },
         { id: "salir", es: "salir", en: "to go out", art: null, pos: "v", z: 1, ex: "Salgo de casa con Nico.", exEn: "I leave the house with Nico.", alt: ["to leave", "to exit"], note: 'The sun does it too: sale el sol. The "yo" form is salgo' },
         { id: "camino", es: "camino", en: "path", art: "el", pos: "n", z: 1, ex: "El camino es bonito.", exEn: "The path is pretty.", alt: ["way", "road"], note: 'Camino also means "I walk". You walk the walk!' },
@@ -7138,8 +7221,8 @@ noscript{line-height:1.4}
         { id: "traer", es: "traer", en: "to bring", art: null, pos: "v", z: 4, ex: "¿Me traes un vaso de agua?", exEn: "Will you bring me a glass of water?", note: "Traer comes to the speaker, llevar goes away. Yo traigo" },
         { id: "turista", es: "turista", en: "tourist", art: "el", pos: "n", z: 4, ex: "El turista pregunta por la playa.", exEn: "The tourist asks about the beach.", note: "All words in -ista work for both: el turista, la turista" },
         // Z5
-        { id: "coche", es: "coche", en: "car", art: "el", pos: "n", z: 5, ex: "El coche rojo no tiene motor.", exEn: "The red car has no engine.", alt: ["carro", "auto"], note: "Carro in much of Latin America, auto in the south" },
-        { id: "autobus", es: "autobús", en: "bus", art: "el", pos: "n", z: 5, ex: "El autobús llega a las diez.", exEn: "The bus arrives at ten.", alt: ["bus", "colectivo", "camión", "guagua"], note: "Colectivo in Argentina, camión in Mexico, guagua in Cuba" },
+        { id: "coche", es: "coche", en: "car", art: "el", pos: "n", z: 5, ex: "El coche rojo es muy rápido.", exEn: "The red car is very fast.", alt: ["carro", "auto"], note: "Carro in much of Latin America, auto in the south" },
+        { id: "autobus", es: "autobús", en: "bus", art: "el", pos: "n", z: 5, ex: "El autobús llega a las diez.", exEn: "The bus arrives at ten.", alt: ["colectivo", "camión", "guagua"], note: "Colectivo in Argentina, camión in Mexico, guagua in Cuba" },
         { id: "tren", es: "tren", en: "train", art: "el", pos: "n", z: 5, ex: "El tren sale en cinco minutos.", exEn: "The train leaves in five minutes.", note: "By train = en tren. No article needed" },
         { id: "avion", es: "avión", en: "plane", art: "el", pos: "n", z: 5, ex: "El avión vuela sobre la ciudad.", exEn: "The plane flies over the city.", alt: ["airplane", "aeroplane"], note: "Aviation gives you avión. Its cousin ave means bird" },
         { id: "semaforo", es: "semáforo", en: "traffic light", art: "el", pos: "n", z: 5, ex: "El semáforo está en rojo.", exEn: "The traffic light is red.", alt: ["stoplight"], note: "Like semaphore: signals that carry a message" },
@@ -7156,14 +7239,14 @@ noscript{line-height:1.4}
         { id: "kilometro", es: "kilómetro", en: "kilometre", art: "el", pos: "n", z: 6, ex: "Caminamos diez kilómetros ayer.", exEn: "We walked ten kilometres yesterday.", alt: ["kilometer"], note: "Stress the second part: ki-LÓ-me-tro" },
         { id: "vuelo", es: "vuelo", en: "flight", art: "el", pos: "n", z: 6, ex: "El vuelo duró dos horas.", exEn: "The flight lasted two hours.", note: 'Also "I fly": vuelo' },
         { id: "despegar", es: "despegar", en: "to take off (fly)", art: null, pos: "v", z: 6, ex: "El avión despegó muy tarde.", exEn: "The plane took off very late.", alt: ["to take off", "to peel off"], note: "Pegar = to stick, so des-pegar = to un-stick from the ground" },
-        { id: "escapar", es: "escapar", en: "to escape", art: null, pos: "v", z: 6, ex: "El ratón escapó de la torre.", exEn: "The mouse escaped from the tower.", alt: ["escaparse", "huir"] },
+        { id: "escapar", es: "escapar", en: "to escape", art: null, pos: "v", z: 6, ex: "El ratón escapó de la torre.", exEn: "The mouse escaped from the tower.", alt: ["escaparse", "huir"], note: "An escapade starts with an escape. Often reflexive: se escapó" },
         { id: "regresar", es: "regresar", en: "to go back", art: null, pos: "v", z: 6, ex: "Mateo quiere regresar a casa.", exEn: "Mateo wants to go back home.", alt: ["to return", "to come back", "volver"], note: "Means the same as volver. Very common in Latin America" },
         { id: "aventura", es: "aventura", en: "adventure", art: "la", pos: "n", z: 6, ex: "¡Qué aventura!", exEn: "What an adventure!", note: "English slipped an extra d in; Spanish did not" },
         { id: "desde", es: "desde", en: "since / from", art: null, pos: "adv", z: 6, ex: "Vivo aquí desde enero.", exEn: "I have lived here since January.", alt: ["since", "from"], note: "Desde... hasta... = from... until..." },
         { id: "hasta", es: "hasta", en: "until", art: null, pos: "adv", z: 6, ex: "Leímos hasta las diez.", exEn: "We read until ten.", alt: ["up to"], note: 'You know it from "hasta luego": until later' },
         { id: "entre", es: "entre", en: "between", art: null, pos: "adv", z: 6, ex: "Es un secreto entre nosotros.", exEn: "It is a secret between us.", alt: ["among"], note: 'Also a polite order: "¡Entre!" = come in!' },
         { id: "mover", es: "mover", en: "to move", art: null, pos: "v", z: 6, ex: "No puedo mover esta piedra.", exEn: "I can't move this stone.", note: "To move house is mudarse, not mover" },
-        { id: "lento", es: "lento", en: "slow", art: null, pos: "adj", z: 6, ex: "El tren viejo era muy lento.", exEn: "The old train was very slow.", note: "Lento describes a thing, despacio describes how you do it" }
+        { id: "lento", es: "lento", en: "slow", art: null, pos: "adj", z: 6, ex: "El tren viejo era muy lento.", exEn: "The old train was very slow.", alt: ["slowly"], note: "A thing is lento; you do things despacio" }
       ];
     }
   });
@@ -7189,7 +7272,7 @@ noscript{line-height:1.4}
         { id: "mas", es: "más", en: "more", art: null, pos: "adv", z: 1, ex: "Más sopa, por favor.", exEn: "More soup, please.", alt: ["most", "plus"], note: 'No accent, no "more": mas is an old word for "but"' },
         { id: "libro", es: "libro", en: "book", art: "el", pos: "n", z: 1, ex: "El libro está en la mesa.", exEn: "The book is on the table.", note: "A library lends libros, but a librería sells them" },
         // Z2
-        { id: "seis", es: "seis", en: "six", art: null, pos: "num", z: 2, ex: "Quiero seis tomates.", exEn: "I want six tomatoes." },
+        { id: "seis", es: "seis", en: "six", art: null, pos: "num", z: 2, ex: "Quiero seis tomates.", exEn: "I want six tomatoes.", note: "Seis and siete both start with s: listen to the ending" },
         { id: "siete", es: "siete", en: "seven", art: null, pos: "num", z: 2, ex: "El gato tiene siete vidas.", exEn: "A cat has seven lives.", note: "Spanish-speaking cats get seven lives, not nine" },
         { id: "ocho", es: "ocho", en: "eight", art: null, pos: "num", z: 2, ex: "La tienda abre a las ocho.", exEn: "The shop opens at eight.", note: "Think of an octopus: eight arms" },
         { id: "nueve", es: "nueve", en: "nine", art: null, pos: "num", z: 2, ex: "Son nueve pesos.", exEn: "It is nine pesos.", note: "Do not mix it up with nuevo = new" },
@@ -7202,12 +7285,13 @@ noscript{line-height:1.4}
         { id: "poco", es: "poco", en: "not much", art: null, pos: "adj", z: 2, ex: "Hay poco pan hoy.", exEn: "There is not much bread today.", alt: ["little", "few"], note: "Un poco is friendlier: a little. Hablo un poco de español" },
         { id: "pero", es: "pero", en: "but", art: null, pos: "adv", z: 2, ex: "Es pequeño, pero come mucho.", exEn: "He is small, but he eats a lot.", note: "One r = but. Roll the rr and you get perro: dog!" },
         { id: "manana", es: "mañana", en: "tomorrow / morning", art: null, pos: "adv", z: 2, ex: "¡Hasta mañana!", exEn: "See you tomorrow!", alt: ["tomorrow", "morning"], note: "With la it is the morning. Mañana por la mañana = both!" },
+        { id: "estudiar", es: "estudiar", en: "to study", art: null, pos: "v", z: 2, ex: "Estudio español en la isla.", exEn: "I study Spanish on the island.", alt: ["study"], note: "What an estudiante does" },
         // Z3
         { id: "ojo", es: "ojo", en: "eye", art: "el", pos: "n", z: 3, ex: "La llama tiene ojos bonitos.", exEn: "The llama has pretty eyes.", note: '"¡Ojo!" on its own means "Watch out!"' },
         { id: "luna", es: "luna", en: "moon", art: "la", pos: "n", z: 3, ex: "La luna está muy grande hoy.", exEn: "The moon is very big today.", note: "Monday, lunes, is the moon's day. In English too!" },
         { id: "azul", es: "azul", en: "blue", art: null, pos: "adj", z: 3, ex: "El pájaro azul vive aquí.", exEn: "The blue bird lives here.", note: "Same for el and la. Plural: azules" },
         { id: "blanco", es: "blanco", en: "white", art: null, pos: "adj", z: 3, ex: "Hay una flor blanca.", exEn: "There is a white flower.", note: "A blank page is white" },
-        { id: "negro", es: "negro", en: "black", art: null, pos: "adj", z: 3, ex: "Mi poncho es negro y rojo.", exEn: "My poncho is black and red." },
+        { id: "negro", es: "negro", en: "black", art: null, pos: "adj", z: 3, ex: "Mi poncho es negro y rojo.", exEn: "My poncho is black and red.", note: "Changes with its noun: el gato negro, la llama negra" },
         { id: "color", es: "color", en: "colour", art: "el", pos: "n", z: 3, ex: "¿De qué color es la flor?", exEn: "What colour is the flower?", alt: ["color"], note: "Masculine, stress at the end: el co-LOR. Plural: colores" },
         { id: "o", es: "o", en: "or", art: null, pos: "adv", z: 3, ex: "¿Quieres té o agua?", exEn: "Do you want tea or water?", alt: ["u"], note: "Before an o- sound it turns into u: siete u ocho" },
         { id: "este", es: "este", en: "this", art: null, pos: "adj", z: 3, ex: "Este árbol es muy viejo.", exEn: "This tree is very old.", alt: ["esta", "esto"], note: "El este is also the east. This: este árbol, esta flor" },
@@ -7219,7 +7303,7 @@ noscript{line-height:1.4}
         // Z4
         { id: "sol", es: "sol", en: "sun", art: "el", pos: "n", z: 4, ex: "Hoy hace mucho sol.", exEn: "It is very sunny today.", note: '"It is sunny" = hace sol: it "makes" sun' },
         { id: "estrella", es: "estrella", en: "star", art: "la", pos: "n", z: 4, ex: "Celia es una estrella.", exEn: "Celia is a star.", note: "For famous people too, and always la: Nico es una estrella" },
-        { id: "siempre", es: "siempre", en: "always", art: null, pos: "adv", z: 4, ex: "Ella siempre canta por la mañana.", exEn: "She always sings in the morning." },
+        { id: "siempre", es: "siempre", en: "always", art: null, pos: "adv", z: 4, ex: "Ella siempre canta por la mañana.", exEn: "She always sings in the morning.", note: "Goes before or after the verb: siempre canto, canto siempre" },
         { id: "nunca", es: "nunca", en: "never", art: null, pos: "adv", z: 4, ex: "Nunca bailo solo.", exEn: "I never dance alone.", alt: ["jamás"], note: "After the verb it needs no: no bailo nunca" },
         { id: "hora", es: "hora", en: "hour", art: "la", pos: "n", z: 4, ex: "¿Qué hora es?", exEn: "What time is it?", alt: ["time"], note: "Telling the time uses hora, never tiempo: ¿Qué hora es?" },
         { id: "reloj", es: "reloj", en: "clock", art: "el", pos: "n", z: 4, ex: "El reloj dice que son las tres.", exEn: "The clock says it is three.", alt: ["watch"], note: "Also a watch. The final j is almost silent" },
@@ -7230,20 +7314,23 @@ noscript{line-height:1.4}
         { id: "computadora", es: "computadora", en: "computer", art: "la", pos: "n", z: 4, ex: "Escucho música en la computadora.", exEn: "I listen to music on the computer.", alt: ["ordenador"], note: "In Spain: el ordenador" },
         { id: "menos", es: "menos", en: "less", art: null, pos: "adv", z: 4, ex: "Hoy hace menos calor.", exEn: "It is less hot today.", alt: ["minus", "least", "fewer"], note: "For the clock: las dos menos diez = ten to two" },
         { id: "brillar", es: "brillar", en: "to shine", art: null, pos: "v", z: 4, ex: "El sol brilla sobre el mar.", exEn: "The sun shines over the sea.", note: "Something brilliant shines" },
+        { id: "pintar", es: "pintar", en: "to paint", art: null, pos: "v", z: 4, ex: "Pinto el mar de azul.", exEn: "I paint the sea blue.", alt: ["paint"], note: "A pinto horse looks painted. Un pintor is a painter" },
         // Z5
         { id: "farola", es: "farola", en: "street lamp", art: "la", pos: "n", z: 5, ex: "Te espero debajo de la farola.", exEn: "I'll wait for you under the lamp.", alt: ["streetlight", "lamppost", "farol"], note: "El faro, the lighthouse, is its big brother" },
         { id: "cien", es: "cien", en: "a hundred", art: null, pos: "num", z: 5, ex: "Hay cien personas en la plaza.", exEn: "There are a hundred people in the square.", alt: ["one hundred", "hundred", "ciento"], note: "100 = cien, but 101 = ciento uno. A century has cien años" },
         { id: "ya", es: "ya", en: "already", art: null, pos: "adv", z: 5, ex: "El tren ya está aquí.", exEn: "The train is already here.", alt: ["now"], note: "Small but mighty: ¡Ya! = Now! Enough! Got it! Ya no = no longer" },
         { id: "antes", es: "antes", en: "before", art: null, pos: "adv", z: 5, ex: "Llama antes de venir.", exEn: "Call before coming.", alt: ["earlier"], note: "Before + verb = antes de: antes de comer" },
-        { id: "despues", es: "después", en: "after / later", art: null, pos: "adv", z: 5, ex: "Después vamos a bailar.", exEn: "Afterwards we are going to dance.", alt: ["after", "later", "afterwards", "luego"], note: "After + verb = después de: después de comer" },
+        { id: "despues", es: "después", en: "after / later", art: null, pos: "adv", z: 5, ex: "Después vamos a bailar.", exEn: "Afterwards we are going to dance.", alt: ["after", "later", "afterwards", "luego", "then"], note: "After + verb = después de: después de comer" },
         { id: "primero", es: "primero", en: "first", art: null, pos: "adj", z: 5, ex: "Primero, vamos al centro.", exEn: "First, let's go to the centre.", note: "Loses its -o before a masculine noun: el primer tren" },
         { id: "ultimo", es: "último", en: "last", art: null, pos: "adj", z: 5, ex: "Es el último tren de hoy.", exEn: "It is the last train today.", alt: ["final"], note: "The ultimate step is the last one" },
         { id: "cada", es: "cada", en: "each", art: null, pos: "adj", z: 5, ex: "Cada calle tiene su música.", exEn: "Each street has its music.", alt: ["every"], note: "Never changes: cada día, cada noche" },
-        { id: "minuto", es: "minuto", en: "minute", art: "el", pos: "n", z: 5, ex: "El autobús sale en un minuto.", exEn: "The bus leaves in a minute." },
+        { id: "minuto", es: "minuto", en: "minute", art: "el", pos: "n", z: 5, ex: "El autobús sale en un minuto.", exEn: "The bus leaves in a minute.", note: '"¡Un minuto!" = just a minute! Seconds are segundos' },
         { id: "lunes", es: "lunes", en: "Monday", art: "el", pos: "n", z: 5, ex: "El lunes voy a trabajar.", exEn: "On Monday I am going to work.", note: 'Days take el, not "on", and a small letter: el lunes' },
         { id: "sabado", es: "sábado", en: "Saturday", art: "el", pos: "n", z: 5, ex: "El sábado vamos a una milonga.", exEn: "On Saturday we are going to a milonga.", note: "From the Sabbath. Plural: los sábados = every Saturday" },
-        { id: "domingo", es: "domingo", en: "Sunday", art: "el", pos: "n", z: 5, ex: "El domingo no hay autobuses.", exEn: "There are no buses on Sunday." },
+        { id: "domingo", es: "domingo", en: "Sunday", art: "el", pos: "n", z: 5, ex: "El domingo no hay autobuses.", exEn: "There are no buses on Sunday.", note: `From Latin "the Lord's day". Plural: los domingos` },
         { id: "temprano", es: "temprano", en: "early", art: null, pos: "adv", z: 5, ex: "Tengo que salir temprano.", exEn: "I have to leave early.", alt: ["pronto"], note: "The opposite is tarde" },
+        { id: "empezar", es: "empezar", en: "to begin", art: null, pos: "v", z: 5, ex: "La fiesta va a empezar.", exEn: "The party is going to begin.", alt: ["to start", "begin", "start", "comenzar"], note: "E splits when stressed: empieza. Also comenzar" },
+        { id: "terminar", es: "terminar", en: "to finish", art: null, pos: "v", z: 5, ex: "Tengo que terminar esta carta.", exEn: "I have to finish this letter.", alt: ["to end", "finish", "end", "acabar"], note: "A bus terminal is where the line termina" },
         // Z6
         { id: "ayer", es: "ayer", en: "yesterday", art: null, pos: "adv", z: 6, ex: "Ayer leí tu carta.", exEn: "Yesterday I read your letter.", note: 'Sounds like "eye-AIR". Anteayer = the day before yesterday' },
         { id: "hace", es: "hace", en: "ago", art: null, pos: "adv", z: 6, ex: "Rosa llegó hace muchos años.", exEn: "Rosa arrived many years ago.", note: "It comes first: hace dos días = two days ago. From hacer" },
@@ -7256,7 +7343,9 @@ noscript{line-height:1.4}
         { id: "gris", es: "gris", en: "grey", art: null, pos: "adj", z: 6, ex: "Todo el pueblo estaba gris.", exEn: "The whole town was grey.", alt: ["gray"], note: "Same for el and la. Plural: grises" },
         { id: "fecha", es: "fecha", en: "date (calendar)", art: "la", pos: "n", z: 6, ex: "La carta no tenía fecha.", exEn: "The letter had no date.", alt: ["date"], note: "The day on the calendar. A romantic date is una cita" },
         { id: "contar", es: "contar", en: "to count / tell", art: null, pos: "v", z: 6, ex: "Mateo contaba historias muy bonitas.", exEn: "Mateo used to tell lovely stories.", alt: ["to count", "to tell"], note: "A storyteller recounts, an accountant counts: contar does both" },
-        { id: "vez", es: "vez", en: "time (occasion)", art: "la", pos: "n", z: 6, ex: "Lo leí una vez.", exEn: "I read it once.", alt: ["time", "occasion"], note: "Once = una vez, twice = dos veces. Había una vez = once upon..." }
+        { id: "vez", es: "vez", en: "time (occasion)", art: "la", pos: "n", z: 6, ex: "Lo leí una vez.", exEn: "I read it once.", alt: ["time", "occasion"], note: "Once = una vez, twice = dos veces. Había una vez = once upon..." },
+        { id: "iluminar", es: "iluminar", en: "to light up", art: null, pos: "v", z: 6, ex: "El faro iluminó toda la isla.", exEn: "The lighthouse lit up the whole island.", alt: ["to illuminate", "light up", "encender"], note: "Hidden inside: lumin-, the root of luz" },
+        { id: "amanecer", es: "amanecer", en: "to dawn", art: null, pos: "v", z: 6, ex: "Amaneció y salió el sol.", exEn: "Day broke and the sun came out.", alt: ["dawn"], note: "As a noun, el amanecer = sunrise, dawn" }
       ];
     }
   });
@@ -7267,7 +7356,6 @@ noscript{line-height:1.4}
     "src/data/vocab/sombra.js"() {
       sombra_default = [
         // Z1
-        { id: "no", es: "no", en: "no / not", art: null, pos: "adv", z: 1, ex: "No hablo mucho español.", exEn: "I don't speak much Spanish.", alt: ["no", "not"], note: "Put it before the verb and you are done: no hablo" },
         { id: "que", es: "qué", en: "what?", art: null, pos: "adv", z: 1, ex: "¿Qué es esto?", exEn: "What is this?", alt: ["what"], note: "With accent it asks. Without it, que = that" },
         { id: "quien", es: "quién", en: "who?", art: null, pos: "adv", z: 1, ex: "¿Quién es ella?", exEn: "Who is she?", alt: ["who"], note: "Plural too: ¿Quiénes son? = Who are they?" },
         { id: "donde", es: "dónde", en: "where?", art: null, pos: "adv", z: 1, ex: "¿Dónde está el gato?", exEn: "Where is the cat?", alt: ["where"], note: "From where? = ¿De dónde? ¿De dónde eres?" },
@@ -7281,6 +7369,7 @@ noscript{line-height:1.4}
         { id: "bueno", es: "bueno", en: "good", art: null, pos: "adj", z: 1, ex: "El pan es muy bueno.", exEn: "The bread is very good.", note: "Shrinks before a masculine noun: un buen amigo" },
         { id: "malo", es: "malo", en: "bad", art: null, pos: "adj", z: 1, ex: "El perro no es malo.", exEn: "The dog is not bad.", alt: ["evil"], note: "Shrinks before a masculine noun: un mal día" },
         { id: "feliz", es: "feliz", en: "happy", art: null, pos: "adj", z: 1, ex: "La abuela es muy feliz.", exEn: "Grandma is very happy.", alt: ["contento"], note: "Plural: felices. ¡Feliz cumpleaños! = Happy birthday!" },
+        { id: "usted", es: "usted", en: "you (formal)", art: null, pos: "adv", z: 1, ex: "¿Usted es la profesora?", exEn: "Are you the teacher?", alt: ["you"], note: "For strangers and elders. Takes the él/ella form: usted es" },
         // Z2
         { id: "raton", es: "ratón", en: "mouse", art: "el", pos: "n", z: 2, ex: "El ratón come queso.", exEn: "The mouse eats cheese.", note: "For computers: ratón in Spain, mouse in Latin America" },
         { id: "arana", es: "araña", en: "spider", art: "la", pos: "n", z: 2, ex: "Hay una araña en el árbol.", exEn: "There is a spider in the tree.", note: "Always la, even for a male. Think arachnid" },
@@ -7291,17 +7380,18 @@ noscript{line-height:1.4}
         { id: "nuevo", es: "nuevo", en: "new", art: null, pos: "adj", z: 2, ex: "Tengo un amigo nuevo.", exEn: "I have a new friend.", note: "Nueve = nine, nuevo = new" },
         { id: "cuanto", es: "cuánto", en: "how much?", art: null, pos: "adv", z: 2, ex: "¿Cuánto cuesta el queso?", exEn: "How much is the cheese?", alt: ["how much", "how many"], note: "How many? = ¿cuántos? or ¿cuántas?" },
         { id: "tener", es: "tener", en: "to have", art: null, pos: "v", z: 2, ex: "Tengo hambre y sed.", exEn: "I am hungry and thirsty.", note: 'You "have" hunger, thirst and years: tengo diez años' },
-        { id: "silencio", es: "silencio", en: "silence", art: "el", pos: "n", z: 2, ex: "Hay mucho silencio en el bosque.", exEn: "There is a lot of silence in the forest." },
+        { id: "silencio", es: "silencio", en: "silence", art: "el", pos: "n", z: 2, ex: "Hay mucho silencio en el bosque.", exEn: "There is a lot of silence in the forest.", note: 'Plural: silencios. "¡Silencio!" = Quiet, please!' },
         { id: "ayuda", es: "ayuda", en: "help", art: "la", pos: "n", z: 2, ex: "¡Ayuda, por favor!", exEn: "Help, please!", note: "Ayuda is the help, ayudar is to help" },
         { id: "buscar", es: "buscar", en: "to look for", art: null, pos: "v", z: 2, ex: "Tomás busca a su perro.", exEn: "Tomás is looking for his dog.", alt: ["to search"], note: '"For" is built in: busco el pan, not "busco para"' },
         { id: "olvidar", es: "olvidar", en: "to forget", art: null, pos: "v", z: 2, ex: "Olvidé la palabra.", exEn: "I forgot the word.", alt: ["olvidarse"], note: "Happens to everyone! Se me olvidó = it slipped my mind" },
         { id: "ellos", es: "ellos", en: "they", art: null, pos: "adv", z: 2, ex: "Ellos venden fruta.", exEn: "They sell fruit.", alt: ["them", "ellas"], note: "A group of only women = ellas" },
+        { id: "gustar", es: "gustar", en: "to like", art: null, pos: "v", z: 2, ex: "¡Le va a gustar la sopa!", exEn: "You are going to like the soup!", alt: ["to please", "like"], note: "It works backwards: me gusta el pan = bread pleases me" },
         // Z3
         { id: "estar", es: "estar", en: "to be (state)", art: null, pos: "v", z: 3, ex: "Hoy estoy muy bien.", exEn: "I am very well today.", alt: ["to be"], note: "How you feel and where you are: estoy, estás, está" },
         { id: "triste", es: "triste", en: "sad", art: null, pos: "adj", z: 3, ex: "¿Por qué estás triste?", exEn: "Why are you sad?", note: "Same for el and la: él está triste, ella está triste" },
         { id: "cansado", es: "cansado", en: "tired", art: null, pos: "adj", z: 3, ex: "La llama está cansada.", exEn: "The llama is tired.", note: "Estoy cansado = I am tired. Es cansado = it is tiring" },
         { id: "enojado", es: "enojado", en: "angry", art: null, pos: "adj", z: 3, ex: "El maestro no está enojado.", exEn: "The master is not angry.", alt: ["mad", "enfadado"], note: "In Spain: enfadado" },
-        { id: "nervioso", es: "nervioso", en: "nervous", art: null, pos: "adj", z: 3, ex: "Estoy un poco nervioso.", exEn: "I am a little nervous." },
+        { id: "nervioso", es: "nervioso", en: "nervous", art: null, pos: "adj", z: 3, ex: "Estoy un poco nervioso.", exEn: "I am a little nervous.", note: "Feeling it now? Use estar: estoy nervioso, estoy nerviosa" },
         { id: "aburrido", es: "aburrido", en: "bored / boring", art: null, pos: "adj", z: 3, ex: "Estoy aburrido, no hay nada aquí.", exEn: "I am bored, there is nothing here.", alt: ["bored", "boring"], note: "Estoy aburrido = I am bored. Soy aburrido = I am boring!" },
         { id: "contento", es: "contento", en: "glad", art: null, pos: "adj", z: 3, ex: "Estamos contentos de estar aquí.", exEn: "We are glad to be here.", alt: ["happy", "content", "pleased", "feliz"], note: "Always with estar: estoy contento" },
         { id: "tranquilo", es: "tranquilo", en: "calm", art: null, pos: "adj", z: 3, ex: "La montaña está muy tranquila.", exEn: "The mountain is very calm.", alt: ["quiet", "peaceful"], note: '"¡Tranquilo!" = Relax, no worries!' },
@@ -7309,7 +7399,8 @@ noscript{line-height:1.4}
         { id: "feo", es: "feo", en: "ugly", art: null, pos: "adj", z: 3, ex: "El pájaro es feo, pero simpático.", exEn: "The bird is ugly, but nice.", note: "The opposite is bonito, or lindo in Latin America" },
         { id: "fuerte", es: "fuerte", en: "strong", art: null, pos: "adj", z: 3, ex: "La montaña es grande y fuerte.", exEn: "The mountain is big and strong.", alt: ["loud"], note: "Also loud: habla más fuerte = speak louder" },
         { id: "por_que", es: "por qué", en: "why?", art: null, pos: "adv", z: 3, ex: "¿Por qué no hablas?", exEn: "Why don't you speak?", alt: ["why"], note: "Two words and an accent to ask: ¿por qué? Answer: porque" },
-        { id: "secreto", es: "secreto", en: "secret", art: "el", pos: "n", z: 3, ex: "Es un secreto de la montaña.", exEn: "It is a secret of the mountain." },
+        { id: "secreto", es: "secreto", en: "secret", art: "el", pos: "n", z: 3, ex: "Es un secreto de la montaña.", exEn: "It is a secret of the mountain.", note: "A secret told softly: un secreto. In secret = en secreto" },
+        { id: "saber", es: "saber", en: "to know (a fact)", art: null, pos: "v", z: 3, ex: "No sé la respuesta.", exEn: "I don't know the answer.", alt: ["to know", "know", "to know how to", "conocer"], note: "Facts and skills: sé nadar = I can swim. Yo sé, tú sabes" },
         // Z4
         { id: "cuando", es: "cuándo", en: "when?", art: null, pos: "adv", z: 4, ex: "¿Cuándo es la fiesta?", exEn: "When is the party?", alt: ["when"], note: "With accent it asks. Without it: cuando canto = when I sing" },
         { id: "nada", es: "nada", en: "nothing", art: null, pos: "adv", z: 4, ex: "No escucho nada.", exEn: "I don't hear anything.", alt: ["anything"], note: `De nada = "it's nothing" = you're welcome. Also "she swims"!` },
@@ -7321,9 +7412,11 @@ noscript{line-height:1.4}
         { id: "viejo", es: "viejo", en: "old", art: null, pos: "adj", z: 4, ex: "La guitarra vieja suena muy bien.", exEn: "The old guitar sounds very good.", note: "For people, mayor is kinder: una persona mayor" },
         { id: "encontrar", es: "encontrar", en: "to find", art: null, pos: "v", z: 4, ex: "No encuentro mis zapatos.", exEn: "I can't find my shoes.", alt: ["hallar"], note: "First you busco (look for), then you encuentro (find)" },
         { id: "sentir", es: "sentir", en: "to feel", art: null, pos: "v", z: 4, ex: "Siento la música en el corazón.", exEn: "I feel the music in my heart.", note: `Lo siento, "I feel it" = I'm sorry` },
-        { id: "timido", es: "tímido", en: "shy", art: null, pos: "adj", z: 4, ex: "Soy tímido, pero me gusta cantar.", exEn: "I am shy, but I like singing.", alt: ["timid"] },
+        { id: "timido", es: "tímido", en: "shy", art: null, pos: "adj", z: 4, ex: "Soy tímido, pero me gusta cantar.", exEn: "I am shy, but I like singing.", alt: ["timid"], note: 'Like "timid", but everyday and kind. Changes: tímida' },
         { id: "ustedes", es: "ustedes", en: "you all", art: null, pos: "adv", z: 4, ex: "¿Ustedes bailan salsa?", exEn: "Do you all dance salsa?", alt: ["you", "vosotros"], note: "In Spain, friends in a group are vosotros" },
         { id: "asustar", es: "asustar", en: "to scare", art: null, pos: "v", z: 4, ex: "El mar no me asusta.", exEn: "The sea does not scare me.", alt: ["to frighten"], note: "Un susto is a fright. Me asusté = I got scared" },
+        { id: "conocer", es: "conocer", en: "to know (a person)", art: null, pos: "v", z: 4, ex: "¿Conoces a Celia?", exEn: "Do you know Celia?", alt: ["to know", "know", "to meet", "saber"], note: "People and places. Facts? Use saber. Yo conozco" },
+        { id: "pensar", es: "pensar", en: "to think", art: null, pos: "v", z: 4, ex: "Pienso mucho en mi familia.", exEn: "I think about my family a lot.", alt: ["think", "creer"], note: "A pensive person piensa. Think about = pensar en" },
         // Z5
         { id: "fantasma", es: "fantasma", en: "ghost", art: "el", pos: "n", z: 5, ex: "El fantasma vive en el teatro.", exEn: "The ghost lives in the theatre.", alt: ["phantom"], note: "Gender trap! Ends in -a but is masculine: el fantasma" },
         { id: "nadie", es: "nadie", en: "nobody", art: null, pos: "adv", z: 5, ex: "No hay nadie en la calle.", exEn: "There is nobody in the street.", alt: ["no one", "anybody"], note: "Double negatives are correct here: no hay nadie" },
@@ -7335,9 +7428,10 @@ noscript{line-height:1.4}
         { id: "peligroso", es: "peligroso", en: "dangerous", art: null, pos: "adj", z: 5, ex: "Esta calle no es peligrosa.", exEn: "This street is not dangerous.", note: "El peligro = danger. You will see it on signs" },
         { id: "oscuro", es: "oscuro", en: "dark", art: null, pos: "adj", z: 5, ex: "El edificio está muy oscuro.", exEn: "The building is very dark.", note: "Something obscure is kept in the dark" },
         { id: "raro", es: "raro", en: "strange", art: null, pos: "adj", z: 5, ex: "Hay un silencio muy raro.", exEn: "There is a very strange silence.", alt: ["weird", "odd", "rare"], note: "Usually strange, not rare: ¡Qué raro! = How odd!" },
-        { id: "problema", es: "problema", en: "problem", art: "el", pos: "n", z: 5, ex: "No hay problema.", exEn: "No problem.", note: "Gender trap! Words in -ema are masculine: el problema" },
+        { id: "problema", es: "problema", en: "problem", art: "el", pos: "n", z: 5, ex: "No hay problema.", exEn: "No problem.", note: "Gender trap! Many words in -ema are masculine: el problema" },
         { id: "preocupado", es: "preocupado", en: "worried", art: null, pos: "adj", z: 5, ex: "Nico está preocupado por ti.", exEn: "Nico is worried about you.", note: `"No te preocupes" = don't worry` },
         { id: "esconder", es: "esconder", en: "to hide", art: null, pos: "v", z: 5, ex: "¿Dónde vas a esconder la llave?", exEn: "Where are you going to hide the key?", alt: ["ocultar"], note: "Hide-and-seek is el escondite" },
+        { id: "necesitar", es: "necesitar", en: "to need", art: null, pos: "v", z: 5, ex: "¿Necesitas ayuda?", exEn: "Do you need help?", alt: ["need"], note: 'Close to "necessity". Regular: necesito, necesitas' },
         // Z6
         { id: "sueno", es: "sueño", en: "dream", art: "el", pos: "n", z: 6, ex: "Anoche tuve un sueño muy raro.", exEn: "Last night I had a very strange dream.", alt: ["sleep"], note: "Tengo sueño = I am sleepy. Soñar = to dream" },
         { id: "recordar", es: "recordar", en: "to remember", art: null, pos: "v", z: 6, ex: "Ella recuerda todos los nombres.", exEn: "She remembers all the names.", alt: ["acordarse", "to remind"], note: "A record helps you remember" },
@@ -7345,12 +7439,15 @@ noscript{line-height:1.4}
         { id: "recuerdo", es: "recuerdo", en: "memory", art: "el", pos: "n", z: 6, ex: "Es un recuerdo muy bonito.", exEn: "It is a very lovely memory.", alt: ["souvenir"], note: "Also a souvenir: a memory you can carry home" },
         { id: "verguenza", es: "vergüenza", en: "embarrassment", art: "la", pos: "n", z: 6, ex: "Mateo sintió mucha vergüenza.", exEn: "Mateo felt very embarrassed.", alt: ["shame"], note: "Say tengo vergüenza. Embarazada means pregnant!" },
         { id: "valiente", es: "valiente", en: "brave", art: null, pos: "adj", z: 6, ex: "Fuiste muy valiente en la torre.", exEn: "You were very brave in the tower.", alt: ["courageous"], note: "Same for el and la. A valiant knight is valiente" },
-        { id: "importante", es: "importante", en: "important", art: null, pos: "adj", z: 6, ex: "Era una carta muy importante.", exEn: "It was a very important letter." },
+        { id: "importante", es: "importante", en: "important", art: null, pos: "adj", z: 6, ex: "Era una carta muy importante.", exEn: "It was a very important letter.", note: `Same for el and la. "No importa" = it doesn't matter` },
         { id: "sombra", es: "sombra", en: "shadow", art: "la", pos: "n", z: 6, ex: "Vi una sombra en la biblioteca.", exEn: "I saw a shadow in the library.", alt: ["shade"], note: "A sombrero makes sombra" },
-        { id: "misterio", es: "misterio", en: "mystery", art: "el", pos: "n", z: 6, ex: "El faro era un misterio.", exEn: "The lighthouse was a mystery." },
+        { id: "misterio", es: "misterio", en: "mystery", art: "el", pos: "n", z: 6, ex: "El faro era un misterio.", exEn: "The lighthouse was a mystery.", note: "Mysterious = misterioso. Stress it here: mis-TE-rio" },
         { id: "susurrar", es: "susurrar", en: "to whisper", art: null, pos: "v", z: 6, ex: "Alma susurró una palabra.", exEn: "Alma whispered a word.", note: "It sounds like what it means: su-su-rrar" },
         { id: "orgulloso", es: "orgulloso", en: "proud", art: null, pos: "adj", z: 6, ex: "Estoy muy orgulloso de ti.", exEn: "I am very proud of you.", note: "Proud of = orgulloso de" },
-        { id: "esperanza", es: "esperanza", en: "hope", art: "la", pos: "n", z: 6, ex: "Rosa nunca perdió la esperanza.", exEn: "Rosa never lost hope.", note: "From esperar, which means both to wait and to hope" }
+        { id: "esperanza", es: "esperanza", en: "hope", art: "la", pos: "n", z: 6, ex: "Rosa nunca perdió la esperanza.", exEn: "Rosa never lost hope.", note: "From esperar, which means both to wait and to hope" },
+        { id: "llorar", es: "llorar", en: "to cry", art: null, pos: "v", z: 6, ex: "Rosa lloró de alegría.", exEn: "Rosa cried with joy.", alt: ["cry", "to weep"], note: "Ll like an English y: yo-RAR. What falls is a lágrima" },
+        { id: "sonar_n", es: "soñar", en: "to dream", art: null, pos: "v", z: 6, ex: "Soñé con mi casa.", exEn: "I dreamt about my home.", alt: ["dream"], note: "You dream WITH things: soñar con. No ñ? Sonar = to ring" },
+        { id: "callar", es: "callar", en: "to keep quiet", art: null, pos: "v", z: 6, ex: "Don Nadie calló muchos años.", exEn: "Don Nadie kept quiet for many years.", alt: ["to hush", "to fall silent", "to go quiet", "callarse"], note: 'Los Callados: "the quiet ones". "¡Cállate!" is rude' }
       ];
     }
   });
@@ -7376,12 +7473,13 @@ noscript{line-height:1.4}
         { id: "espanol", es: "español", en: "Spanish", art: "el", pos: "n", z: 1, ex: "Hablo un poco de español.", exEn: "I speak a little Spanish.", alt: ["castellano"], note: "Lowercase in Spanish! Also: castellano." },
         { id: "hablar", es: "hablar", en: "to speak", art: null, pos: "v", z: 1, ex: "¿Hablas español?", exEn: "Do you speak Spanish?", alt: ["to talk", "speak", "talk"], note: "The first step is the bravest: habla." },
         { id: "escuchar", es: "escuchar", en: "to listen", art: null, pos: "v", z: 1, ex: "¡Escucha, por favor!", exEn: "Listen, please!", alt: ["listen"], note: 'No "to" needed: escucho música.' },
+        { id: "mirar", es: "mirar", en: "to look at", art: null, pos: "v", z: 1, ex: "¡Mira la carta!", exEn: "Look at the letter!", alt: ["to look", "look", "to watch", "watch"], note: '"At" is built in: miro el mar.' },
         // zone 2
         { id: "buenas_tardes", es: "buenas tardes", en: "good afternoon", art: null, pos: "phr", z: 2, ex: "Buenas tardes, señora.", exEn: "Good afternoon, ma'am.", alt: ["good evening"], note: "From lunch until dark. La tarde: feminine." },
         { id: "hasta_luego", es: "hasta luego", en: "see you later", art: null, pos: "phr", z: 2, ex: "¡Gracias, hasta luego!", exEn: "Thanks, see you later!", alt: ["bye", "so long"], note: "Hasta = until: until later!" },
         { id: "de_nada", es: "de nada", en: "you're welcome", art: null, pos: "phr", z: 2, ex: "De nada, amigo.", exEn: "You're welcome, my friend.", alt: ["it's nothing", "no problem"], note: 'Literally "of nothing". It was nothing!' },
         { id: "mucho_gusto", es: "mucho gusto", en: "nice to meet you", art: null, pos: "phr", z: 2, ex: "Mucho gusto, soy Lupe.", exEn: "Nice to meet you, I'm Lupe.", alt: ["pleased to meet you", "encantado"], note: 'Literally "much pleasure".' },
-        { id: "perdon", es: "perdón", en: "excuse me", art: null, pos: "phr", z: 2, ex: "Perdón, ¿cuánto cuesta?", exEn: "Excuse me, how much is it?", alt: ["pardon", "disculpe"], note: "To get attention, or for a small bump." },
+        { id: "perdon", es: "perdón", en: "excuse me", art: null, pos: "phr", z: 2, ex: "Perdón, ¿cuánto cuesta?", exEn: "Excuse me, how much is it?", alt: ["pardon", "disculpe", "sorry", "I'm sorry"], note: "To get attention, or for a small bump." },
         { id: "bienvenido", es: "bienvenido", en: "welcome", art: null, pos: "adj", z: 2, ex: "¡Bienvenido al mercado!", exEn: "Welcome to the market!", alt: ["bienvenida", "bienvenidos"], note: "Matches the guest: bienvenida, bienvenidos." },
         { id: "pregunta", es: "pregunta", en: "question", art: "la", pos: "n", z: 2, ex: "Tengo una pregunta.", exEn: "I have a question.", note: "You HAVE a question; you MAKE one: hacer." },
         { id: "preguntar", es: "preguntar", en: "to ask", art: null, pos: "v", z: 2, ex: "¿Puedo preguntar algo?", exEn: "Can I ask something?", alt: ["ask", "ask a question"], note: "For information. To ask FOR a thing: pedir." },
@@ -7390,12 +7488,15 @@ noscript{line-height:1.4}
         { id: "escribir", es: "escribir", en: "to write", art: null, pos: "v", z: 2, ex: "¿Puedes escribir tu nombre?", exEn: "Can you write your name?", alt: ["write"], note: "A scribe writes. Spanish adds its E: e-scribir." },
         { id: "cartel", es: "cartel", en: "sign", art: "el", pos: "n", z: 2, ex: 'El cartel dice "Pan".', exEn: 'The sign says "Bread".', alt: ["poster", "notice", "letrero"], note: "Also letrero. Stress the end: car-TEL." },
         { id: "buzon", es: "buzón", en: "mailbox", art: "el", pos: "n", z: 2, ex: "Hay tres cartas en el buzón.", exEn: "There are three letters in the mailbox.", alt: ["postbox", "letterbox"], note: "A buzo is a diver: letters dive in!" },
+        { id: "hacer", es: "hacer", en: "to do; to make", art: null, pos: "v", z: 2, ex: "¿Qué haces?", exEn: "What are you doing?", alt: ["to do", "to make", "do", "make"], note: "One verb for both do and make. Yo hago." },
+        { id: "poder", es: "poder", en: "can; to be able", art: null, pos: "v", z: 2, ex: "¿Puedo ver la fruta?", exEn: "Can I see the fruit?", alt: ["can", "to be able to"], note: "O splits: puedo. As a noun, el poder = power." },
+        { id: "ver", es: "ver", en: "to see", art: null, pos: "v", z: 2, ex: "Quiero ver el mercado.", exEn: "I want to see the market.", alt: ["see"], note: `"A ver..." = Let's see... Yo veo, tú ves.` },
         // zone 3
         { id: "entender", es: "entender", en: "to understand", art: null, pos: "v", z: 3, ex: "Ahora entiendo la palabra.", exEn: "Now I understand the word.", alt: ["understand", "comprender"], note: "E splits when stressed: entiendo, entiendes." },
         { id: "decir", es: "decir", en: "to say", art: null, pos: "v", z: 3, ex: '¿Cómo se dice "tree"?', exEn: 'How do you say "tree"?', alt: ["say", "to tell", "tell"], note: 'Your magic key: "¿Cómo se dice...?" Yo digo.' },
         { id: "ensenar", es: "enseñar", en: "to teach", art: null, pos: "v", z: 3, ex: "Inti enseña a sus estudiantes.", exEn: "Inti teaches his students.", alt: ["teach", "to show", "show"], note: 'Also "to show". Teaching is showing!' },
         { id: "repetir", es: "repetir", en: "to repeat", art: null, pos: "v", z: 3, ex: "¿Puedes repetir, por favor?", exEn: "Can you repeat, please?", alt: ["repeat", "say again"], note: "Not a weakness: a superpower. Yo repito." },
-        { id: "responder", es: "responder", en: "to answer", art: null, pos: "v", z: 3, ex: "La montaña no responde.", exEn: "The mountain does not answer.", alt: ["answer", "reply", "to respond", "contestar"], note: "Also contestar. False friend: that isn't contest." },
+        { id: "responder", es: "responder", en: "to answer", art: null, pos: "v", z: 3, ex: "La montaña no responde.", exEn: "The mountain does not answer.", alt: ["answer", "reply", "to respond", "contestar"], note: 'Also contestar, which does not mean "to contest"!' },
         { id: "respuesta", es: "respuesta", en: "answer", art: "la", pos: "n", z: 3, ex: "Es una buena respuesta.", exEn: "It is a good answer.", alt: ["reply", "response"], note: "Pregunta and respuesta always walk together." },
         { id: "llamar", es: "llamar", en: "to call", art: null, pos: "v", z: 3, ex: "Voy a llamar a la llama.", exEn: "I'm going to call the llama.", alt: ["call", "to phone"], note: "Me llamo Rosa = I call myself Rosa." },
         { id: "ayudar", es: "ayudar", en: "to help", art: null, pos: "v", z: 3, ex: "¿Me puedes ayudar?", exEn: "Can you help me?", alt: ["help"], note: "In danger, just shout: ¡Ayuda!" },
@@ -7404,6 +7505,8 @@ noscript{line-height:1.4}
         { id: "frase", es: "frase", en: "sentence", art: "la", pos: "n", z: 3, ex: "Esta frase es muy larga.", exEn: "This sentence is very long.", alt: ["phrase"], note: "Also oración. A phrase with something to say." },
         { id: "eco", es: "eco", en: "echo", art: "el", pos: "n", z: 3, ex: "En la cueva hay eco.", exEn: "There is an echo in the cave.", note: "A word that comes back to you... alive." },
         { id: "gallo", es: "gallo", en: "rooster", art: "el", pos: "n", z: 3, ex: "El gallo canta por la mañana.", exEn: "The rooster crows in the morning.", alt: ["cock"], note: 'In Spanish the rooster says "¡quiquiriquí!".' },
+        { id: "trabajar", es: "trabajar", en: "to work", art: null, pos: "v", z: 3, ex: "Mi padre trabaja en el campo.", exEn: "My father works in the fields.", alt: ["work"], note: 'For machines, "to work" is funcionar.' },
+        { id: "dar", es: "dar", en: "to give", art: null, pos: "v", z: 3, ex: "¿Me das la mano?", exEn: "Will you give me your hand?", alt: ["give"], note: "Tiny and irregular: doy, das, da." },
         // zone 4
         { id: "musica", es: "música", en: "music", art: "la", pos: "n", z: 4, ex: "Escucho música todos los días.", exEn: "I listen to music every day.", note: "Also a woman who plays: la música!" },
         { id: "cancion", es: "canción", en: "song", art: "la", pos: "n", z: 4, ex: "Celia canta una canción nueva.", exEn: "Celia sings a new song.", alt: ["tune"], note: "Plural drops the accent: canciones." },
@@ -7416,8 +7519,10 @@ noscript{line-height:1.4}
         { id: "piano", es: "piano", en: "piano", art: "el", pos: "n", z: 4, ex: "El piano está en el teatro.", exEn: "The piano is in the theatre.", note: "Same word, clearer vowels: PYA-no." },
         { id: "microfono", es: "micrófono", en: "microphone", art: "el", pos: "n", z: 4, ex: "Celia toma el micrófono.", exEn: "Celia takes the microphone.", alt: ["mic"], note: "micro + fono = small sound. PH becomes F." },
         { id: "fiesta", es: "fiesta", en: "party", art: "la", pos: "n", z: 4, ex: "La fiesta empieza esta noche.", exEn: "The party starts tonight.", alt: ["festival", "holiday"], note: "Feast, festival, fiesta: one happy family." },
-        { id: "reir", es: "reír", en: "to laugh", art: null, pos: "v", z: 4, ex: "Mis amigos ríen mucho.", exEn: "My friends laugh a lot.", alt: ["laugh", "reírse"], note: "With you, never at you. Yo río, tú ríes." },
+        { id: "escenario", es: "escenario", en: "stage", art: "el", pos: "n", z: 4, ex: "Celia canta en el escenario.", exEn: "Celia sings on the stage.", note: 'Where every escena (scene) happens. Not "scenario"!' },
+        { id: "reir", es: "reír", en: "to laugh", art: null, pos: "v", z: 4, ex: "Mis amigos se ríen mucho.", exEn: "My friends laugh a lot.", alt: ["laugh", "reírse"], note: "With you, never at you. Usually reflexive: me río, te ríes." },
         { id: "cajon", es: "cajón", en: "drawer", art: "el", pos: "n", z: 4, ex: "La llave está en el cajón.", exEn: "The key is in the drawer.", alt: ["cajón drum", "box drum"], note: "caja + -ón. Also a box-shaped drum from Peru!" },
+        { id: "jugar", es: "jugar", en: "to play (games)", art: null, pos: "v", z: 4, ex: "Los niños juegan en la playa.", exEn: "The children play on the beach.", alt: ["to play", "play"], note: "Games and sports. Instruments use tocar." },
         // zone 5
         { id: "telefono", es: "teléfono", en: "telephone", art: "el", pos: "n", z: 5, ex: "Tengo que cargar el teléfono.", exEn: "I have to charge the phone.", alt: ["phone", "celular", "móvil"], note: "Mobile: celular; in Spain, móvil." },
         { id: "radio", es: "radio", en: "radio", art: "la", pos: "n", z: 5, ex: "La radio está apagada.", exEn: "The radio is off.", alt: ["el radio"], note: "La radio, though it ends in -o. Mexico: el radio." },
@@ -7431,6 +7536,7 @@ noscript{line-height:1.4}
         { id: "gritar", es: "gritar", en: "to shout", art: null, pos: "v", z: 5, ex: "No tienes que gritar.", exEn: "You don't have to shout.", alt: ["shout", "to scream", "scream", "yell"], note: "A good loud word is un grito." },
         { id: "explicar", es: "explicar", en: "to explain", art: null, pos: "v", z: 5, ex: "¿Puedes explicar esta palabra?", exEn: "Can you explain this word?", alt: ["explain"], note: "C becomes QU before E: yo expliqué." },
         { id: "significar", es: "significar", en: "to mean", art: null, pos: "v", z: 5, ex: "¿Qué significa este cartel?", exEn: "What does this sign mean?", alt: ["mean", "to signify"], note: "Your best question: ¿Qué significa?" },
+        { id: "esperar", es: "esperar", en: "to wait", art: null, pos: "v", z: 5, ex: "Tengo que esperar el tren.", exEn: "I have to wait for the train.", alt: ["wait", "to wait for", "to hope"], note: 'Also "to hope": in Spanish, waiting is hoping.' },
         // zone 6
         { id: "campana", es: "campana", en: "bell", art: "la", pos: "n", z: 6, ex: "La campana sonó tres veces.", exEn: "The bell rang three times.", note: "It lives in a campanario, high in the tower." },
         { id: "cuento", es: "cuento", en: "short story", art: "el", pos: "n", z: 6, ex: "Mi abuela me contaba cuentos.", exEn: "My grandma used to tell me stories.", alt: ["story", "tale"], note: '"Érase una vez..." = Once upon a time.' },
@@ -7442,14 +7548,14 @@ noscript{line-height:1.4}
         { id: "ene", es: "eñe", en: "the letter ñ", art: "la", pos: "n", z: 6, ex: 'La eñe vivía en "mañana".', exEn: 'The letter ñ lived in "mañana".', alt: ["ñ"], note: "Once written nn. Its little wave is a tilde." },
         { id: "sonar", es: "sonar", en: "to sound; ring", art: null, pos: "v", z: 6, ex: "El teléfono sonó de noche.", exEn: "The phone rang at night.", alt: ["to sound", "to ring", "sound", "ring"], note: "One tilde away from a dream: soñar = to dream." },
         { id: "prometer", es: "prometer", en: "to promise", art: null, pos: "v", z: 6, ex: "Me prometió una canción.", exEn: "He promised me a song.", alt: ["promise"], note: "A promise is una promesa." },
-        { id: "conversar", es: "conversar", en: "to chat", art: null, pos: "v", z: 6, ex: "Conversamos toda la noche.", exEn: "We chatted all night.", alt: ["to converse", "chat", "platicar", "charlar"], note: "In Mexico: platicar. In Spain: charlar." },
+        { id: "conversar", es: "conversar", en: "to chat", art: null, pos: "v", z: 6, ex: "Conversamos toda la noche.", exEn: "We chatted all night.", alt: ["to converse", "chat", "platicar", "charlar", "to talk"], note: "In Mexico: platicar. In Spain: charlar." },
         { id: "traducir", es: "traducir", en: "to translate", art: null, pos: "v", z: 6, ex: "Traduje la carta para Rosa.", exEn: "I translated the letter for Rosa.", alt: ["translate"], note: "Yo traduzco, yo traduje: a real shapeshifter." }
       ];
     }
   });
 
   // src/data/vocab/index.js
-  var F, VOCAB, WORD2;
+  var F, bare, VOCAB, WORD2;
   var init_vocab = __esm({
     "src/data/vocab/index.js"() {
       init_hogar();
@@ -7462,7 +7568,10 @@ noscript{line-height:1.4}
       init_sombra();
       init_ritmo();
       F = { hogar: hogar_default, fuego: fuego_default, agua: agua_default, planta: planta_default, tierra: tierra_default2, aire: aire_default, luz: luz_default, sombra: sombra_default, ritmo: ritmo_default };
-      VOCAB = Object.entries(F).flatMap(([type, a]) => a.map((v) => ({ ...v, type })));
+      bare = (en) => en.replace(/\s*\([^)]*\)/g, "").split(/\s*[;/]\s*/).filter(Boolean);
+      VOCAB = Object.entries(F).flatMap(([type, a]) => a.map((v) => {
+        return { ...v, alt: [.../* @__PURE__ */ new Set([...v.alt || [], ...bare(v.en)])], type };
+      }));
       WORD2 = Object.fromEntries(VOCAB.map((v) => [v.id, v]));
     }
   });
@@ -8862,14 +8971,14 @@ noscript{line-height:1.4}
   function checkTyped(inp, v) {
     const art = /^(el|la|los|las|un|una) /;
     const n = (s5) => s5.toLowerCase().replace(/[¡!¿?.]/g, "").replace(/\s+/g, " ").trim();
-    const a = n(inp), bare = a.replace(art, "");
-    if (v.art && a !== bare) {
+    const a = n(inp), bare2 = a.replace(art, "");
+    if (v.art && a !== bare2) {
       const g2 = a.split(" ")[0];
-      if (!(g2 === v.art || g2 === "un" && v.art === "el" || g2 === "una" && v.art === "la")) return strip(bare) === strip(v.es) ? "gender" : null;
+      if (!(g2 === v.art || g2 === "un" && v.art === "el" || g2 === "una" && v.art === "la")) return strip(bare2) === strip(v.es) ? "gender" : null;
     }
-    if (bare === v.es || a === v.es) return "ok";
-    if (strip(bare) === strip(v.es)) return "accent";
-    const x = strip(bare), y = strip(v.es);
+    if (bare2 === v.es || a === v.es) return "ok";
+    if (strip(bare2) === strip(v.es)) return "accent";
+    const x = strip(bare2), y = strip(v.es);
     if (y.length >= 5 && lev(x, y) === 1) return "close";
     return null;
   }
@@ -9446,8 +9555,8 @@ noscript{line-height:1.4}
           eye: { w: 8, h: 7, sharp: 1, lash: 2, neutral: { open: 0.86, slant: 0.08 }, sad: { open: 0.8, slant: -0.2, look: 1 } },
           brows: { th: 2, y: 28, c: "hair:1", far: 1 },
           mouth: mood === "happy" ? void 0 : false,
-          mouths: { happy: "warm" },
-          mx: 36,
+          mouths: { happy: "small" },
+          mx: 37.5,
           my: 42,
           blush: mood === "happy" ? void 0 : false,
           blushC: "#f0607c",
@@ -9692,7 +9801,7 @@ noscript{line-height:1.4}
             for (let y = 37; y < 50; y += 2) f3.dot(19 - (y > 42 ? 1 : 0), y, "gls:4");
           },
           back: (f3) => {
-            f3.ell(33, 25, 19, 20, { c: "hair", tone: -1 });
+            f3.ell(33, 27, 18, 18, { c: "hair", tone: -1 });
           },
           body: (f3) => {
             f3.mat("top", "#6a88c4").mat("shw", "#f4f0f6");
@@ -14796,7 +14905,7 @@ noscript{line-height:1.4}
       ],
       items: [[24, 46, "te", 1], [4, 24, "lupa", 1], [24, 14, "cafe", 1], [22, 29, "caramelo", 1]],
       spots: { sur: [13, 50, "up"], norte: [14, 1, "down"] },
-      warps: [{ x: 13, y: 51, w: 2, to: "puerto_hola@norte" }, { x: 14, y: 0, w: 2, to: "villa_mercado@sur" }],
+      warps: [{ x: 13, y: 51, w: 2, to: "puerto_hola@norte" }, { x: 14, y: 0, w: 2, to: "villa_mercado@atras" }],
       triggers: [{ x: 12, y: 8, w: 6, h: 1, script: "z1_callado_s", unless: "z1_callado", if: "has_eco" }],
       grass: [["gatito", 24, 3, 5], ["pajarito", 24, 3, 5], ["oruga", 18, 3, 5], ["pollito", 14, 3, 5], ["piedrita", 10, 4, 6], ["florecita", 8, 4, 6], ["perrito", 6, 5, 6]],
       night: [["aranita", 26, 4, 6], ["estrellita", 8, 5, 6]],
@@ -15184,21 +15293,548 @@ noscript{line-height:1.4}
   var maps6 = {};
   var scripts6 = {};
 
-  // src/data/maps/extra.js
-  var extra_exports = {};
-  __export(extra_exports, {
+  // src/data/maps/torre.js
+  var torre_exports = {};
+  __export(torre_exports, {
+    creditos: () => creditos,
     maps: () => maps7,
     scripts: () => scripts7
   });
-  var maps7 = {};
-  var scripts7 = { async fonda(s5, n) {
+  var og = grid(30, 40, ".");
+  var od = grid(30, 40, ".");
+  og.rect(0, 0, 30, 40, "~").blob(15, 14, 11, 9.5, "^", 3).rect(5, 23, 20, 17, ".").blob(15, 13, 10, 8.5, ".", 3).rect(3, 26, 24, 14, ".").path([[15, 39], [15, 30], [10, 30], [10, 24], [15, 24], [15, 12]], 2, "-").rect(10, 9, 11, 6, "=");
+  for (let y = 22; y < 40; y++) for (let x = 0; x < 30; x++) {
+    if (x < 3 || x > 26) og.put(x, y, y > 24 ? "~" : og.a[y][x]);
+  }
+  od.scatter("o", 22, 5, ".", { a: og.a.map((r) => r.map((c) => c === "." ? "." : "#")) }).put(7, 28, "R").put(8, 28, "R").put(20, 27, "R").put(22, 33, "R").put(5, 34, "N").put(23, 30, "N").put(24, 36, "N").put(6, 38, "N").put(19, 35, "B").put(12, 27, "B");
+  var p1 = room(21, 17, "s");
+  var p2 = room(17, 13, "s");
+  var p3 = room(17, 14, "s");
+  p2.put(8, 12, "W");
+  p3.put(8, 13, "W");
+  var LAMPS = [["lupe", 3, 11, "gustar", "A Lupe le gusta el fuego."], ["inti", 3, 5, "ser_estar", "Inti está tranquilo."], ["celia", 10, 4, "presente", "Celia canta siempre."], ["astor", 17, 5, "ir_a", "Astor va a bailar."], ["alma", 17, 11, "preterito", "Alma recordó todo."]];
+  var maps7 = {
+    torre_1: {
+      name: "Torre del Silencio",
+      zone: 6,
+      music: "torre",
+      grayMusic: "torre",
+      gray: "fin_luz",
+      fx: "fog",
+      sky: "night",
+      ground: og.rows,
+      decor: od.rows,
+      objects: [["faro", 13, 7, { unless: "fin_luz", script: "z7_puerta" }], ["faro", 13, 7, { if: "fin_luz", lit: true, script: "z7_puerta" }], ["niebla", 10, 13, { unless: "fin_luz" }], ["niebla", 20, 12, { unless: "fin_luz" }], ["niebla", 9, 17, { unless: "fin_luz" }], ["niebla", 21, 17, { unless: "fin_luz" }], ["banco", 18, 15], ["farola", 9, 9], ["farola", 21, 9], ["ancla", 7, 32], ["estatua", 22, 26, { text: "{Es una estatua de un contador de historias.|It is a statue of a storyteller.|8} {No tiene cara.|It has no face.|5}" }]],
+      signs: [[17, 37, "{Aquí termina el camino y empieza el silencio.|Here the road ends and the silence begins.|9}"]],
+      npcs: [
+        { id: "c1", look: "callado_m", x: 13, y: 33, dir: "right", unless: "fin_luz", say: ["{Antes yo cantaba en la ducha.|I used to sing in the shower.|10}", '{Un día, un vecino gritó: «¡Cállate!».|One day a neighbour shouted: "Shut up!"|10} {Y me callé.|And I did.|10}'] },
+        { id: "c2", look: "callada_f", x: 18, y: 31, dir: "left", unless: "fin_luz", say: ['{Yo pedí un café y dije «cabello» en vez de «caballo».|I was telling a story and said "hair" instead of "horse".|11}', '{«Mi cabello corre muy rápido». Todos rieron.|"My hair runs very fast." Everyone laughed.|10}', "{Ahora lo cuento… y me hace gracia.|Now I tell it… and it makes me laugh.|11} {Qué raro.|How strange.|8}"] },
+        { id: "c3", look: "callado_m", x: 8, y: 25, dir: "right", unless: "fin_luz", trainer: { team: [["fantasma", 36], ["zorro", 36], ["cajon", 37]], see: 3, before: "{Nadie sube. Digo… Don Nadie sube. Tú no.|Nobody goes up. I mean… Mr Nobody goes up. You do not.|9}", win: "{Vale, sube. Pero en voz baja.|Fine, go up. But quietly.|9}", after: "{¿Ves la lámpara de arriba? Nunca la vi encendida.|See the lamp up there? I have never seen it lit.|11}", reward: 260 } },
+        { id: "c4", look: "callada_f", x: 18, y: 20, dir: "left", unless: "fin_luz", trainer: { team: [["buho", 36], ["arana", 37], ["manotazo", 37]], see: 4, before: '{Tres años sin hablar. ¡Tres!|Three years without talking. Three!|9} {¡No sabes cuánto echo de menos la palabra «queso»!|You do not know how much I miss the word "cheese"!|11}', win: "{Queso. Queso, queso, QUESO. ¡Ay, qué bien!|Cheese. Cheese, cheese, CHEESE. Oh, that feels good!|7}", after: "{Croqueta. Paraguas. Murciélago.|Croquette. Umbrella. Bat.|11} {¡Hay tantas palabras buenas!|There are so many good words!|9}", reward: 260 } },
+        { id: "vega", look: "vega", x: 18, y: 13, dir: "left", if: "fin", script: "z7_copa" },
+        { id: "pescador", look: "pescador", x: 8, y: 34, dir: "down", if: "fin", say: ["{Ahora hay luz toda la noche.|Now there is light all night.|7} {Los peces no duermen. Yo tampoco.|The fish do not sleep. Nor do I.|8}"] },
+        { id: "nena", look: "nina", x: 14, y: 17, dir: "up", if: "fin", move: "wander", say: ["{¡Mateo cuenta historias esta noche!|Mateo is telling stories tonight!|7} {Yo ya sé el final, pero no lo digo.|I already know the ending, but I will not say.|10}"] }
+      ],
+      items: [[24, 28, "churro", 2], [6, 30, "chocolate", 1], [4, 13, "caramelo", 1]],
+      spots: { atras: [15, 38, "up"], puerta: [15, 11, "down"], adelante: [15, 11, "down"] },
+      warps: [{ x: 15, y: 39, w: 2, to: "alhama_blanca@adelante" }],
+      grass: [],
+      water: [["oleaje", 4, 34, 38], ["pez", 6, 32, 36], ["cangrejo", 3, 33, 36]],
+      enter: "z7_llegar"
+    },
+    torre_2: {
+      name: "Sala de los Faroles",
+      zone: 6,
+      music: "torre",
+      indoor: true,
+      dark: true,
+      env: "tower",
+      ground: p1.rows,
+      objects: [...LAMPS.flatMap(([w2, x, y], i) => [["farola", x, y, { if: "farol" + i, script: "z7_farol", n: i }], ["columna", x, y, { unless: "farol" + i, script: "z7_farol", n: i }]]), ["escalera_sube", 10, 2, { script: "z7_sube2" }], ["pizarra", 6, 1, { text: "{Cinco faroles. Cinco maestros. Una escalera.|Five lamps. Five masters. One staircase.|7}" }], ["caja", 1, 14], ["caja", 2, 14], ["cuadro", 13, 1]],
+      npcs: [{ id: "g1", look: "callado_m", x: 7, y: 9, dir: "down", unless: "fin_luz", trainer: { team: [["papelon", 37], ["reloj", 37], ["tazon", 37]], see: 3, before: "{Aquí no hay palabras. Solo hay… piso.|There are no words here. There is only… floor.|8}", win: '{Piso. Dije «piso». Es una palabra.|Floor. I said "floor". It is a word.|8}', after: "{Piso. Techo. Pared. ¡No puedo parar!|Floor. Ceiling. Wall. I cannot stop!|9}", reward: 280 } }, { id: "g2", look: "callada_f", x: 13, y: 8, dir: "down", unless: "fin_luz", trainer: { team: [["gatazo", 38], ["nubarron", 38]], see: 3, before: "{¡Alto! Los faroles escuchan.|Stop! The lamps are listening.|9}", win: "{¡Qué voz tan bonita tienes!|What a lovely voice you have!|8}", after: "{Los faroles se encienden con frases, no con fuego.|The lamps light up with sentences, not with fire.|9}", reward: 280 } }],
+      items: [[1, 2, "cafe", 2]],
+      spots: { atras: [10, 15, "up"], sube: [10, 3, "down"] },
+      warps: [{ x: 10, y: 16, to: "torre_1@puerta" }]
+    },
+    torre_3: {
+      name: "Sala de las Palabras Perdidas",
+      zone: 6,
+      music: "callados",
+      indoor: true,
+      dark: true,
+      env: "tower",
+      fx: "dust",
+      ground: p2.rows,
+      objects: [["escalera_baja", 2, 2, { script: "z7_baja3" }], ["escalera_sube", 14, 2, { script: "z7_sube3" }], ["espejo", 8, 1, { text: "{Te miras. Has cambiado.|You look at yourself. You have changed.|10} {Ya no buscas las palabras: vienen solas.|You no longer look for the words: they come by themselves.|11}" }], ["microfono", 8, 6, { script: "z7_micro" }], ["estante", 4, 2], ["estante", 10, 2], ["silla", 3, 8, { dir: "right" }], ["silla", 5, 8, { dir: "right" }], ["silla", 11, 8, { dir: "left" }], ["silla", 13, 8, { dir: "left" }], ["silla", 3, 10, { dir: "right" }], ["silla", 5, 10, { dir: "right" }], ["silla", 11, 10, { dir: "left" }], ["silla", 13, 10, { dir: "left" }], ["vela", 6, 5], ["vela", 10, 5], ["carta", 15, 9, { text: '{Una lista de palabras robadas: «abrazo», «ayuda», «perdón», «te quiero».|A list of stolen words: "hug", "help", "sorry", "I love you".|10}' }]],
+      npcs: [{ id: "vega", look: "vega", x: 13, y: 3, dir: "left", unless: "z7_vega", script: "z7_vega_s" }],
+      items: [[1, 11, "churro", 1]],
+      spots: { sube: [3, 2, "right"], baja: [14, 3, "down"] },
+      warps: []
+    },
+    torre_4: {
+      name: "La Lámpara",
+      zone: 6,
+      music: "torre",
+      indoor: true,
+      sky: "night",
+      env: "tower",
+      gray: "fin_luz",
+      grayMusic: "torre",
+      ground: p3.rows,
+      objects: [["escalera_baja", 2, 2, { script: "z7_baja4" }], ["ventana", 4, 1], ["ventana", 12, 1], ["ventana", 8, 1], ["maquina", 8, 4, { script: "z7_lampara" }], ["silla", 7, 5, { dir: "right" }], ["estante", 13, 2], ["escritorio", 13, 6], ["carta", 14, 6, { text: '{«Había una vez una…»|"Once upon a time there was a…"|7} {La frase termina ahí.|The sentence ends there.|10}' }], ["alfombra", 7, 7], ["vela", 5, 4, { if: "fin_luz" }], ["vela", 11, 4, { if: "fin_luz" }], ["foto", 6, 1, { text: "{La misma foto: una chica con una maleta y un chico alto.|The same photo: a girl with a suitcase and a tall boy.|9}" }]],
+      npcs: [{ id: "nadie", look: "nadie", x: 8, y: 6, dir: "up", unless: "fin_luz", script: "z7_nadie_s" }, { id: "mateo", look: "mateo", x: 8, y: 6, dir: "down", if: "fin", script: "z7_mateo" }],
+      items: [],
+      spots: { sube: [3, 2, "right"], centro: [8, 9, "up"] },
+      warps: []
+    }
+  };
+  var who6 = ["lupe", "inti", "celia", "astor", "alma", "nico", "pena", "rosa"];
+  var scripts7 = {
+    async z7_llegar(s5) {
+      if (s5.has("z7_llegar") || s5.has("fin")) return;
+      s5.set("z7_llegar");
+      await s5.wait(500);
+      await s5.cam(15, 9, 1600);
+      await s5.say(null, "{El faro. No tiene luz.|The lighthouse. It has no light.|7}");
+      await s5.say(null, "{No hay viento. No hay mar. No hay nada.|No wind. No sea. Nothing.|8}");
+      await s5.cam(null);
+      s5.quest("main", "{Sube al faro.|Climb the lighthouse.|7}");
+    },
+    async z7_puerta(s5) {
+      s5.sfx("door");
+      await s5.warp("torre_2@atras", true);
+    },
+    async z7_sube2(s5) {
+      if (!LAMPS.every((_, i) => s5.has("farol" + i))) {
+        const n = LAMPS.filter((_, i) => s5.has("farol" + i)).length;
+        await s5.say(null, `{La escalera está oscura. Faroles: ${n} de 5.|The stairs are dark. Lamps: ${n} of 5.|7}`);
+        return;
+      }
+      await s5.warp("torre_3@sube", true);
+    },
+    async z7_baja3(s5) {
+      await s5.warp("torre_2@sube", true);
+    },
+    async z7_sube3(s5) {
+      if (!s5.has("z7_vega")) return s5.run("z7_vega_s");
+      await s5.warp("torre_4@sube", true);
+    },
+    async z7_baja4(s5) {
+      await s5.warp("torre_3@baja", true);
+    },
+    // Five lamps: one thing learned from every master, said again in the dark.
+    async z7_farol(s5, o) {
+      const i = o?.opt?.n ?? 0, [w2, x, y, topic] = LAMPS[i];
+      if (s5.has("farol" + i)) {
+        const L2 = { lupe: "{La comida une a la gente. ¡Las palabras también!|Food brings people together. So do words!|9}", inti: "{Estás donde estás. Y eres quien eres.|You are where you are. And you are who you are.|9}", celia: "{Un verbo es un paso de baile.|A verb is a dance step.|8}", astor: '{El futuro se dice con «vamos a».|You say the future with "we are going to".|9}', alma: "{Lo que recordaste, ya es tuyo.|What you remembered is now yours.|11}" }[w2];
+        await s5.say(w2, L2, "happy");
+        return;
+      }
+      await s5.say(null, "{Un farol apagado. Escuchas una voz lejana…|A dark lamp. You hear a distant voice…|9}");
+      await s5.say(w2, { lupe: "{¿Qué te gusta, mi niñ<o|a>? ¡Dilo fuerte!|What do you like, my child? Say it loud!|7}", inti: "{Respira. ¿Quién eres? ¿Cómo estás?|Breathe. Who are you? How are you?|7}", celia: "{¡No pares, mi amor! ¡Sigue el ritmo!|Do not stop, my love! Follow the rhythm!|8}", astor: "{La noche va a ser larga. Y tú vas a brillar.|The night is going to be long. And you are going to shine.|8}", alma: "{Cuéntame qué pasó.|Tell me what happened.|10}" }[w2], "neutral");
+      let n = 0;
+      while (n < 1) {
+        n = await s5.quiz({ n: 2, kind: "frase", topic, title: "El farol escucha" });
+        if (n < 1) await s5.say(w2, "{Otra vez. No pasa nada.|Again. It is all right.|7} {Aquí nadie se ríe de ti.|Nobody laughs at you here.|10}", "happy");
+      }
+      s5.set("farol" + i);
+      s5.addObj("farola", x, y, { script: "z7_farol", n: i }, "columna");
+      s5.jingle("j_palabra");
+      await s5.flash("#ffe9a0", 300);
+      const k2 = LAMPS.filter((_, q2) => s5.has("farol" + q2)).length;
+      if (k2 === 5) {
+        await s5.shake(500, 3);
+        await s5.say(null, "{Cinco luces. La escalera despierta.|Five lights. The staircase wakes up.|8}");
+      }
+    },
+    async z7_micro(s5) {
+      await s5.say(null, s5.has("z7_vega") ? '{El micrófono está encendido. Dices «hola».|The microphone is on. You say "hola".|8} {La sala contesta: «hola».|The hall answers: "hola".|9}' : "{Un micrófono viejo, frente a sillas vacías.|An old microphone, in front of empty chairs.|9}");
+    },
+    async z7_vega_s(s5) {
+      if (s5.has("z7_vega")) return;
+      s5.face("vega", "player");
+      await s5.say("vega", "{Llegaste hasta aquí hablando.|You talked your way up here.|9} {Con errores. Con tu acento.|With mistakes. With your accent.|8}");
+      await s5.say("vega", "{¿No te da vergüenza?|Are you not ashamed?|10}", "angry");
+      const a = await s5.ask("vega", "{¿Nunca tienes miedo?|Are you never afraid?|8}", [["{Siempre. Pero hablo.|Always. But I speak.|8}", 0], ["{Ahora mismo.|Right now.|9}", 1], ["{Un poco menos cada día.|A little less every day.|9}", 2]]);
+      await s5.say("vega", ["{…Pero hablas.|…But you speak.|8}", "{…Yo también.|…Me too.|7}", "{…Cada día.|…Every day.|7}"][a], "surprised");
+      await s5.say("vega", "{¡No! ¡Basta! ¡Una última vez!|No! Enough! One last time!|8}", "angry");
+      if (!await s5.battle({ who: "vega", maestro: true, music: "batalla_rival", team: [["arana", 37], ["zorro", 38], ["fantasma", 38], ["estrella", 39]], intro: "{Las palabras hacen daño. Te lo voy a demostrar.|Words hurt. I am going to prove it to you.|10}", win: "{Mi estrella… brilló otra vez.|My star… it shone again.|10}", reward: 800 })) return;
+      s5.music(null);
+      await s5.say("vega", "{Yo tenía catorce años. Había un micrófono. Este.|I was fourteen. There was a microphone. This one.|10}", "sad");
+      await s5.say("vega", '{Dije «buenas noches». Eran las nueve de la mañana.|I said "good night". It was nine in the morning.|10}', "sad");
+      await s5.emote("vega", "…");
+      await s5.say("vega", "{Todo el teatro se rió.|The whole theatre laughed.|10} {Yo solo escuché eso. Durante once años.|That was all I heard. For eleven years.|11}", "sad");
+      const b = await s5.ask("vega", "…", [["{Buenas noches, Vega.|Good night, Vega.|4}", 0], ["{Yo digo cosas peores todos los días.|I say worse things every day.|9}", 1], ["{Es muy gracioso. Y no pasa nada.|It is very funny. And it is fine.|9}", 2]]);
+      await s5.say("vega", b === 0 ? "{…Buenos días.|…Good morning.|2}" : "{…Es verdad. Te escuché en el mercado.|…True. I heard you at the market.|9}", "surprised");
+      await s5.emote("vega", "♪");
+      await s5.say("vega", "{(Se ríe. Es una risa pequeña y nueva.)|(She laughs. It is a small, new laugh.)|10}", "happy");
+      await s5.walk("vega", "left 1, down 1");
+      await s5.say("vega", "{Toma. Ya no la necesito.|Here. I do not need it any more.|8}", "happy");
+      await s5.give("bufanda");
+      await s5.say("vega", "{Él está arriba. Se sienta junto a la lámpara, cada noche.|He is upstairs. He sits by the lamp, every night.|10}");
+      await s5.say("vega", "{No es malo. Es… un cuento sin final.|He is not bad. He is… a story without an ending.|10}", "sad");
+      s5.set("z7_vega");
+      await s5.heal();
+      s5.quest("main", "{Habla con Don Nadie.|Talk to Mr Nobody.|7}");
+      s5.S.fonda = "torre_3@baja";
+      s5.amb();
+    },
+    async z7_nadie_s(s5) {
+      await s5.say("nadie", "…");
+      await s5.say("nadie", "{No enciendas nada, por favor.|Please do not light anything.|10}");
+      s5.face("nadie", "down");
+      await s5.say("nadie", "{Eres tú. L<o|a> estudiante. Oigo tu voz desde el puerto.|It is you. The student. I have heard your voice since the harbour.|9}");
+      await s5.say("nadie", "{Cada día una palabra más. Cada día más fuerte.|Every day one more word. Every day louder.|9}");
+      await s5.say("nadie", "{Yo también tenía palabras. Tenía miles.|I had words too. I had thousands.|10} {Y una noche me faltó una.|And one night, one was missing.|11}", "sad");
+      await s5.say("nadie", "{Una sola. La más fácil.|Just one. The easiest one.|10}", "sad");
+      const a = await s5.ask("nadie", "{¿Sabes qué hace la gente cuando te falta una palabra?|Do you know what people do when you are missing a word?|11}", [["{Esperan.|They wait.|9}", 0], ["{Te ayudan.|They help you.|8}", 1], ["{La dicen contigo.|They say it with you.|9}", 2]]);
+      await s5.say("nadie", "{Mientes. O eres joven.|You are lying. Or you are young.|9}", "angry");
+      if (a !== 0) await s5.say("nadie", "{Yo no esperé a saberlo. Me fui.|I did not wait to find out. I left.|11}", "sad");
+      await s5.say("nadie", "{Calla. En el silencio nadie se equivoca.|Hush. In silence, nobody makes mistakes.|10}", "neutral");
+      if (!await s5.battle({ who: "nadie", maestro: true, music: "batalla_maestro", team: [["buho", 38], ["nubarron", 39], ["ojazo", 39], ["fantasma", 39], ["papelon", 40]], intro: "{…|…|0}", win: "{No… Todavía hay ruido. Todavía hay…|No… There is still noise. There is still…|10}", reward: 1500 })) return;
+      await s5.say("nadie", "{Vete. ¡Vete ya! No soy yo quien…|Go. Go now! I am not the one who…|10}", "sad");
+      s5.music(null);
+      await s5.shake(900, 5);
+      s5.sfx("hush");
+      await s5.flash("#e8e8f0", 900);
+      await s5.say(null, "{Algo grande y gris abre las alas detrás de él.|Something big and grey opens its wings behind him.|11}");
+      await s5.heal();
+      const r = await s5.boss({ eco: "silencio", lvl: 41, noFaint: true, stay: true, music: "batalla_final", intro: "…", look: null });
+      if (r !== "end" && r !== "win") return;
+      await finale(s5);
+    },
+    async z7_lampara(s5) {
+      await s5.say(null, s5.has("fin_luz") ? "{La lámpara está caliente. Ilumina toda la isla.|The lamp is warm. It lights up the whole island.|8}" : "{La lámpara está fría.|The lamp is cold.|7}");
+    },
+    // ---- after the story
+    async z7_mateo(s5) {
+      const day2 = s5.hour() >= 6 && s5.hour() < 20;
+      const T4 = [["sol", "{La historia del Sol|The story of the Sun|3}", day2], ["luna", "{La historia de la Luna|The story of the Moon|3}", !day2], ["ene", "{La historia de la Ñ|The story of the Ñ|3}", true]];
+      await s5.say("mateo", "{Cada noche, una historia. Es lo que hago.|Every night, a story. It is what I do.|8} {Otra vez.|Again.|6}", "happy");
+      const k2 = await s5.ask("mateo", "{¿Cuál quieres escuchar?|Which one would you like to hear?|8}", [...T4.map(([id, l]) => [l, id]), ["{Hoy no, gracias|Not today, thank you|3}", null]], { cancel: null });
+      if (!k2) return;
+      const t = T4.find((q2) => q2[0] === k2);
+      if (!t[2]) {
+        await s5.say("mateo", k2 === "sol" ? "{Esa es una historia para el día. Ven con el sol.|That is a daytime story. Come back with the sun.|8}" : "{Esa es una historia para la noche. Ven con las estrellas.|That is a night-time story. Come back with the stars.|8}", "happy");
+        return;
+      }
+      await story(s5, k2);
+    },
+    async z7_copa(s5) {
+      const best = s5.S.best.escalera || 0;
+      const k2 = await s5.ask("vega", "{¡Hola! ¡Bienvenid<o|a>! ¿Has visto? ¡Hablo con todos!|Hello! Welcome! Have you seen? I talk to everyone!|7}", [["{La Copa Eñe (seis maestros)|The Eñe Cup (six masters)|4}", "copa"], [`{La Escalera Infinita (récord: ${best})|The Endless Stairs (record: ${best})|4}`, "esc"], ["{Solo saludo|Just saying hi|4}", null]], { cancel: null });
+      if (!k2) {
+        await s5.say("vega", "{¡Pues hola! ¡Hola, hola!|Well hello! Hello, hello!|2}", "happy");
+        return;
+      }
+      const avg = Math.max(38, Math.round(s5.party.reduce((a, c) => a + c.lvl, 0) / s5.party.length));
+      if (k2 === "copa") return copa(s5, avg);
+      return escalera(s5);
+    }
+  };
+  var CUP = [["lupe", ["pimenton", "tazon", "pan", "llamarada"], "gustar", "{¡Traje hambre y ganas de pelear!|I brought my appetite and my fighting spirit!|9}"], ["inti", ["arbol", "tortuga", "pedrusco", "hojarasca"], "ser_estar", "{Estoy listo. Eso creo.|I am ready. I think so.|7}"], ["celia", ["oleaje", "guitarron", "gallo", "aguacero"], "presente", "{¡El público canta, mi amor!|The audience is singing, my love!|7}"], ["astor", ["gatazo", "fantasma", "arana", "zorro"], "ir_a", "{Vamos a bailar una última vez.|We are going to dance one last time.|8}"], ["alma", ["estrella", "reloj", "papelon", "campana"], "pret_imp", "{Recuerdo cada una de tus palabras.|I remember every one of your words.|10}"], ["nico", ["gatazo", "pajarraco", "perro", "oleaje", "guitarron"], void 0, "{¡Por fin! ¡Tú y yo, en la final!|At last! You and me, in the final!|7}"]];
+  async function copa(s5, avg) {
+    await s5.say("vega", "{¡Seis combates! ¡Descansas entre ellos!|Six matches! You rest in between!|7}", "happy");
+    for (const [i, [w2, team, topic, intro2]] of CUP.entries()) {
+      const ok2 = await s5.battle({ who: w2, maestro: true, canLose: true, topic, team: team.map((e, j) => [e, Math.min(58, avg - 1 + (i >> 1) + (j >> 1))]), intro: intro2, win: "{¡Qué bien hablas!|How well you speak!|5}", reward: 300 + i * 100 });
+      if (!ok2) {
+        await s5.say("vega", "{¡Casi! Mañana ganas tú.|So close! You will win tomorrow.|7}", "happy");
+        return;
+      }
+      await s5.heal();
+    }
+    s5.S.stats.copas = (s5.S.stats.copas || 0) + 1;
+    await s5.say("vega", "{¡Tenemos campe<ón|ona>! ¡Un aplauso!|We have a champion! A round of applause!|7}", "happy");
+    s5.burst(160, 60, 90, { c: ["#ffd84a", "#ff6b8a", "#6ac4ff", "#fff"], v: 4 });
+    await s5.jingle("j_sello");
+    await s5.give("caramelo", 5);
+    await s5.coins(1e3);
+  }
+  async function escalera(s5) {
+    const { ECOS: ECOS2 } = await Promise.resolve().then(() => (init_ecos(), ecos_exports));
+    const ids = Object.keys(ECOS2).filter((i) => !["silencio", "luz", "sol", "luna", "ene"].includes(i));
+    await s5.say("vega", "{Cada piso, un Eco. No descansas. ¿Hasta dónde llegas?|Every floor, one Eco. No resting. How far can you get?|9}");
+    let n = 0;
+    for (; ; ) {
+      const avg = Math.round(s5.party.reduce((a, c) => a + c.lvl, 0) / s5.party.length), lvl = Math.min(60, Math.max(20, avg - 4 + Math.floor(n * 0.7)));
+      const pool = ids.filter((i) => ECOS2[i].bst > 200 + Math.min(160, n * 14));
+      const e = pool[Math.random() * pool.length | 0];
+      const ok2 = await s5.battle({ name: `Piso ${n + 1}`, look: ["callado_m", "callada_f", "nadie", "vega"][n % 4], team: [[e, lvl]], canLose: true, reward: 40 + n * 15, music: n % 5 === 4 ? "batalla_maestro" : "batalla_rival" });
+      if (!ok2) break;
+      n++;
+      for (const c of s5.party) if (c.hp > 0) c.hp = Math.min(c.hp + 14, 999);
+      if (n % 5 === 0) await s5.give("churro");
+    }
+    for (const c of s5.party) c.hp = Math.max(c.hp, 1);
+    await s5.heal();
+    if (n > (s5.S.best.escalera || 0)) {
+      s5.S.best.escalera = n;
+      await s5.say("vega", `{¡Nuevo récord: piso ${n}!|New record: floor ${n}!|4}`, "happy");
+    } else await s5.say("vega", `{Piso ${n}. ¡Muy bien!|Floor ${n}. Very good!|4}`, "happy");
+  }
+  var STORY = {
+    sol: { lines: ["{Al principio, el Sol no hablaba.|In the beginning, the Sun did not talk.|9} {Solo quemaba.|He only burned.|9}", '{Una niña salió de su casa y le dijo: «¡Buenos días!».|A girl came out of her house and said to him: "Good morning!"|10}', "{El Sol se puso rojo. Nadie le había hablado antes.|The Sun turned red. Nobody had spoken to him before.|11}", "{Desde entonces sale cada mañana, para escucharlo otra vez.|Since then he rises every morning, to hear it again.|11}"], q: ["{¿Por qué sale el Sol cada mañana?|Why does the Sun rise every morning?|9}", [['{Porque quiere escuchar «buenos días».|Because he wants to hear "good morning".|9}', 1], ["{Porque tiene frío.|Because he is cold.|6}", 0], ["{Porque la niña está enojada.|Because the girl is angry.|7}", 0]]] },
+    luna: { lines: ["{La Luna tenía un secreto y no sabía a quién contarlo.|The Moon had a secret and did not know whom to tell.|10}", "{Lo contó al mar, pero el mar hace mucho ruido.|She told the sea, but the sea is very noisy.|10}", "{Lo contó al gato, pero el gato dormía.|She told the cat, but the cat was asleep.|9}", "{Al final lo escribió en la noche, con estrellas.|In the end she wrote it on the night, with stars.|10} {Por eso miramos el cielo en silencio.|That is why we look at the sky in silence.|10}"], q: ["{¿Dónde está el secreto de la Luna?|Where is the secret of the Moon?|8}", [["{En las estrellas.|In the stars.|7}", 1], ["{En el mar.|In the sea.|5}", 0], ["{En la casa del gato.|In the cat's house.|5}", 0]]] },
+    ene: { lines: ["{La N estaba cansada de ser una N.|N was tired of being an N.|8}", '{«Soy normal», decía. «Hay una N en todas partes».|"I am normal," it used to say. "There is an N everywhere."|10}', "{Un pajarito pequeño, muy pequeño, se sentó en su cabeza.|A small, very small bird sat on its head.|9}", "{Y sin moverse de su sitio, la N empezó a soñar.|And without moving from its place, N began to dream.|11} {Sueño. ¡Con eñe!|Dream. With an eñe!|6}"], q: ["{¿Qué es la línea encima de la Ñ?|What is the line on top of the Ñ?|8}", [["{Un pajarito.|A little bird.|4}", 1], ["{Un sombrero.|A hat.|5}", 0], ["{Una nube cansada.|A tired cloud.|6}", 0]]] }
+  };
+  async function story(s5, k2) {
+    const T4 = STORY[k2];
+    s5.music("carta");
+    for (const l of T4.lines) await s5.say("mateo", l, "happy");
+    let ok2 = false;
+    while (!ok2) {
+      ok2 = await s5.ask("mateo", T4.q[0], T4.q[1].slice().sort(() => Math.random() - 0.5));
+      if (!ok2) {
+        await s5.say("mateo", "{Mmm. Escucha otra vez.|Hmm. Listen again.|5}");
+        for (const l of T4.lines.slice(1)) await s5.say("mateo", l, "neutral");
+      }
+    }
+    await s5.say("mateo", "{Exacto. Y las historias, cuando alguien las entiende…|Exactly. And stories, when someone understands them…|9}", "happy");
+    if (s5.S.dex[k2]?.c) {
+      await s5.say("mateo", "{…se quedan. Pero esta ya la conoces.|…they stay. But you already know this one.|9}", "happy");
+      s5.amb();
+      return;
+    }
+    await s5.say("mateo", "{…vienen de visita.|…come to visit.|9}", "surprised");
+    await s5.shake(600, 4);
+    await s5.wild(k2, 42, { music: "batalla_final" });
+    s5.amb();
+  }
+  async function finale(s5) {
+    const { g: g2, W: W3, H: H5, C: C9, text: text2, rect: rect3, rrect: rrect2, win: win2, burst: burst2 } = await Promise.resolve().then(() => (init_gfx(), gfx_exports));
+    const { L: L2, E: E3 } = await Promise.resolve().then(() => (init_loop(), loop_exports));
+    const { eco: eco2 } = await Promise.resolve().then(() => (init_ecoart(), ecoart_exports));
+    const { drawPortrait: drawPortrait2 } = await Promise.resolve().then(() => (init_ui(), ui_exports));
+    const { voice: voice2, vkey: vkey2, jingle: jingle2 } = await Promise.resolve().then(() => (init_audio(), audio_exports));
+    const V = { fog: 1, eco: "silencio", k: 0, typed: "", slots: 0, faces: [], bright: 0, sc: 1 };
+    const LET = [..."abcdefghijklmnñopqrstuvwxyzáéíóú"];
+    const off = s5.layer((t) => {
+      const b = V.bright;
+      for (let i = 0; i < 18; i++) rect3(0, i * 10, W3, 10, `rgb(${Math.round(26 + b * 200 - i * 2 * b)},${Math.round(22 + b * 170 - i * 5 * b)},${Math.round(44 + b * 70 + i * (1 - b))})`);
+      if (!b) for (let i = 0; i < 46; i++) {
+        g2.globalAlpha = 0.12 + 0.1 * Math.sin(t * 0.02 + i);
+        text2(LET[i % LET.length], (i * 53 + t * (0.1 + i % 3 * 0.05)) % (W3 + 20) - 10, (i * 37 + Math.sin(t * 0.01 + i) * 12) % 118, { font: "big", col: "#cfcfe0" });
+      }
+      g2.globalAlpha = 1;
+      const sp = eco2(V.eco, "front", t >> 5 & 1), w2 = 128 * V.sc;
+      if (b) {
+        g2.globalAlpha = 0.25 + 0.1 * Math.sin(t * 0.05);
+        for (let r = 90; r > 20; r -= 14) rrect2(W3 / 2 - r, 64 - r * 0.8, r * 2, r * 1.6, "#fff3b0");
+        g2.globalAlpha = 1;
+      }
+      if (V.sc) g2.drawImage(sp, Math.round(W3 / 2 - w2 / 2), Math.round(66 - w2 / 2 + Math.sin(t * 0.03) * 3), w2, w2);
+      V.faces.forEach((f, i) => {
+        f.k = Math.min(1, f.k + 0.06);
+        const x = 14 + i % 4 * 76, y = i < 4 ? 4 : 72;
+        g2.globalAlpha = f.k;
+        drawPortrait2(f.w, "happy", x, y + Math.round((1 - E3.out(f.k)) * 20));
+        g2.globalAlpha = 1;
+      });
+      if (V.slots) {
+        win2(W3 / 2 - 56, 134, 112, 38, { edge: V.bad > 0 ? "#8a2f3e" : void 0 });
+        for (let i = 0; i < 3; i++) {
+          const c = V.typed[i];
+          rect3(W3 / 2 - 36 + i * 26, 162, 20, 2, C9.ink);
+          if (c) text2(c, W3 / 2 - 26 + i * 26, 146, { font: "big", al: "c", col: V.gone ? "#c9c2d4" : C9.gold });
+        }
+      }
+    }, 50);
+    const type = async () => {
+      V.typed = "";
+      V.gone = false;
+      V.slots = 1;
+      s5.I.clear();
+      s5.I.typing = true;
+      while (V.typed.length < 3) {
+        await s5.tick();
+        for (const c of s5.I.chars()) {
+          if (V.typed.length < 3 && c.toLowerCase() === "luz"[V.typed.length]) {
+            V.typed += c.toLowerCase();
+            s5.sfx("letter", V.typed.length * 2);
+          } else if (c.length === 1 && c > " ") s5.sfx("bump");
+        }
+      }
+      s5.I.typing = false;
+      s5.I.clear();
+      await s5.wait(350);
+    };
+    s5.music(null);
+    await s5.fade("in", 1400);
+    await s5.say(null, "{El Silencio no cae. No puede caer.|The Silence does not fall. It cannot fall.|10}");
+    await s5.say(null, "{No se puede golpear lo que falta.|You cannot hit what is missing.|11}");
+    await s5.say("nadie", "{Había una vez… una…|Once upon a time… there was a…|9}", "sad");
+    await s5.say("nadie", "{…una…|…a…|3}", "sad");
+    await s5.say(null, "{La historia espera una palabra. Tú la conoces.|The story is waiting for a word. You know it.|9} {Es la primera palabra de Rosa.|It is Rosa's first word.|8}");
+    await type();
+    voice2(vkey2("call", "luz"));
+    s5.sfx("hush");
+    V.gone = true;
+    await s5.wait(700);
+    V.typed = "";
+    V.slots = 0;
+    await s5.say(null, "{La niebla se come las letras.|The fog eats the letters.|10}");
+    await s5.say("nadie", "{¿Ves? Una voz no basta.|You see? One voice is not enough.|10}", "sad");
+    await s5.wait(500);
+    await s5.sfx("door");
+    await s5.say("nico", "{¡Pues dos!|Then two!|7}", "happy");
+    s5.music("carta");
+    await type();
+    V.slots = 0;
+    for (const w2 of who6) {
+      V.faces.push({ w: w2, k: 0 });
+      s5.sfx("voz");
+      voice2(vkey2(w2, "¡Luz!"));
+      burst2(46 + (V.faces.length - 1) % 4 * 76, V.faces.length <= 4 ? 36 : 104, 14, { c: ["#ffe9a0", "#fff"] });
+      await s5.wait(780);
+    }
+    await s5.wait(500);
+    await s5.say("rosa", '{Luz, Mateo.|Light, Mateo.|0} {Se dice «luz».|The word is "luz".|6}', "happy");
+    await s5.say("rosa", "{Me la enseñaste tú.|You are the one who taught it to me.|10}", "sad");
+    V.faces = [];
+    await s5.wait(500);
+    await s5.say("nadie", "…", "surprised");
+    await s5.say("nadie", "{Rosa.|Rosa.|0}", "sad");
+    await s5.wait(400);
+    await s5.say("mateo", "{Había una vez una isla sin luz.|Once upon a time there was an island without light.|7}", "sad");
+    await s5.wait(300);
+    s5.sfx("colour");
+    V.eco = "luz";
+    s5.flash("#fff", 1600);
+    s5.tween(1500, (k2) => {
+      V.bright = k2;
+    });
+    burst2(W3 / 2, 64, 120, { c: ["#fff", "#ffe27a", "#ffd84a", "#ffb0c8", "#a0e0ff"], v: 4 });
+    jingle2("j_dorado");
+    await s5.wait(2600);
+    await s5.say(null, "{El Silencio era una palabra que nadie dijo.|The Silence was a word that nobody said.|11}");
+    await s5.say("mateo", '{…y entonces alguien dijo: «¿Cómo se dice?».|…and then someone said: "How do you say it?"|10}', "happy");
+    await s5.fade("out", 900);
+    off();
+    s5.set("fin_luz");
+    await s5.gift("luz", 40);
+    await s5.fade("out", 1);
+    await s5.warp("torre_4@centro");
+    for (const [w2, x, y, d] of [["rosa", 7, 8, "up"], ["nico", 9, 9, "up"], ["pena", 5, 8, "right"], ["vega", 11, 8, "left"]]) s5.show(w2, x, y, d);
+    s5.hide("nadie");
+    s5.show("mateo", 8, 6, "down");
+    s5.music("carta");
+    await s5.wait(700);
+    s5.face("mateo", "left");
+    await s5.walk("rosa", "up 1", 24);
+    await s5.say("mateo", "{Has tardado sesenta años.|You took sixty years.|9}", "sad");
+    await s5.say("rosa", "{¿Yo? ¡Tú te escondiste!|Me? You were the one hiding!|9} {Yo preparé la cena cada noche.|I made dinner every night.|9}", "angry");
+    await s5.emote("mateo", "…");
+    await s5.say("mateo", "{¿Está… fría?|Is it… cold?|6}", "sad");
+    await s5.say("rosa", "{Congelada, tonto.|Frozen, you fool.|8}", "happy");
+    await s5.emote("rosa", "♥");
+    await s5.say("mateo", "{Olvidé una palabra y pensé que era el final.|I forgot a word and I thought it was the end.|10}", "sad");
+    await s5.say("rosa", "{Yo olvido diez cada día. Pregunto y ya está.|I forget ten every day. I ask, and that is that.|9}", "happy");
+    s5.face("mateo", "down");
+    await s5.say("mateo", "{Y tú… llegaste sin ninguna.|And you… you arrived without any.|9} {Gracias por hacer tanto ruido.|Thank you for making so much noise.|10}", "happy");
+    await s5.say("pena", "{¡Mira por la ventana! ¡Los colores!|Look out of the window! The colours!|8}", "surprised");
+    await s5.fade("out", 800);
+    await s5.warp("torre_1@puerta");
+    s5.show("rosa", 14, 13, "up");
+    s5.show("mateo", 16, 13, "up");
+    s5.show("nico", 13, 15, "up");
+    s5.face("player", "down");
+    await s5.cam(15, 6, 2200);
+    s5.burst(160, 60, 80, { c: ["#fff", "#ffe27a"], v: 3 });
+    await s5.wait(1200);
+    await s5.say("nico", "{El faro tiene luz.|The lighthouse has light.|6} {¡EL FARO TIENE LUZ!|THE LIGHTHOUSE HAS LIGHT!|6}", "happy");
+    await s5.cam(null);
+    await s5.fade("out", 1200);
+    await fiesta(s5);
+  }
+  async function fiesta(s5) {
+    await s5.warp("puerto_hola@norte");
+    s5.enterAt?.(19, 19, "down");
+    const cast = [["rosa", 18, 21, "up"], ["mateo", 20, 21, "up"], ["nico", 16, 19, "right"], ["pena", 22, 19, "left"], ["lupe", 15, 17, "right"], ["inti", 23, 17, "left"], ["celia", 16, 14, "down"], ["astor", 22, 14, "down"], ["alma", 17, 21, "up"], ["vega", 21, 21, "up"], ["tomas", 24, 19, "left"]];
+    for (const [w2, x, y, d] of cast) s5.show(w2, x, y, d);
+    s5.music("bahia");
+    await s5.wait(600);
+    for (let i = 0; i < 6; i++) {
+      s5.burst(40 + i * 48, 30 + i % 3 * 20, 40, { c: ["#ff6b8a", "#ffd84a", "#6ac4ff", "#6fe08a", "#fff"], v: 3 });
+      s5.sfx("perfect");
+      await s5.wait(260);
+    }
+    await s5.say("lupe", "{¡A comer todos! ¡Hay para toda la isla!|Everybody eat! There is enough for the whole island!|7}", "happy");
+    await s5.say("celia", "{¡Y a bailar, mi amor!|And dance, my love!|6}", "happy");
+    await s5.say("nico", "{Al principio yo hablaba despacio para ti.|In the beginning I spoke slowly for you.|10} {Después tú hablaste despacio para mí.|Then you spoke slowly for me.|10}", "happy");
+    await s5.say("nico", "{Creo que eso es un amigo.|I think that is what a friend is.|9}", "happy");
+    await s5.say("vega", "{¡Buenas noches a todos!|Good night, everyone!|3} {Esta vez es de noche. Lo he mirado.|This time it is night. I checked.|10}", "happy");
+    await s5.say("rosa", "{<Mi niño|Mi niña>. ¿Tienes la carta?|My child. Do you have the letter?|7}".replace("<Mi niño|Mi niña>", "Mi niñ<o|a>"), "happy");
+    await s5.say("rosa", "{Ábrela. Ya puedes.|Open it. Now you can.|7}", "happy");
+    s5.music("carta");
+    await s5.carta(true);
+    await s5.say("rosa", "{(Llora. Te lo dijo el primer día.)|(She cries. She told you so on the first day.)|9}", "happy");
+    await s5.say("rosa", "{Bienvenid<o|a> a casa.|Welcome home.|2}", "happy");
+    await s5.fade("out", 1500);
+    await creditos(s5);
+    s5.set("fin");
+    s5.quest("main", "{Mateo cuenta historias en el faro.|Mateo tells stories at the lighthouse.|7}");
+    s5.save();
+    await s5.warp("casa_rosa@cama");
+    await s5.say(null, "{Gracias por jugar. La isla sigue aquí.|Thank you for playing. The island is still here.|5}");
+    await s5.say(null, "After the story: Mateo’s three legends and the Eñe Cup wait at the lighthouse. Any inn can now take you there.");
+  }
+  async function creditos(s5) {
+    const { g: g2, W: W3, H: H5, text: text2, rect: rect3 } = await Promise.resolve().then(() => (init_gfx(), gfx_exports));
+    const { eco: eco2 } = await Promise.resolve().then(() => (init_ecoart(), ecoart_exports));
+    const { R: R6 } = { R: await Promise.resolve().then(() => (init_srs(), srs_exports)) };
+    const S3 = s5.S, bad = Math.max(0, S3.stats.asked - S3.stats.right), min = Math.round(S3.time / 60);
+    const mine = [...S3.party, ...S3.box].map((c) => c.id);
+    const T4 = [["big", "ECOS"], ["", "El misterio de la Isla Eñe"], ["gap"], ["h", "Protagonista"], ["", S3.name], ["gap"], ["h", "Con"], ["", "Abuela Rosa · Mateo · Nico"], ["", "Profesora Peña · Vega"], ["", "Lupe · Inti · Celia · Astor · Alma"], ["", "y todas las hermanas de La Doctora"], ["gap"], ["h", "Tus palabras"], ["", `${R6.seenCount()} palabras conocidas`], ["", `${R6.knownCount()} palabras aprendidas`], ["", `${R6.goldCount()} palabras de oro`], ["", `${Object.values(S3.dex).filter((e) => e.c).length} Ecos amigos`], ["", `${Math.floor(min / 60)} h ${min % 60} min en la isla`], ["gap"], ["h", "Tus errores"], ["", `${bad} errores.`], ["", `${bad} puertas.`], ["gap"], ["h", "Hecho con"], ["", "Voces: síntesis de voz Soniox"], ["", "Letras: Tiny5 y Jersey 10 (OFL)"], ["", "Arte, música y mundo: Claude"], ["gap"], ["h", "Gracias"], ["", "a quien habla otra lengua"], ["", "con miedo, y habla."], ["gap"], ["gap"], ["big", "Fin"], ["", "(sin la palabra «silencio»)"]];
+    s5.music("creditos");
+    let y = H5 + 10, done = false;
+    const HT = { big: 26, h: 18, "": 13, gap: 30 };
+    const tot = T4.reduce((a, l) => a + HT[l[0]], 0);
+    const off = s5.layer((t) => {
+      for (let i = 0; i < 18; i++) rect3(0, i * 10, W3, 10, `hsl(${255 + i * 3} 42% ${10 + i * 1.6}%)`);
+      for (let i = 0; i < 50; i++) rect3(i * 71 % W3, i * 43 % 150, 1, 1, (t + i * 9) % 90 > 12 ? "#fff" : "#889");
+      mine.slice(0, 40).forEach((id, i) => {
+        const x = W3 + 40 + i * 74 - (t0 - 0) * 0.7;
+        if (x > -64 && x < W3) g2.drawImage(eco2(id, "front", t >> 4 & 1), Math.round(x), Math.round(112 - Math.abs(Math.sin(t * 0.1 + i)) * 6));
+      });
+      let q2 = y;
+      for (const [k2, l] of T4) {
+        if (l && q2 > -26 && q2 < H5 + 5) text2(l, W3 / 2, q2, { al: "c", font: k2 === "big" ? "big" : k2 === "h" ? "tiny" : "main", col: k2 === "big" ? "#ffe27a" : k2 === "h" ? "#ff9ac0" : "#fff", ol: "#1c1530" });
+        q2 += HT[k2];
+      }
+    }, 92);
+    let t0 = 0;
+    await s5.fade("in", 900);
+    s5.I.clear();
+    while (y > -tot + H5 / 2 - 10) {
+      await s5.tick();
+      const f = s5.I.down("a") || L_bot() ? 5 : 1;
+      y -= 0.34 * f;
+      t0 += f;
+    }
+    for (let i = 0; i < 400 && !done; i++) {
+      await s5.tick();
+      if (s5.I.hit("a")) done = true;
+    }
+    await s5.fade("out", 1200);
+    off();
+  }
+  var L_bot = () => !!window.ECOS?.L.bot;
+
+  // src/data/maps/extra.js
+  var extra_exports = {};
+  __export(extra_exports, {
+    maps: () => maps8,
+    scripts: () => scripts8
+  });
+  var maps8 = {};
+  var scripts8 = { async fonda(s5, n) {
     await s5.fonda(n?.id || "doctora");
   }, async tienda(s5, n) {
     await s5.shop(n?.id || "tendero", n?.stock);
   } };
 
   // src/data/maps/index.js
-  var Z = [z1_exports, z2_exports, z3_exports, z4_exports, z5_exports, z6_exports, extra_exports];
+  var Z = [z1_exports, z2_exports, z3_exports, z4_exports, z5_exports, z6_exports, torre_exports, extra_exports];
   var MAPS = Object.assign({}, ...Z.map((z) => z.maps));
   var SCRIPTS = Object.assign({}, ...Z.map((z) => z.scripts));
 
@@ -15298,6 +15934,7 @@ noscript{line-height:1.4}
       }
       if (D3.solid) for (let b = 0; b < D3.h; b++) for (let a = 0; a < D3.w; a++) block(x + a, y + b);
     };
+    M2.add = add;
     (d.decor || []).forEach((r, y) => [...r].forEach((ch, x) => {
       if (ch === '"') M2.grass[y * G8.w + x] = 1;
       else if (DEC[ch]) add(DEC[ch], x, y);
@@ -15615,7 +16252,7 @@ noscript{line-height:1.4}
         g.globalCompositeOperation = "source-over";
       }
     }
-    weather(d.fx, t);
+    weather(d.fx === "fog" && d.gray && !isGray() ? "fireflies" : d.fx, t);
     if (M2.tags && !M2.lock) {
       const [fx, fy] = frontCell();
       const o = objAt(fx, fy);
@@ -15663,7 +16300,7 @@ noscript{line-height:1.4}
       wp.length = 0;
       return;
     }
-    const N2 = { rain: 90, leaves: 14, petals: 16, snow: 50, sand: 40, fireflies: 14, fog: 5, dust: 18, confetti: 24, sparks: 14, bubbles: 10 }[fx] || 20;
+    const N2 = { rain: 90, leaves: 14, petals: 16, snow: 50, sand: 40, fireflies: 14, fog: 9, dust: 18, confetti: 24, sparks: 14, bubbles: 10 }[fx] || 20;
     while (wp.length < N2) wp.push({ x: Math.random() * W, y: Math.random() * H, s: Math.random() });
     wp.length = Math.min(wp.length, N2);
     for (const p of wp) {
@@ -15690,8 +16327,8 @@ noscript{line-height:1.4}
         rect(p.x, p.y, 2, 2, "#fdff9a");
       } else if (fx === "fog") {
         p.x += 0.15 + s5 * 0.2;
-        g.globalAlpha = 0.12;
-        rrect(p.x - 60, p.y, 120, 18 + s5 * 20, "#e4e4f0");
+        g.globalAlpha = 0.34;
+        g.drawImage(glow("rgba(228,228,240,.9)"), p.x - 90, p.y - 14, 180, 44 + s5 * 40);
         if (p.x > W + 60) p.x = -60;
       } else if (fx === "dust" || fx === "sparks") {
         p.y -= 0.15 + s5 * 0.2;
@@ -16656,7 +17293,7 @@ noscript{line-height:1.4}
   var RUTA2 = seq(r6, "o5 l8 d4 f a g4 b4 | >c2. r4");
   var rB2 = "F | G | Em | Am | F | G | C | C7";
   var rC2 = "Am | Am/G | F | C/E | Dm7 | Am/C | D7/F+ | G7";
-  var rBm2 = "o5 l8 a4. g a4 >c4 | <b4. a g4 d4 | b4. g e4 g4 | a2. g a | a4. b >c4 <a4 | b4. >c d4 <b4 | >c4. <g e g >c d | e2 <b-4 g4";
+  var rBm2 = "o5 l8 f4. >c c4 <a b | >d4. <b g4 r g | e4. b b4 g a | >c4. <a e4 r e | f4. >c c4 d e | d4. <b g4 b >d | e4. c <g4 >c e | e4 c4 <b-4 g4";
   var rCm2 = "o5 l8 a4. e e4 d e | c4. <a a4 b >c | f4. c c4 <a >c | e2 r e f g | a4. f d4 f a | >c4. <a e4 a >c< | a4 f+4 d4 e f+ | g4 g g g4 r <g";
   var rP2 = [RUTA_P, RUTA_P2, rB2, rC2, RUTA_P2].join(" | ");
   var ruta1 = track({ bpm: 148, ch: [
@@ -16925,7 +17562,7 @@ noscript{line-height:1.4}
   var up = [RAIZ_P, BAHIA_P, PLATA_P, MAR_P];
   var quiet = [CARTA_T, cX].join(" | ");
   var both = (f) => seq(f([cI, ...S8].join(" | "), 0), mer(f(MERCADO_P, 1)), f(up.join(" | "), 2), D2(f(CARTA_R, 3)), D2(f(cE2, 4)), D2(f(quiet, 5)));
-  var creditos = track({ bpm: 126, ch: [
+  var creditos2 = track({ bpm: 126, ch: [
     { i: "pulse25", v: 0.48, n: seq(cIm, tr(CARTA, 12), RUTA2, vol(duet(PUERTO2, PUERTO_P2), 0.6), mer(MERCADO), vol(duet(RAIZ, RAIZ_P, { scale: [0, 2, 4, 7, 9] }), 0.55), BAHIA, R5(8), vol(duet(MAR, MAR_P), 0.6), D2(tr(CARTA, 12)), D2(cEm), R5(12)) },
     { i: "accordion", v: 0.5, pan: 0.15, n: seq(R5(4), R5(8), R5(8), PUERTO2, vol(mer(duet(MERCADO, MERCADO_P, { bt: 3 })), 0.7), R5(8), vol(duet(BAHIA, BAHIA_P), 0.7), PLATA, R5(8), vol(D2(duet(tr(CARTA, 12), CARTA_R)), 0.6), vol(D2(duet(cEm, cE2)), 0.6), R5(12)) },
     { i: "flute", v: 0.48, pan: -0.1, n: seq(R5(4), "o5 l8 e4 g4 >c2 | <b2 b4 g4 | a4 >c4 e2 | <a2 f2 | f2 a2 | g2 >c2 | <a4 >c4 <b2 | g4 e4 c4 r4", vol(duet(RUTA2, RUTA_P2), 0.8), R5(8), R5(8), RAIZ, "r1 | o6 l8 r2 r c d e | r1 | r2 r c <a f | r1 | o6 l8 r2 r d <b g | r1 | r4 e d c <g e4", "o5 l8 e2 g2 | f2 a2 | f2 d2 | e2 g2 | a2 f2 | a2 >d2 | <b2 g+2 | a4 e4 c4 r4", MAR, D2("o6 l8 r2 r4 g4 | r2 r4 d4 | r2 r4 e4 | r2 r4 <a4 | r2 >c4 r4 | r2 <b4 r4 | r2 r4 b4 | r4 g >c e4 r4"), R5(4), D2(CARTA), D2("o5 l8 a4 >c4 f4. e | d2 c4 <a-4 | g1 | r1")) },
@@ -16992,7 +17629,7 @@ noscript{line-height:1.4}
     { i: "bass", v: 0.5, n: "o3 c2. c2" },
     { i: "drums", v: 0.22, n: "l16 h h h h h h h h h h h h v9 y2" }
   ]);
-  var fin_default = { evolucion, creditos, j_captura, j_sello, j_nivel, j_victoria, j_objeto, j_palabra, j_curar, j_dorado };
+  var fin_default = { evolucion, creditos: creditos2, j_captura, j_sello, j_nivel, j_victoria, j_objeto, j_palabra, j_curar, j_dorado };
 
   // src/data/music/sombra.js
   var tP2 = "Cm | Cm | A-/C | A-/C | Fm/C | Fm | G7b9/B | G7b9/B | D-M7 | D-M7 | G7sus | G7";
@@ -17009,7 +17646,7 @@ noscript{line-height:1.4}
   var mB4 = "C | G/B | Dm/A | Am | F | C/E | Dm7 | E7";
   var mP4 = [mA5, mB4, mA5].join(" | ");
   var mAm3 = "o5 l8 a2 r16 a16 b16 >c16 d c | c4. <a f2 | b2 r16 g16 a16 b16 >c <b | >c16 <b16 a a2 r4 | >d2 r16 d16 e16 f16 e d | c4. <a e2 | f+4 a4 b4 >d+4 | e2. r4";
-  var mBm4 = "o6 l8 c2 <g4 e4 | b2 g4 d4 | a4. g f4 d4 | e2. c4 | f4 a4 >c4 <a4 | g4. e c4 e4 | f4 a4 >d4 c4 | <b4 a4 g+2";
+  var mBm4 = "o6 l8 c2 <g4 e4 | b2 g4 d4 | a4. g f4 d4 | e2. c4 | f4 a4 >c4 <a4 | g4. e c4 e4 | f4 a4 >d4 c4 | <b4. a g+2";
   var maestro = track({ bpm: 102, ch: [
     { i: "pulse50", v: 0.46, n: seq(mAm3, vol(mBm4, 0.5), mAm3) },
     { i: "flute", v: 0.36, pan: 0.2, n: seq(R5(8), mBm4, "o5 l8 e2 e4 g4 | a2 f4 c4 | g4. d <b4 >d4 | e2 >c4 <b4 | f2 a4 >d4 | c2 e4 c4 | <f+2 a4 f+4 | g+4 b4 >d4 <b4") },
@@ -17235,7 +17872,7 @@ noscript{line-height:1.4}
     const ok2 = out !== void 0 && !!o[out].ok;
     return { ok: ok2, k: k2, off, i: out, late: out === void 0 };
   }
-  async function after3(r, why, speak) {
+  async function after3(r, why, speak2) {
     session.asked++;
     if (r.ok) {
       session.right++;
@@ -17244,14 +17881,14 @@ noscript{line-height:1.4}
       snd(r.k > 0.55 ? "perfect" : "good");
       if (session.combo > 2) snd("combo", Math.min(12, session.combo));
       burst(W / 2, PY + 30, r.k > 0.55 ? 16 : 7, { c: ["#ffd84a", "#fff", "#6fe08a"], up: 1 });
-      speak?.();
+      speak2?.();
       await wait(r.k > 0.55 ? 420 : 460);
       r.off();
     } else {
       session.combo = 0;
       snd("wrong");
       shake(180, 2);
-      speak?.();
+      speak2?.();
       const y = 50;
       const ls = wrap(why || "", 280);
       const o2 = layer(() => {
@@ -17265,7 +17902,7 @@ noscript{line-height:1.4}
       for (; ; ) {
         await tick();
         if (I.hit("a") || I.hit("b")) break;
-        if (I.hit("replay")) speak?.();
+        if (I.hit("replay")) speak2?.();
       }
       o2();
       r.off();
@@ -17532,8 +18169,8 @@ noscript{line-height:1.4}
   var keepCap = (w2) => ["Rosa", "Nico", "Peña", "España", "México", "Isla", "Eñe", "Llama", "Mateo", "Inti", "Celia", "Astor", "Alma", "Lupe"].includes(w2);
   async function guard(o = {}) {
     if (L.bot) {
-      const p2 = pickG("guard", o), ok3 = L.bot.roll();
-      gradeG(p2, ok3);
+      const p4 = pickG("guard", o), ok3 = L.bot.roll();
+      gradeG(p4, ok3);
       session.asked++;
       if (ok3) session.right++;
       return { ok: ok3, perfect: ok3 && Math.random() < 0.5 };
@@ -18841,7 +19478,7 @@ Te quiere,=querer / Rosa`;
       if (I.hit("b")) break;
       if (I.hit("a")) {
         if (!pick2) break;
-        if (NODES[cur][4] && S.visited[NODES[cur][0]]) {
+        if (NODES[cur][4] && S.visited[NODES[cur][0]] || NODES[cur][0] === "torre" && S.flags.fin) {
           res2 = NODES[cur][0];
           break;
         }
@@ -19907,6 +20544,15 @@ Te quiere,=querer / Rosa`;
         toast("Nuevo objetivo", plain(l).slice(0, 44), C.gold);
       }
     },
+    addObj(id, x, y, opt, old) {
+      if (old) s.removeObj(old, x, y);
+      M2.add(id, x, y, opt);
+    },
+    hour: () => hour(),
+    enterAt(x, y, d) {
+      Object.assign(M2.P, { x, y, dir: d || M2.P.dir });
+      M2.fol.hid = true;
+    },
     fonda: (w2) => fondaMenu(w2),
     shop: (who, stock) => {
       const { w: w2, o } = res(who);
@@ -20154,7 +20800,7 @@ Te quiere,=querer / Rosa`;
   }
   async function examine(o) {
     if (o.opt?.script) {
-      await run2(o.opt.script);
+      await run2(o.opt.script, o);
       return;
     }
     const v = WORD2[o.D.word];
@@ -20229,7 +20875,7 @@ Te quiere,=querer / Rosa`;
     const hi = { dia: "{¡Buenos días!|Good morning!|0}", tarde: "{¡Buenas tardes!|Good afternoon!|1}", noche: "{¡Buenas noches!|Good evening!|0}" }[dayPart()];
     await say("doctora", hi + " {Bienvenid<o|a> a La Fonda.|Welcome to La Fonda.|1}", "happy", o);
     for (; ; ) {
-      const a = await ask("doctora", "{¿Qué necesitas?|What do you need?|2}", [["{Descansar|Rest (heal)|1}", "heal"], ["{Practicar palabras|Practise words|2}", "prac"], ["{Ver a mis otros Ecos|See my other Ecos|3}", "box"], ["{Nada, gracias|Nothing, thanks|1}", null]], { cancel: null, ...o });
+      const a = await ask("doctora", "{¿Qué necesitas?|What do you need?|2}", [["{Descansar|Rest (heal)|1}", "heal"], ["{Practicar palabras|Practise words|2}", "prac"], ["{Ver a mis otros Ecos|See my other Ecos|3}", "box"], ...S.sellos ? [["{Viajar en autobús|Travel by bus|3}", "bus"]] : [], ["{Nada, gracias|Nothing, thanks|1}", null]], { cancel: null, ...o });
       if (a === "heal") {
         await say("doctora", "{Un té caliente y a dormir…|A hot tea and off to sleep…|3}", "happy", o);
         await healAnim();
@@ -20245,7 +20891,14 @@ Te quiere,=querer / Rosa`;
           await s.give("caramelo");
         }
       } else if (a === "box") await boxMenu();
-      else break;
+      else if (a === "bus") {
+        const t = await MAPX.show(true);
+        if (t) {
+          await say("doctora", "{¡Buen viaje!|Have a good trip!|2}", "happy", o);
+          await s.warp(t === "torre" ? "torre_1@atras" : t + "@" + Object.keys(MAPS[t].spots)[0]);
+          return;
+        }
+      } else break;
     }
     await say("doctora", "{¡Hasta pronto!|See you soon!|1}", "happy", o);
   }

@@ -38,3 +38,6 @@ Story text must agree with DESIGN.md. Nobody knows Don Nadie is Mateo until Z6/t
 2. `tools/walk/z<N>.mjs` like z1.mjs: `start` {map, at, zone, lvl:0, known:<N-1>, sellos:<N-2>, party:[3–4 plausible ecos at the zone's entry level], flags:['has_eco','has_cuaderno',...]} and `steps` covering the full critical path AND every side quest and interior. `DIST=dist_z<N> node tools/walk.mjs z<N>` → ZONE COMPLETE at accuracy .85, and usually at .7. It takes seconds. Autoplayer verbs: see top of `src/game/bot.js`.
 3. LOOK at it: `DIST=dist_z<N> node tools/shot.mjs -e '…'` (P.game(map,x,y,{party,hour,known,flags}) then P.shot('z<N>_name')) and read the PNG of every map area and every minigame state; fix ugly layouts, floating objects, dull areas, text overflow. `node tools/scene.mjs` can render whole maps. Prefix your screenshots with z<N>_.
 4. Keep every shell command under ~1 minute; other agents share this 4-core machine — one browser at a time per agent, close it.
+
+## Voices: do not generate audio
+Speech synthesis is paid and capped by the owner (500 phrases in total, managed only by the director). Never run `tools/tts.mjs --generate` and never call a speech service. Lines without a recording are read by the browser's own Spanish voice.

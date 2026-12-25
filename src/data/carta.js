@@ -3,7 +3,7 @@ const T = `Querid<o|a>=querido estudiante:=estudiante /
 Hoy=hoy llegas=llegar a mi casa=casa con=con una maleta=maleta y=y muchas=mucho preguntas.=pregunta /
 Hace=hace muchos=mucho años,=ano yo=yo también=tambien llegué=llegar a esta=este isla.=isla /
 No=no hablaba=hablar español.=espanol Tenía=tener miedo.=miedo /
-Un niño=nino me enseñó=ensenar mi primera=primero palabra:=palabra «luz».=luz /
+Un chico=chico me enseñó=ensenar mi primera=primero palabra:=palabra «luz».=luz /
 Después=despues aprendí=aprender otra,=otro y=y otra=otro más.=mas /
 Hice mil=mil errores.=error Cada=cada error=error fue=ser una puerta.=puerta /
 Ahora=ahora esta=este isla=isla es=ser mi hogar.=hogar /
