@@ -42,7 +42,7 @@ const findVoices = () => { try { const v = syn.getVoices().filter(v => /^es/i.te
 let seq = 0, utt = null, uttEnd = 0; // seq: a clip that finishes loading after the dialogue moved on must stay silent
 function speak(key, o) {
   const q = said.get(key); if (!q || !SV || !A.vol.voice || !ac || !speakable(q[1])) return 0;
-  try { stopVoice(); const u = utt = new SpeechSynthesisUtterance(q[1].replace(/[«»]/g, '').replace(/^…\s*/, '')); u.voice = SV[0]; u.lang = SV[0].lang; u.pitch = PITCH[q[0]] || 1; u.rate = (q[0] === 'word' ? .85 : .95) * Math.min(1.1, o.rate || 1); u.volume = Math.min(1, A.vol.voice); u.onend = u.onerror = () => { if (utt === u) utt = null; }; const d = q[1].length * .07 + .4; uttEnd = performance.now() + d * 2500; syn.resume?.(); syn.speak(u); dip(.4, d); return d; } catch { utt = null; return 0; }
+  try { stopVoice(); const u = utt = new SpeechSynthesisUtterance(q[1].replace(/[«»]/g, '').replace(/^…\s*/, '')); u.voice = SV[0]; u.lang = SV[0].lang; u.pitch = PITCH[q[0]] || 1; u.rate = (q[0] === 'word' ? .85 : .95) * Math.min(1.1, o.rate || 1); u.volume = Math.min(1, A.vol.voice); u.onend = () => { if (utt === u) utt = null; }; u.onerror = e => { if (utt === u) utt = null; if (!/cancel|interrupt|not-allowed/.test(e.error || '')) { SV = null; } }; const d = q[1].length * .07 + .4; uttEnd = performance.now() + d * 2500; syn.resume?.(); syn.speak(u); dip(.4, d); return d; } catch { utt = null; return 0; }
 }
 const speakable = s => /[a-záéíóúñü]{2}/i.test(s);
 export function stopVoice() { seq++; if (syn && (utt || syn.speaking || syn.pending)) { try { syn.cancel(); } catch { } utt = null; } if (vs) { try { vs.stop(); } catch { } vs = null; } }

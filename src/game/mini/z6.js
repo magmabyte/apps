@@ -32,7 +32,7 @@ export async function libros(s, { n = 12 } = {}) {
     text('←', 98, 134, { col: '#fff' }); text('→', W - 106, 134, { col: '#fff' }); text(`${Math.min(i + 1, n)}/${n}`, W / 2, 6, { al: 'c', col: '#e8d8f0', font: 'tiny' }); text(`✓ ${ok}`, 10, 6, { col: '#ffe27a' }); if (combo > 1) text(`×${combo}`, W - 10, 6, { al: 'r', col: '#ffe27a' });
     const q = pool[Math.min(i, n - 1)]; book(x, y, t, cols[i % 5]); const bw = Math.min(W - 8, tw(q[0]) + 20), bx = Math.max(4, Math.min(W - 4 - bw, x - bw / 2)); if (!res || !res.ok) { rrect(bx, y + 24, bw, 18, C.ink); rrect(bx + 1, y + 25, bw - 2, 16, res ? '#ffd4d4' : '#fffdf5'); text(q[0], bx + bw / 2, y + 30, { al: 'c' }); }
     if (res && !res.ok) { win(20, 88, W - 40, 30); text(q[2], W / 2, 95, { al: 'c', col: COL.en }); text(q[1] ? 'Una vez y ya está: ¡foto!' : 'Era así, día tras día: película.', W / 2, 107, { al: 'c', font: 'tiny', col: C.gold }); }
-    if (!res) { const k = (y - 26) / 58; rect(W / 2 - 40, 162, 80, 3, '#4a3a5c'); rect(W / 2 - 40, 162, 80 * Math.max(0, 1 - k), 3, k > .7 ? '#ff6b6b' : '#ffe27a'); } text('← →  devuelve cada libro a su sitio', W / 2, 170, { font: 'tiny', al: 'c', col: '#b8a4c8' });
+    if (!res) { const k = (y - 26) / 58; rect(W / 2 - 40, 162, 80, 3, '#4a3a5c'); rect(W / 2 - 40, 162, 80 * Math.max(0, 1 - k), 3, k > .7 ? '#ff6b6b' : '#ffe27a'); } text(res && !res.ok ? 'Enter: el siguiente libro (next book)' : '← →  devuelve cada libro a su sitio (put each book in its place)', W / 2, 170, { font: 'tiny', al: 'c', col: '#b8a4c8' });
   }, 70);
   I.clear(); await wait(300);
   for (; i < n; i++) {

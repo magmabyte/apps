@@ -69,7 +69,7 @@ export async function battle(o) { // o: {wild:creature} or {team:[creatures], na
     see(foe.id); V.sil = 1; V.z = 1.5; V.zx = 236; V.zy = 52; await tween(420, k => { V.ex = 130 * (1 - k); V.ey = -Math.abs(Math.sin(k * 6.28)) * 14; }); V.ex = V.ey = 0; await wait(120); V.sil = 0; V.eflash = L.t + 8; burst(236, 60, 16, { c: envOf(o) === 'beach' || envOf(o) === 'desert' ? ['#f4dfa6', '#fff'] : ['#8fd070', '#fff', '#5da052'], v: 2, up: 1 }); callOut(foe.id); if (foe.shiny) { jingle('j_dorado'); S.stats.shiny++; burst(236, 50, 40, { c: '#ffd84a', v: 3 }); } zoom(1, 236, 52, 320);
     await msg(o.intro || `¡${fem(foe) ? 'Una' : 'Un'} ${K.name(foe)} ${foe.shiny ? `dorad${oa(foe)}` : 'salvaje'}!`, 600, o.intro ? '' : `A ${foe.shiny ? 'golden' : 'wild'} ${K.name(foe)}!`); }
   else if (o.boss) { V.show = true; V.ex = 0; V.ea = 0; V.z = 1.3; V.zx = 236; V.zy = 45; zoom(1, 236, 45, 1800); await tween(1600, k => V.ea = k); V.ea = 1; V.z = 1; callOut(foe.id); await msg(o.intro || '…', 900); }
-  else { V.tr = 1; snd('enc'); await tween(380, k => V.tix = 160 * (1 - E.out(k))); V.tix = 0; if (o.intro) await say(o.who || null, o.intro, 'neutral', { name: o.name, look: o.look }); else await msg(`¡${rival} quiere practicar!`, 400, `${rival} wants to practise!`); await tween(200, k => V.tr = 1 - k); V.tr = 0; await msg(`${rival} llama a ${K.name(foe)}.`, 60, `${rival} calls ${K.name(foe)}.`); await foeOut(); }
+  else { V.tr = 1; snd('enc'); await tween(380, k => V.tix = 160 * (1 - E.out(k))); V.tix = 0; if (o.intro) await say(o.who || null, o.intro, 'neutral', { name: o.name, look: o.look }); else if (!o.noIntro) await msg(`¡${rival} quiere practicar!`, 400, `${rival} wants to practise!`); await tween(200, k => V.tr = 1 - k); V.tr = 0; await msg(`${rival} llama a ${K.name(foe)}.`, 60, `${rival} calls ${K.name(foe)}.`); await foeOut(); }
   tween(260, k => V.ui = k); await msg(`¡${K.name(me)}, ven!`, 40, `${K.name(me)}, come!`); await throwOut(); V.ui = 1; V.z = 1;
   let result = null, turn = 0;
   // ---- one hit (or one support move). mult already contains the answer / the guard; q = 'perfect' | 'good' | 'bad'
@@ -93,7 +93,7 @@ export async function battle(o) { // o: {wild:creature} or {team:[creatures], na
   const nap = async c => { await msg(`${Cap(gname(c))} está ${stName(c)}. Zzz…`, 380, `${K.name(c)} is asleep.`); };
   const myMove = async (mv, shout) => {
     if (me.st === 'dormido') { await nap(me); return; } const m = MOVES[mv]; addVoz(-m.cost); V.msg = '';
-    const r = await challenge(m.kind, { type: m.cost ? undefined : m.type, topic: m.kind === 'gramatica' ? o.topic : undefined, shout: shout && m.kind === 'palabra', zone: Math.max(1, S.zone) });
+    const r = await challenge(m.kind, { type: m.cost ? undefined : m.type, topic: m.kind === 'gramatica' ? o.topic : undefined, shout: shout && m.kind === 'palabra', zone: Math.max(1, S.zone), tense: !!(o.maestro || o.boss) });
     if (r.ok && m.cost === 0) addVoz(r.perfect ? 2 : 1); if (r.perfect) S.stats.perfect++; voice(vkey('call', `¡${m.imp}!`)); await msg(`¡${K.name(me)}, ${m.imp}!${r.perfect ? ' ¡PERFECTO!' : r.ok ? '' : ' …más o menos.'}`, 60, `${K.name(me)}, ${m.en}!${r.ok ? '' : ' …more or less (half power).'}`); await apply(mv, 'm', K.answerMult(r, session.combo) * K.tough(kind, foe.lvl), r.g);
   };
   const foeMove = async () => {
@@ -140,7 +140,7 @@ export async function battle(o) { // o: {wild:creature} or {team:[creatures], na
     if (result) break; if (me.st === 'dormido' && act !== 'pass') me.sl--; if (act === 'name' && await catchIt()) { result = 'caught'; break; }
     const dead = () => foe.hp <= 0 || me.hp <= 0 || (o.noFaint && foe.hp <= 1); const doMe = async () => { if (act === 'move') await myMove(mv, S.opts.shout && R.level() >= 2); };
     if (act !== 'move' || K.myFirst(me, foe, ms, fs)) { await doMe(); if (!dead()) await foeMove(); } else { await foeMove(); if (!dead()) await doMe(); }
-    if (!dead()) await endTurn(); if (seenNow.e > 1) await tip('fuerte'); else if (seenNow.e < 1) await tip('debil'); if (o.noFaint && foe.hp <= 1) { result = 'end'; break; } if (o.turn) await o.turn({ turn, foe, me, V, msg });
+    if (!dead()) await endTurn(); if (seenNow.e > 1) await tip('fuerte'); else if (seenNow.e < 1 && S.party.length > 1) await tip('debil'); if (o.noFaint && foe.hp <= 1) { result = 'end'; break; } if (o.turn) await o.turn({ turn, foe, me, V, msg });
     if (foe.hp <= 0) { await foeDown(); if (++fi < foes.length) { foe = foes[fi]; fs = fresh(); fv = 1; foeTurns = 0; seenNow.deep = 0; if (o.maestro && fi === foes.length - 1) await msg(`¡Es el último Eco de ${rival}!`, 350, `The last Eco of ${rival}!`); await msg(`${rival} llama a ${K.name(foe)}.`, 100, `${rival} calls ${K.name(foe)}.`); await foeOut(); } else result = 'win'; }
     if (me.hp <= 0 && !result) { me.st = null; snd('faint'); await tween(280, k => V.my = 60 * k); V.ms = 0; await msg(`${Cap(gname(me))} está cansad${oa(me)}.`, 350, `${K.name(me)} is tired out.`); if (!S.party.some(c => c.hp > 0)) { result = 'lose'; break; } let i = -1; while (i < 0 || !(S.party[i]?.hp > 0)) i = await B.party({ battle: true, cur: pi, force: true }); await swap(i); }
   }
