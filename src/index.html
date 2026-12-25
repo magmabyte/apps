@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>ECOS: El misterio de la Isla Eñe</title>
-<meta name="claude:search" content="ECOS is a retro pixel-art creature-collecting RPG that teaches Spanish. You are an exchange student on Isla Eñe, where every creature is a living Spanish word: you battle, befriend, explore and talk in Spanish, and the subtitles turn from English into Spanish as you learn. Classic handheld-style adventure with voices, music, bosses and spaced repetition.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:search" content="ECOS is a retro pixel-art creature-collecting RPG that teaches Spanish. You are an exchange student on Isla Eñe, where every creature is a living Spanish word: you battle, befriend, explore and talk in Spanish, and the subtitles turn from English into Spanish as you learn. Classic handheld-style adventure with voices, music, bosses and spaced repetition. Plays with keyboard, gamepad, or on a phone with touch controls.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#120d20">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!--PWA-->
 <style>
 html,body{margin:0;height:100%;background:#120d20;overflow:hidden}
 body{font:16px/1.4 monospace;color:#f4ecd4}
@@ -15,6 +20,37 @@ body.crt #game::after{content:"";position:absolute;inset:0;pointer-events:none;b
 .save h2{margin:0 0 .4rem;font-size:1.2rem}.save p{margin:0 0 .7rem}.save textarea{width:100%;box-sizing:border-box;height:6rem;font:12px monospace;resize:none}
 .save button{font:inherit;margin:.6rem .4rem 0 0;padding:.4rem .8rem;border:2px solid #2a1e3c;border-radius:6px;background:#fff;color:#2a1e3c;cursor:pointer}.save button:hover,.save button:focus{background:#ffe7a3}
 noscript{line-height:1.4}
+/* phone: a handheld console around the picture */
+body.touch{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;background:#2a1e4a}
+body.touch .save{touch-action:auto;-webkit-user-select:text;user-select:text;z-index:5}
+canvas{touch-action:none}
+.tc{position:fixed;inset:0;pointer-events:none;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);font-family:system-ui,sans-serif;--u:52px}
+.tc[hidden]{display:none}
+.tc .side,.tc .kb{position:absolute;display:flex;box-sizing:border-box}
+.tc .side{top:var(--top);bottom:calc(env(safe-area-inset-bottom) + 14px);width:50%;flex-direction:column;justify-content:flex-end;gap:calc(var(--u)*.55);align-items:center}
+.tc .l{left:0}.tc .r{right:0}
+.tc.land .side{justify-content:space-between;top:calc(env(safe-area-inset-top) + 10px);width:var(--side);--u:calc(var(--side)/2.75)}
+.tc.land .l{left:env(safe-area-inset-left)}.tc.land .r{right:env(safe-area-inset-right)}
+.dpad{position:relative;width:calc(var(--u)*2.7);height:calc(var(--u)*2.7);pointer-events:auto;touch-action:none;border-radius:50%;background:#20163c}
+.dpad i{position:absolute;width:32%;height:36%;background:#f4ecd4;border-radius:8px}
+.dpad .u{left:34%;top:4%}.dpad .d{left:34%;bottom:4%}.dpad .le{left:4%;top:34%;width:36%;height:32%}.dpad .ri{right:4%;top:34%;width:36%;height:32%}
+.dpad b{position:absolute;inset:34%;background:#d9cdb4}
+.dpad[data-d=up] .u,.dpad[data-d=down] .d,.dpad[data-d=left] .le,.dpad[data-d=right] .ri{background:#ffd84a}
+.bt{pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;padding:0;border:0;color:#2a1e3c;background:#f4ecd4;font:700 16px/1.1 system-ui,sans-serif;box-shadow:0 4px 0 #150e2a}
+.bt small{font-weight:500;font-size:11px}.bt.on{transform:translateY(3px);box-shadow:0 1px 0 #150e2a}
+.bt.s{min-width:calc(var(--u)*1.15);height:max(40px,calc(var(--u)*.78));border-radius:10px;padding:0 6px}
+.small{display:flex;gap:10px}.main{position:relative;width:calc(var(--u)*2.7);height:calc(var(--u)*2.3)}
+.bt.a,.bt.b{position:absolute;border-radius:50%;color:#fff}
+.bt.a{right:0;top:0;width:calc(var(--u)*1.5);height:calc(var(--u)*1.5);background:#d8436a}
+.bt.b{left:0;bottom:0;width:calc(var(--u)*1.15);height:calc(var(--u)*1.15);background:#2f6fd0;font-size:20px}
+.tc .kb{display:none;left:4px;right:4px;top:var(--top);bottom:calc(env(safe-area-inset-bottom) + 10px);align-items:flex-end;gap:0}
+.tc.typing .side{display:none}.tc.typing .kb{display:flex}
+.half{flex:1;min-width:0}.row{display:flex;gap:4px;padding:3px 2px}
+.k{pointer-events:auto;touch-action:none;flex:1;min-width:0;height:clamp(38px,7.2vh,56px);margin:0;padding:0;border:0;border-radius:7px;background:#f4ecd4;color:#2a1e3c;font:600 20px/1 system-ui,sans-serif;box-shadow:0 3px 0 #150e2a}
+.k.ac{background:#d5e3fb}.k.fn{background:#c9bcd8}.k.sp{flex:2;font-size:14px;font-weight:500}.k.go{flex:3;background:#d8436a;color:#fff;font-size:16px}.k.on{background:#ffd84a;color:#2a1e3c}
+.tc.land .kb{top:auto;left:env(safe-area-inset-left);right:env(safe-area-inset-right);justify-content:space-between}
+.tc.land .half{flex:none;width:var(--side)}.tc.land .k{height:clamp(40px,14vh,58px)}
+@media(prefers-reduced-motion:reduce){.bt.on{transform:none}}
 </style>
 </head>
 <body>

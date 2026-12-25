@@ -4,7 +4,9 @@ const BYKEY = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight:
 const down = new Set(), q = new Set(), hits = new Set(), raw = new Map(); let rep = {}; const typed = [];
 const DIRS = ['up', 'down', 'left', 'right'];
 export const I = {
-  typing: false, pad: false, any: false, last: 0, onFirst: [],
+  typing: false, pad: false, touch: false,
+  zones: [], zone(x, y, w, h, f) { I.zones.push({ x, y, w, h, f }); }, // drawn this frame: places a finger (or the mouse) can press
+  any: false, last: 0, onFirst: [],
   down: a => down.has(a), hit(a) { if (hits.has(a)) { hits.delete(a); return true; } return false; }, peek: a => hits.has(a),
   // the direction pressed last wins, so changing direction feels immediate
   dir() { let d = null; for (const a of down) if (DIRS.includes(a)) d = a; return d; },
@@ -32,7 +34,7 @@ addEventListener('keydown', e => {
   const a = MAP[e.code] || !e.code && BYKEY[e.key]; if (!a) return; e.preventDefault(); if (!e.repeat) { q.add(a); down.delete(a); down.add(a); raw.set(e.code || e.key, a); }
 });
 addEventListener('keyup', e => { if (e.key === 'Meta') { I.reset(); return; } const k = e.code || e.key, a = raw.get(k) || MAP[e.code]; raw.delete(k); if (a && ![...raw.values()].includes(a)) { down.delete(a); delete rep[a]; } }); // (macOS sends no keyup while Command is held)
-addEventListener('blur', () => I.reset()); addEventListener('contextmenu', () => I.reset()); addEventListener('pointerdown', () => { first(); });
+addEventListener('blur', () => I.reset()); addEventListener('contextmenu', e => { if (I.touch && !own(e)) e.preventDefault(); else I.reset(); }); addEventListener('pointerdown', () => { first(); });
 const PB = { 0: 'a', 1: 'b', 2: 'flip', 3: 'replay', 4: 'log', 5: 'run', 6: 'run', 7: 'run', 8: 'flip', 9: 'menu', 12: 'up', 13: 'down', 14: 'left', 15: 'right' }, PA = [...new Set(Object.values(PB))]; let pd = {}, padOff = false;
 function pad() {
   if (padOff || !navigator.getGamepads) return; let ps; try { ps = navigator.getGamepads(); } catch { padOff = true; return; } // embedded pages may forbid gamepads

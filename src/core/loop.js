@@ -11,10 +11,10 @@ export async function fade(out = true, ms = 300, col = '#1c1530') { L.fadeCol = 
 export async function flash(col = '#fff', ms = 250) { L.flashCol = col; await tween(ms, t => L.flash = 1 - t); L.flash = 0; }
 export async function shake(ms = 300, p = 3) { await tween(ms, t => L.shake = p * (1 - t)); L.shake = 0; }
 const broken = new WeakSet();
-function draw() {
+function draw() { I.zones.length = 0;
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; rect(0, 0, W, H, '#1c1530'); if (L.shake) g.setTransform(1, 0, 0, 1, Math.round((Math.random() - .5) * 2 * L.shake), Math.round((Math.random() - .5) * 2 * L.shake));
   for (const l of L.layers.slice()) { g.globalAlpha = 1; try { l.draw(L.t); } catch (e) { if (!broken.has(l)) { broken.add(l); console.error('layer', e); } for (let i = 0; i < 12; i++) g.restore(); g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, 0, 0); } } // one broken layer never blanks the screen
-  drawParts(!L.paused); g.setTransform(1, 0, 0, 1, 0, 0); if (L.flash) { g.globalAlpha = L.flash; rect(0, 0, W, H, L.flashCol); } if (L.fade) { g.globalAlpha = L.fade; rect(0, 0, W, H, L.fadeCol); if (L.fade > .9) for (const l of L.layers.slice()) if (l.over) { g.globalAlpha = 1; try { l.draw(L.t); } catch { } } } g.globalAlpha = 1; // spoken lines stay readable on a black screen if (L.paused) L.onPause?.();
+  drawParts(!L.paused); g.setTransform(1, 0, 0, 1, 0, 0); if (L.flash) { g.globalAlpha = L.flash; rect(0, 0, W, H, L.flashCol); } if (L.fade) { g.globalAlpha = L.fade; rect(0, 0, W, H, L.fadeCol); if (L.fade > .9) for (const l of L.layers.slice()) if (l.over) { g.globalAlpha = 1; try { l.draw(L.t); } catch { } } } g.globalAlpha = 1; /* spoken lines stay readable on a black screen */ if (L.paused) L.onPause?.();
 }
 const mc = new MessageChannel(); let mr = null; mc.port1.onmessage = () => mr && mr(); const macro = () => new Promise(r => { mr = r; mc.port2.postMessage(0); });
 let last = 0, acc = 0;
@@ -25,7 +25,7 @@ async function frame(now) {
     if (L.paused && !L.bot) { acc = 0; draw(); return; } acc += dt * L.turbo; let n = 0;
     while (acc >= 16.6 && n < Math.max(4, L.turbo * 2)) {
       acc -= 16.6; n++; L.t++; I.step(); for (const u of L.up) try { u(L.t); } catch (e) { if (!broken.has(u)) { broken.add(u); console.error('update', e); } }
-      if (!(I.typing && I.pad && L.t % 3)) { const w = waiters; waiters = []; for (const r of w) r(); await macro(); } I.end(); // spelling with a gamepad: clocks run at a third of the speed
+      if (!(I.typing && (I.pad && L.t % 3 || I.touch && L.t % 10 < 3))) { const w = waiters; waiters = []; for (const r of w) r(); await macro(); } I.end(); // spelling with a gamepad: clocks run at a third of the speed; on a phone at 70 %
     }
     if (n >= 4 && L.turbo === 1) acc = 0; if (n) draw();
     if (L.turbo === 1) { const lim = L.fade > .98 ? 40 : 8; let k = 0; const quiet = L.fade > .98 || !L.calm || L.calm(); const job = () => { if (quiet) return L.idle.shift(); const i = L.idle.findIndex(j => !j.heavy); return i < 0 ? null : L.idle.splice(i, 1)[0]; }; let f; while (L.idle.length && (k++ === 0 && performance.now() - now < 11 || performance.now() - now < lim) && (f = job())) { try { f(); } catch (e) { console.warn('idle', e); } } } // bake future sprites in the time left over

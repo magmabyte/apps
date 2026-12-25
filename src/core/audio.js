@@ -48,6 +48,7 @@ function speak(key, o) {
   try { stopVoice(); const u = utt = new SpeechSynthesisUtterance(q[1].replace(/[«»]/g, '').replace(/^…\s*/, '')); u.voice = SV[0]; u.lang = SV[0].lang; u.pitch = PITCH[q[0]] || 1; u.rate = (q[0] === 'word' ? .85 : .95) * Math.min(1.1, o.rate || 1); u.volume = Math.min(1, A.vol.voice); u.onend = () => { if (utt === u) utt = null; }; u.onerror = e => { if (utt === u) utt = null; if (!/cancel|interrupt|not-allowed/.test(e.error || '')) { SV = null; } }; const d = q[1].length * .07 + .4; uttEnd = performance.now() + d * 2500; syn.resume?.(); syn.speak(u); dip(bed, .4, d); return d; } catch { utt = null; return 0; }
 }
 const speakable = s => /[a-záéíóúñü]{2}/i.test(s);
+let primed = false; export function primeSpeech() { if (primed || !syn) return; primed = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; syn.speak(u); } catch { } }
 export function stopVoice() { seq++; if (syn && (utt || syn.speaking || syn.pending)) { try { syn.cancel(); } catch { } utt = null; if (ac) undip(); } if (vs) { const t = ac.currentTime, { s, G } = vs; vs = null; try { G.gain.setValueAtTime(1, t); G.gain.linearRampToValueAtTime(0, t + .03); s.stop(t + .04); } catch { } undip(); } } // a short fade: cutting a wave in the middle clicks
 export async function voice(key, o = {}) {
   const ix = A.voiceIdx[key]; if (!ix || isBad(ix[0]) || !A.loadPack) return speak(key, o); if (!ac || !A.vol.voice) return 0; stopVoice(); const me = seq, rate = o.rate || 1;
