@@ -46,9 +46,9 @@ const R = [
   ['doler', 'doler', 'to hurt', null, 'v', 3, 'Me duelen los pies.', 'My feet hurt.', 'Works like gustar: me duele el pie, me duelen los pies.', ['hurt', 'to ache']],
   ['enfermo', 'enfermo', 'sick', null, 'adj', 3, 'Nico está enfermo hoy.', 'Nico is sick today.', 'A state: estar enfermo. In an "infirmary" you find enfermos.', ['ill', 'enferma']],
   ['medico', 'médico', 'doctor', 'el', 'n', 3, 'El médico está muy cansado.', 'The doctor is very tired.', 'To their face, say doctor or doctora. A woman: médica.', ['physician', 'médica', 'doctora', 'medic']],
-  ['golpear', 'golpear', 'to hit', null, 'v', 3, 'La piedra golpea la montaña.', 'The stone hits the mountain.', 'Un golpe is a blow, a knock', ['hit', 'to strike', 'to knock']],
-  ['tirar', 'tirar', 'to throw', null, 'v', 3, 'No tires piedras en la cueva.', "Don't throw stones in the cave.", 'Also "to pull": on a door, tire = pull', ['throw', 'to pull', 'lanzar']],
-  ['pisar', 'pisar', 'to step on', null, 'v', 3, 'La llama me pisa el pie.', 'The llama steps on my foot.', 'El piso is what you step on: the floor', ['to tread on', 'step on', 'to stomp']],
+  ['golpear', 'golpear', 'to hit', null, 'v', 3, 'La piedra golpea la montaña.', 'The stone hits the mountain.', 'Un golpe is a blow, a knock.', ['hit', 'to strike', 'to knock']],
+  ['tirar', 'tirar', 'to throw', null, 'v', 3, 'No tires piedras en la cueva.', "Don't throw stones in the cave.", 'Also "to pull": on a door, tire = pull.', ['throw', 'to pull', 'lanzar']],
+  ['pisar', 'pisar', 'to step on', null, 'v', 3, 'La llama me pisa el pie.', 'The llama steps on my foot.', 'El piso is what you step on: the floor.', ['to tread on', 'step on', 'to stomp']],
   // Z4 Bahía Ritmo: moving, resting, singing bodies
   ['hamaca', 'hamaca', 'hammock', 'la', 'n', 4, 'Duermo en la hamaca.', 'I sleep in the hammock.', 'A Taíno word that sailed from the Caribbean into English.'],
   ['hombro', 'hombro', 'shoulder', 'el', 'n', 4, 'El loro duerme en mi hombro.', 'The parrot sleeps on my shoulder.', 'One letter from hombre (man). Silent h in both.'],
@@ -90,8 +90,8 @@ const R = [
   ['cicatriz', 'cicatriz', 'scar', 'la', 'n', 6, 'El pirata tenía una cicatriz.', 'The pirate had a scar.', 'z becomes c in the plural: cicatrices.'],
   ['manotazo', 'manotazo', 'slap', 'el', 'n', 6, 'El oso dio un manotazo.', 'The bear gave a swipe.', 'mano + -azo: a blow with the hand. Codazo: with the elbow.', ['swipe', 'smack', 'big slap']],
   ['pedrusco', 'pedrusco', 'rough boulder', 'el', 'n', 6, 'Un pedrusco cayó en el camino.', 'A rough boulder fell on the road.', 'piedra + -usco = big, rough, ugly stone. Also a huge jewel!', ['boulder', 'rough rock', 'big rock']],
-  ['temblar', 'temblar', 'to tremble', null, 'v', 6, 'La tierra tembló anoche.', 'The earth trembled last night.', 'E splits: tiemblo. Un temblor is a small earthquake', ['tremble', 'to shake']],
-  ['cavar', 'cavar', 'to dig', null, 'v', 6, 'El perro cavó un hoyo.', 'The dog dug a hole.', 'Think "cave" and "cavity": something dug out', ['dig']],
+  ['temblar', 'temblar', 'to tremble', null, 'v', 6, 'La tierra tembló anoche.', 'The earth trembled last night.', 'E splits: tiemblo. Un temblor is a small earthquake.', ['tremble', 'to shake']],
+  ['cavar', 'cavar', 'to dig', null, 'v', 6, 'El perro cavó un hoyo.', 'The dog dug a hole.', 'Think "cave" and "cavity": something dug out.', ['dig']],
   ['resistir', 'resistir', 'to resist', null, 'v', 6, 'El faro resistió la tormenta.', 'The lighthouse withstood the storm.', 'Hold on! "¡Resiste!"', ['resist', 'to endure', 'to withstand']],
 ];
 export default R.map(([id, es, en, art, pos, z, ex, exEn, note, alt]) => ({ id, es, en, art, pos, z, ex, exEn, ...(note && { note }), ...(alt && { alt }) }));

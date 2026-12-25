@@ -37,7 +37,7 @@ A line is a string of chunks `{español|English|n}`; from player Level n the chu
   ground:[rows], decor:[rows] (same size as ground; may be omitted),
   buildings:[{x,y,w,h,style,kind,seed?,door?:'mapId@spot', locked?:'scriptId'}],   // x,y top-left footprint
   objects:[ ['mesa',x,y,{opt}] ],              // x,y top-left footprint cell. opt.text / opt.script overrides interaction
-  signs:[ [x,y,'{Puerto Hola|Port Hello|0}'] ],// draws a cartel object
+  signs:[ [x,y,'{Puerto Hola|Port Hello|0}', {if:'fin'}?] ],// draws a cartel object (optional if/unless)
   npcs:[ {id,look,x,y,dir,move?:'wander'|'spin'|'still', say?:[lines or 'who:line'], script?:'scriptId', if?:'flag', unless?:'flag', trainer?:{team:[['gatito',5]],see:4,before:'line',after:'line',win:'line', reward:60}} ],
   items:[ [x,y,'te',1] ],
   spots:{ name:[x,y,dir] },

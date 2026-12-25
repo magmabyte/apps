@@ -63,7 +63,7 @@ export default {
       ['Alma ___ ayer.', 'escribió', 'escribe', 'Alma wrote yesterday.', O1],
       ['Tú ___ tarde.', 'llegaste', 'llegastes', 'You arrived late.', 'In this tense tú has no final -s!'],
       ['Yo ___ la carta', 'abrí', 'abrió', 'I opened the letter', E1],
-      ['El tren ___ ya.', 'salió', 'salí', 'The train already left.', O1],
+      ['El tren ya ___.', 'salió', 'salí', 'The train already left.', O1],
       ['Yo ___ la luz.', 'busqué', 'buscé', 'I looked for the light.', 'c turns into qu to keep its sound: busqué.'],
       ['Ellos ___ aquí.', 'vivieron', 'vivió', 'They lived here.', 'They in the past: -aron, -ieron.'],
     ]),

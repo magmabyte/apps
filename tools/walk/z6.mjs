@@ -18,7 +18,7 @@ export default {
     ['talk', 'benita'], ['talk', 'curro'], ['talk', 'zapatero'], ['talk', 'tapones'], ['use', 45, 33], ['use', 2, 4], ['use', 45, 21], ['use', 3, 40], ['use', 34, 25],
     ['exit', 'biblioteca'], ['talk', 'eusebio'], ['flag', 'z6_libro_ok'], ['talk', 'alma'], ['flag', 'z6_permiso'], ['exit', 'alhama_blanca'],
     ['exit', 'patio_naranjos'], ['talk', 'nico'], ['flag', 'z6_nico'], ['talk', 'jardinero'], ['talk', 'nico'], ['exit', 'alhama_blanca'],
-    ['exit', 'biblioteca'], ['talk', 'alma'], ['flag', 'z6_alma_arriba'], ['use', 23, 5], ['talk', 'nico'], ['talk', 'alma'], ['talk', 'alma'], ['talk', 'alma'], ['flag', 'sello5'], ['talk', 'alma'], ['use', 14, 6], ['talk', 'lectora'], ['exit', 'alhama_blanca'],
+    ['exit', 'biblioteca'], ['talk', 'alma'], ['flag', 'z6_alma_arriba'], ['use', 23, 5], ['talk', 'nico'], ['talk', 'alma'], ['until', 'sello5', ['talk', 'alma']], ['talk', 'alma'], ['use', 14, 6], ['talk', 'lectora'], ['exit', 'alhama_blanca'],
     ['flag', 'z6_puerta'], ['talk', 'rosa'], ['talk', 'nico'], ['talk', 'benito2'], ['talk', 'poeta'], ['to', 37, 2],
   ],
 };

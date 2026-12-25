@@ -46,7 +46,7 @@ const R = [
   ['vivo', 'vivo', 'alive', null, 'adj', 3, '¡El árbol está vivo!', 'The tree is alive!', 'estar vivo = be alive; ser vivo = be sharp. Also "I live".', ['viva', 'living', 'live']],
   // Z4 Bahía Ritmo: tropics, parts of animals
   ['palmera', 'palmera', 'palm tree', 'la', 'n', 4, 'Dormimos debajo de una palmera.', 'We sleep under a palm tree.', 'Like the palm of a hand (palma) with long fingers.', ['palm', 'palma']],
-  ['mono', 'mono', 'monkey', 'el', 'n', 4, 'El mono come un plátano.', 'The monkey eats a banana.', 'In Spain «¡qué mono!» means "how cute!"', ['mona', 'chango']],
+  ['mono', 'mono', 'monkey', 'el', 'n', 4, 'El mono salta de árbol en árbol.', 'The monkey jumps from tree to tree.', 'In Spain «¡qué mono!» means "how cute!"', ['mona', 'chango']],
   ['loro', 'loro', 'parrot', 'el', 'n', 4, 'El loro repite mis palabras.', 'The parrot repeats my words.', '«Hablar como un loro» = to talk non-stop.', ['papagayo', 'lora']],
   ['selva', 'selva', 'jungle', 'la', 'n', 4, 'En la selva llueve mucho.', 'It rains a lot in the jungle.', 'Pennsylvania and Transylvania hide the same root: woods.', ['rainforest']],
   ['mosquito', 'mosquito', 'mosquito', 'el', 'n', 4, 'El mosquito canta por la noche.', 'The mosquito sings at night.', 'mosca (fly) + -ito = little fly. In LatAm also zancudo.', ['zancudo']],

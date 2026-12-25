@@ -1,5 +1,5 @@
 // Zone 2 minigames: servir (market stall), cocinar (spoken recipe), pinata (shouted directions), ladridos (find the dog by ear), plus creatures standing in the overworld.
-import { g, W, H, C, text, tw, win, rect, rrect, bake, burst, layout, desaturate } from '../../core/gfx.js'; import { I } from '../../core/input.js'; import { L, tick, wait, layer, tween, E, shake } from '../../core/loop.js'; import { snd, voice, vkey, A, jingle } from '../../core/audio.js'; import { spoken } from '../../core/text.js'; import { S } from '../../core/state.js';
+import { g, W, H, C, text, tw, win, rect, rrect, bake, burst, layout, desaturate } from '../../core/gfx.js'; import { I } from '../../core/input.js'; import { L, tick, wait, layer, tween, E, shake } from '../../core/loop.js'; import { snd, voice, vkey, A, jingle, music } from '../../core/audio.js'; import { spoken } from '../../core/text.js'; import { S } from '../../core/state.js';
 import * as R from '../../core/srs.js'; import { WORD } from '../../data/vocab/index.js'; import * as U from '../ui.js'; import { M, OBJ, person } from '../world.js'; import { mini } from '../ecoart.js';
 
 // ---------- food icons, 24×24
@@ -13,6 +13,7 @@ const ICON = {
   carne: f => f.ell(12, 13, 9.5, 7, { c: '#c8423e', rot: -12 }).ell(9, 12, 3, 2.4, { c: '#f6e4da', flat: 4 }).ell(9, 12, 1.4, 1.1, { c: '#d8b8a0', flat: 2 }), arroz: f => { f.poly([[3, 12], [21, 12], [17, 21], [7, 21]], { c: '#3f7fd0', bevel: 3 }).ell(12, 11, 9, 5, { c: '#fffdf2' }); for (const [x, y] of [[7, 10], [11, 8], [15, 10], [12, 12], [17, 12]]) f.dot(x, y, '#c9bda6'); },
 };
 export const icon = id => bake('z2i:' + id, 24, 24, f => ICON[id] ? ICON[id](f) : f.ell(12, 12, 8, 8, { c: '#999999' }));
+const dbg = o => { if (typeof window !== 'undefined' && window.__SKIP) window.__z2 = o; };
 const full = v => (v.art ? v.art + ' ' : '') + v.es; const say1 = (who, line) => voice(vkey(who, spoken(line, S.g)));
 // text lines made of dissolving-subtitle markup; returns number of lines
 const mark = (line, x, y, w, o = {}) => { const Ls = layout(U.runs(line, o), w); Ls.forEach((l, i) => l.forEach(q => text(q.t, x + q.x, y + i * 12, { col: q.col }))); return Ls.length; };
@@ -32,18 +33,18 @@ export async function servir(s, { title, awning = '#e0484f', stock, customers, v
     rect(0, 100, W, 80, '#9a6236'); rect(0, 100, W, 3, '#c98a50'); rect(0, 148, W, 2, '#6e4322'); for (let q = 0; q < 8; q++) rect(q * 42, 103, 1, 77, '#80502a');
     if (gray) desaturate(Math.max(0, 1 - done / customers.length));
     P.forEach((v, k) => { const X = px + k * pw, on = k === i; rrect(X + 1, 104, pw - 2, 43, hint?.[v.id] ? C.gold : on ? C.red : '#5e3a1e'); rrect(X + 2, 105, pw - 4, 41, on ? '#fff0c0' : '#f0dfbc'); const b = bounce[v.id] > 0 ? bounce[v.id]-- : 0; g.drawImage(icon(v.id), Math.round(X + pw / 2 - 12), Math.round(108 - b * .7)); wordTag(v, X + pw / 2, 135, tf); if (hint?.[v.id]) { rrect(X + 1, 101, 19, 13, C.ink); rrect(X + 2, 102, 17, 11, C.gold); text('×' + hint[v.id], X + 10, 104, { al: 'c' }); } if (cnt[v.id]) { rrect(X + pw - 16, 101, 15, 13, C.ink); rrect(X + pw - 15, 102, 13, 11, C.green); text(cnt[v.id], X + pw - 8, 104, { al: 'c', col: '#fff' }); } });
-    win(4, 151, 240, 26, {}); let X = 12; const it = P.flatMap(v => Array(cnt[v.id] || 0).fill(v.id)); const gap = Math.min(18, 212 / Math.max(1, it.length)); it.forEach((id, k) => g.drawImage(icon(id), Math.round(X + k * gap), 152)); if (!it.length) text(msg && !c ? '' : '↑ poner · ↓ quitar · R otra vez · C ES/EN', 124, 161, { al: 'c', font: 'tiny', col: C.soft });
+    win(4, 151, 240, 26, {}); let X = 12; const it = P.flatMap(v => Array(cnt[v.id] || 0).fill(v.id)); const gap = Math.min(18, 212 / Math.max(1, it.length)); it.forEach((id, k) => g.drawImage(icon(id), Math.round(X + k * gap), 152)); if (!it.length) text(msg && !c ? '' : '↑ poner · ↓ quitar · R otra vez · C inglés', 124, 161, { al: 'c', font: 'tiny', col: C.soft });
     rrect(248, 152, 68, 24, i === n ? C.red : C.ink); rrect(249, 153, 66, 22, i === n ? '#ffe7a3' : C.paper); text('¡Listo!', 282, 160, { al: 'c' });
-    if (c && cx === c.tx) { const line = msg || c.line; bubble(line, 84, 24, 232, { flip }); if (!msg) { const k = Math.max(0, tip); rect(84, 20, 100, 3, C.ink); rect(85, 21, 98 * k, 1, k > .5 ? '#6fe08a' : '#ffd84a'); } }
+    if (c && cx === c.tx) { const line = msg || c.line; bubble(line, 84, 24, 232, msg ? { flip } : { all: flip ? 'en' : 'es' }); if (!msg) { const k = Math.max(0, tip); rect(84, 20, 100, 3, C.ink); rect(85, 21, 98 * k, 1, k > .5 ? '#6fe08a' : '#ffd84a'); } }
     if (title) { const lab = rush ? `${title} · ${Math.ceil(left / 60)} s · ★ ${score}` : `${title} · ${k}/${customers.length}`; const q = tw(lab) + 14; rrect(W - q - 4, 3, q, 14, C.ink); text(lab, W - q + 3, 7, { col: '#fff' }); }
   }, 62);
   let right = 0, perfect = 0, k = 0; I.clear(); const Q = rush ? null : customers; let lastC = null;
   for (; ;) {
     if (rush ? left <= 0 : k >= Q.length) break; let nx; do nx = rush ? customers[Math.random() * customers.length | 0] : Q[k]; while (rush && nx === lastC && customers.length > 1); lastC = nx; k++;
-    c = { ...nx, tx: 22 }; cx = -60; cnt = {}; i = 0; msg = null; mood = 0; tip = 1; hint = null; flip = false; await tween(rush ? 260 : 520, q => cx = Math.round(-60 + (c.tx + 60) * E.out(q))); cx = c.tx; say1(c.who || c.look, c.line); snd('open'); let tries = 0; const T0 = (rush ? 11 : 22) * 60 * (1 + Object.keys(c.want).length * .3);
+    c = { ...nx, tx: 22 }; cx = -60; cnt = {}; i = 0; msg = null; mood = 0; tip = 1; hint = null; flip = false; await tween(rush ? 260 : 520, q => cx = Math.round(-60 + (c.tx + 60) * E.out(q))); cx = c.tx; dbg({ kind: 'servir', stock, want: c.want, k }); say1(c.who || c.look, c.line); snd('open'); let tries = 0; const T0 = (rush ? 11 : 22) * 60 * (1 + Object.keys(c.want).length * .3);
     for (; ;) {
       await tick(); if (rush && --left <= 0) break; tip -= 1 / T0;
-      if (I.rep('left')) { i = (i + n) % (n + 1); snd('move'); } if (I.rep('right')) { i = (i + 1) % (n + 1); snd('move'); } if (I.hit('replay')) say1(c.who || c.look, c.line); if (I.hit('flip')) { flip = !flip; snd('move'); }
+      if (I.rep('left')) { i = (i + n) % (n + 1); snd('move'); } if (I.rep('right')) { i = (i + 1) % (n + 1); snd('move'); } if (I.hit('replay')) say1(c.who || c.look, c.line); if (I.hit('flip')) { flip = !flip; tip = Math.min(tip, .3); snd('move'); }
       const id = i < n ? P[i].id : null; if (id && I.rep('down') && cnt[id]) { cnt[id]--; snd('back'); }
       const add = I.hit('a') || I.rep('up'); if (add && id) { if ((cnt[id] || 0) < 9) { cnt[id] = (cnt[id] || 0) + 1; bounce[id] = 10; snd('letter', cnt[id]); if (cnt[id] === 1) U.sayWord(P[i]); } }
       else if (add) {
@@ -55,7 +56,7 @@ export async function servir(s, { title, awning = '#e0484f', stock, customers, v
     }
     mood = 0; if (c) { const a = cx; await tween(rush ? 180 : 340, q => cx = Math.round(a + (W - a) * q * q)); } if (rush && left <= 0) break;
   }
-  c = null; off(); I.clear(); return { right, total: customers.length, perfect, score };
+  c = null; dbg(null); off(); I.clear(); return { right, total: customers.length, perfect, score };
 }
 const hold = async ms => { I.clear(); for (let i = 0; i < ms * .06; i++) { await tick(); if (i > 14 && I.hit('a')) break; } I.clear(); };
 
@@ -79,18 +80,18 @@ export async function cocinar(s, { title = 'La cocina', steps, pantry, who = 'lu
     for (let q = 0; q < 5; q++) { const h = (t * .5 + q * 17) % 60; g.globalAlpha = .5 * (1 - h / 60); rrect(X - 24 + q * 11 + Math.sin(h * .15 + q) * 4, Y - 12 - h, 7, 7, '#fff'); } g.globalAlpha = 1;
     if (act?.k === 'mezcla' || stir) { const a = stir * Math.PI / 2; g.save(); g.translate(X + Math.cos(a) * 22, Y - 4); g.rotate(Math.cos(a) * .3); rect(-2, -44, 5, 46, C.ink); rect(-1, -43, 3, 45, '#c98a50'); g.restore(); }
     for (const b of bob) g.drawImage(icon(b.id), Math.round(b.x), Math.round(b.y)); if (act?.k === 'corta') { rrect(112, 84, 62, 22, C.ink); rrect(113, 85, 60, 20, '#d8a468'); for (let q = 0; q <= act.n; q++) g.drawImage(icon(act.ing), q * 24 / (act.n + 1), 0, 24 / (act.n + 1), 24, 124 + q * (24 / (act.n + 1) + 3), 78, 24 / (act.n + 1), 24); g.drawImage(tIcon('corta'), 128 + act.n * 4, Math.round(56 + (act.d || 0))); }
-    U.drawPortrait(who, mood, 6, 22); const line = note || st.line; bubble(line, 78, 16, act?.k === 'mezcla' ? 116 : act?.wide ? 236 : 150, { flip });
+    U.drawPortrait(who, mood, 6, 22); const line = note || st.line; bubble(line, 78, 16, act?.k === 'mezcla' ? 116 : act?.wide ? 236 : 150, note ? { flip } : { all: flip ? 'en' : 'es' });
     if (act?.txt) { const q = tw(act.txt, 'big') + 20; win(160 - Math.max(100, q) / 2, 131, Math.max(100, q), 24, { bg: '#fff3c4' }); text(act.txt, 160, 137, { al: 'c', font: 'big', col: act.red ? C.red : C.ink }); if (act.tip) { const w2 = tw(act.tip, 'tiny') + 12; rrect(160 - w2 / 2, 158, w2, 13, C.ink); text(act.tip, 160, 162, { al: 'c', font: 'tiny', col: '#fff' }); } }
     // toolbar / pantry
     const list = phase === 1 ? pantry : TK, w = Math.min(60, 308 / list.length | 0), x0 = (W - w * list.length) / 2; if (!act) list.forEach((q, n) => { const x = x0 + n * w, on = n === i; rrect(x + 1, 128, w - 2, 48, lit === q ? C.gold : on ? C.red : C.ink); rrect(x + 2, 129, w - 4, 46, on ? '#ffe7a3' : C.paper); g.drawImage(phase === 1 ? icon(q) : tIcon(q), Math.round(x + w / 2 - 12), 132 + (on ? Math.round(Math.sin(t * .15)) : 0)); if (phase === 1) wordTag(WORD[q], x + w / 2, 162, fontFor(pantry.map(z => WORD[z]), w - 6)); else if (labels || lit) { text(TOOL[q][0], x + w / 2, 158, { al: 'c' }); if (R.level() < 6) text(TOOL[q][1], x + w / 2, 168, { al: 'c', font: 'tiny', col: C.soft }); } });
-    if (!act) { const lab = phase === 1 ? '¿Qué ingrediente?' : '¿Qué haces?'; const q = tw(lab) + 14; rrect(6, 112, q, 14, C.ink); text(lab, 13, 116, { col: '#ffe27a' }); text('R otra vez · C ES/EN', W - 6, 117, { al: 'r', font: 'tiny', col: '#fff' }); }
+    if (!act) { const lab = phase === 1 ? '¿Qué ingrediente?' : '¿Qué haces?'; const q = tw(lab) + 14; rrect(6, 112, q, 14, C.ink); text(lab, 13, 116, { col: '#ffe27a' }); text('R otra vez · C inglés', W - 6, 117, { al: 'r', font: 'tiny', col: '#fff' }); }
     const lab = `${title} · ${k + 1}/${steps.length}`, q = tw(lab) + 14; rrect(W - q - 3, 2, q, 13, C.ink); text(lab, W - q + 4, 5, { col: '#fff' });
   }, 62);
   const speak = () => say1(who, st.line);
   const pick = async (list, want) => { i = 0; lit = null; I.clear(); let bad = 0; for (; ;) { await tick(); if (I.rep('left')) { i = (i + list.length - 1) % list.length; snd('move'); } if (I.rep('right')) { i = (i + 1) % list.length; snd('move'); } if (I.hit('replay')) speak(); if (I.hit('flip')) { flip = !flip; snd('move'); } if (I.hit('a')) { if (list[i] === want) { snd('good'); return !bad; } bad++; err++; lit = want; snd('wrong'); mood = 'surprised'; tween(350, q => tilt = Math.sin(q * 18) * .07 * (1 - q)); burst(232, 56, 14, { c: ['#8a8a9a', '#fff'], up: 1.5 }); note = no; say1(who, no); await hold(1300); note = null; mood = 'neutral'; speak(); } } };
   I.clear(); await wait(200);
   for (k = 0; k < steps.length; k++) {
-    st = steps[k]; flip = false; phase = 0; speak(); await pick(TK, st.do); if (st.ing) { phase = 1; const ok = await pick(pantry, st.ing); R.grade(st.ing, ok); } lit = null; I.clear();
+    st = steps[k]; flip = false; phase = 0; dbg({ kind: 'cocinar', k, st, tools: TK, pantry }); speak(); await pick(TK, st.do); if (st.ing) { phase = 1; const ok = await pick(pantry, st.ing); R.grade(st.ing, ok); } lit = null; I.clear();
     if (st.do === 'corta') { act = { k: 'corta', ing: st.ing, n: 0, txt: '¡Corta, corta!', tip: 'Enter × 5' }; let n = 0; while (n < 5) { await tick(); if (act.d > 0) act.d = Math.max(0, act.d - 4); if (I.hit('a')) { n++; act.n = n; act.d = 22; snd('weak'); snd('tickk'); burst(144, 90, 6, { c: [col[st.ing] || '#fff', '#fff'], up: 1 }); } } await wait(200); await toss(st.ing); }
     else if (st.do === 'pon') { act = { k: 'pon' }; for (let q = 0; q < (st.n || 1); q++) await toss(st.ing); }
     else if (st.do === 'mezcla') { act = { k: 'mezcla', txt: '←', tip: '← ↑ → ↓ · stir with the arrows' }; const D = ['left', 'up', 'right', 'down'], AR = ['←', '↑', '→', '↓']; for (let q = 0; q < 8; q++) { act.txt = AR.map((a, z) => z === q % 4 ? `[${a}]` : ` ${a} `).join(''); for (; ;) { await tick(); if (I.hit(D[q % 4])) break; if (q === 0 && I.hit('a')) snd('bump'); } const a = stir; snd('splash'); await tween(110, z => stir = a + z); burst(232, 56, 3, { c: [broth.at(-1), '#fff'], up: 1 }); } stir = 0; }
@@ -99,7 +100,7 @@ export async function cocinar(s, { title = 'La cocina', steps, pantry, who = 'lu
     if (st.ing) broth.push(col[st.ing]); act = null; snd('voz'); burst(232, 60, 14, { c: ['#ffd84a', '#fff'], up: 1.6 }); await wait(260); mood = 'neutral';
   }
   async function toss(id) { snd('throw'); const b = { id, x: 144, y: 84 }; bob.push(b); await tween(320, q => { b.x = 144 + 76 * q; b.y = 84 - Math.sin(q * 3.14) * 44 - 36 * q; }); bob = bob.filter(z => z !== b); snd('splash'); burst(232, 56, 12, { c: [col[id] || '#fff', '#fff'], up: 1.8 }); await wait(120); }
-  snd('evo'); for (let q = 0; q < 5; q++) { burst(170 + q * 30, 50, 12, { c: ['#ffd84a', '#ff9ab0', '#fff'], up: 1 }); await wait(90); } off(); I.clear(); return { errors: err, stars: err === 0 ? 3 : err < 3 ? 2 : 1 };
+  snd('evo'); for (let q = 0; q < 5; q++) { burst(170 + q * 30, 50, 12, { c: ['#ffd84a', '#ff9ab0', '#fff'], up: 1 }); await wait(90); } dbg(null); off(); I.clear(); return { errors: err, stars: err === 0 ? 3 : err < 3 ? 2 : 1 };
 }
 
 // ---------- PIÑATA. shouts: {up,down,left,right,a: markup}. returns hits
@@ -117,10 +118,33 @@ export async function pinata(s, { shouts, who = 'nina', rounds = 12 }) {
     if (!open) { win(4, 160, W - 8, 17, {}); text('↑ ↓ ← →  · «¡Dale!» = Enter', 14, 165, {}); text(`${hits}/${rounds}`, W - 12, 165, { al: 'r', col: C.gold }); } if (combo > 2 && !open) text(`¡Racha ×${combo}!`, 160, 142, { al: 'c', col: '#ffe27a', font: 'big', ol: C.ink });
   }, 62);
   I.clear(); let prev = null;
-  for (k = 0; k < rounds; k++) { do call = D[Math.random() * 5 | 0]; while (call === prev); prev = call; pos = POS[call]; res = null; const T = Math.max(66, 190 - k * 10); left = 1; say1(who, shouts[call]); snd('open'); I.clear(); let got = null; for (let q = 0; q < T && !got; q++) { await tick(); left = 1 - q / T; got = D.find(d => I.hit(d)); } const ok = got === call; res = { ok, d: got || 'a' }; if (ok) { hits++; combo++; snd('hit'); snd('combo', Math.min(8, combo)); burst(POS[call][0], POS[call][1], 20, { c: ['#f0506a', '#ffd23c', '#4cc0f0', '#6fd06a', '#fff'], v: 2.4 }); shake(160, 3); tween(400, q => swing = Math.sin(q * 12) * 16 * (1 - q)); } else { combo = 0; snd('throw'); } await tween(200, q => stick = q); await wait(ok ? 90 : 520); stick = 0; }
-  call = null; open = 1; snd('crit'); shake(500, 5); jingle('j_dorado'); for (let q = 0; q < 16; q++) { burst(80 + Math.random() * 160, 50 + Math.random() * 30, 12, { c: ['#f0506a', '#ffd23c', '#4cc0f0', '#6fd06a', '#c58aff', '#fff'], v: 2.5, l: 80, s: 3 }); if (q % 3 === 0) snd('coin'); await wait(110); } await wait(500); off(); I.clear(); return { hits, rounds };
+  for (k = 0; k < rounds; k++) { do call = D[Math.random() * 5 | 0]; while (call === prev); prev = call; pos = POS[call]; res = null; const T = Math.max(66, 190 - k * 10); left = 1; say1(who, shouts[call]); snd('open'); I.clear(); let got = null; dbg({ kind: 'pinata', call, k }); for (let q = 0; q < T && !got; q++) { await tick(); left = 1 - q / T; got = D.find(d => I.hit(d)); } const ok = got === call; res = { ok, d: got || 'a' }; if (ok) { hits++; combo++; snd('hit'); snd('combo', Math.min(8, combo)); burst(POS[call][0], POS[call][1], 20, { c: ['#f0506a', '#ffd23c', '#4cc0f0', '#6fd06a', '#fff'], v: 2.4 }); shake(160, 3); tween(400, q => swing = Math.sin(q * 12) * 16 * (1 - q)); } else { combo = 0; snd('throw'); } await tween(200, q => stick = q); await wait(ok ? 90 : 520); stick = 0; }
+  call = null; open = 1; snd('crit'); shake(500, 5); jingle('j_dorado'); for (let q = 0; q < 16; q++) { burst(80 + Math.random() * 160, 50 + Math.random() * 30, 12, { c: ['#f0506a', '#ffd23c', '#4cc0f0', '#6fd06a', '#c58aff', '#fff'], v: 2.5, l: 80, s: 3 }); if (q % 3 === 0) snd('coin'); await wait(110); } await wait(500); dbg(null); off(); I.clear(); return { hits, rounds };
 }
 
+// ---------- PREGÓN: the player calls the food by name and every word paints a wider circle of the grey market. rounds: [[iconId, 'panes', [two decoys]], ...]. No way to lose: a wrong word just fizzles.
+export async function pregon(s, { rounds, crowd = [] }) {
+  if (L.bot) { for (const [id] of rounds) R.grade(id, L.bot.roll()); return; }
+  const K3 = ['left', 'up', 'right'], AR = ['←', '↑', '→']; let k = 0, ops = [], drop = 0, shout = null, sq = 0, bad = {}, shk = 0, cheer = 0; const cx = M.P.x * 16 + 8, cy = M.P.y * 16 + 4; M.hole = { x: cx, y: cy, r: 0 };
+  const off = layer(t => {
+    if (cheer > 0) { cheer--; for (const n of M.npcs) if (n.on && crowd.includes(n.id)) n.jy = Math.abs(Math.sin(t * .16 + n.x)) * 7 * Math.min(1, cheer / 20); } if (!rounds[k]) return;
+    const x = 160 + (shk > 0 ? Math.sin(shk-- * 1.6) * 5 : 0), y = -40 + 66 * E.back(drop); if (!shout) { rrect(x - 40, y - 24, 80, 54, C.ink); rrect(x - 39, y - 23, 78, 52, '#fff3c4'); const n = rounds[k][3] || 1; for (let q = 0; q < n; q++) g.drawImage(icon(rounds[k][0]), Math.round(x - 24 + (q - (n - 1) / 2) * 17), Math.round(y - 21 + Math.sin(t * .1 + q) * 2), 48, 48); }
+    win(4, 138, W - 8, 38, {}); const lab = '¡Hay…'; rrect(10, 131, tw(lab) + 14, 14, C.red); text(lab, 17, 135, { col: '#fff' }); ops.forEach((o, i) => { const X = 14 + i * 99, dead = bad[o]; rrect(X, 149, 94, 20, dead ? C.line : C.ink); rrect(X + 1, 150, 92, 18, dead ? '#e8dcc0' : '#fffdf5'); text(AR[i], X + 7, 155, { col: dead ? C.line : C.red }); text(o, X + 52, 155, { al: 'c', col: dead ? '#b8adbf' : C.ink }); });
+    if (shout) { const z = 1 + E.back(sq); g.save(); g.translate(160, 46); g.scale(z, z); text(shout, 0, -6, { al: 'c', font: 'big', col: '#ffe27a', ol: C.ink }); g.restore(); }
+  }, 62);
+  for (k = 0; k < rounds.length; k++) {
+    const [id, es, dec] = rounds[k]; ops = [es, ...dec].sort(() => Math.random() - .5); bad = {}; shout = null; drop = 0; dbg({ kind: 'pregon', k, a: K3[ops.indexOf(es)], b: K3[(ops.indexOf(es) + 1) % 3] }); snd('throw'); I.clear(); let ok = true; await tween(260, q => drop = q);
+    for (; ;) { await tick(); const d = K3.findIndex(q => I.hit(q)); if (d < 0 || bad[ops[d]]) continue; if (ops[d] === es) break; ok = false; bad[ops[d]] = true; shk = 16; snd('wrong'); }
+    R.grade(id, ok); shout = `¡Hay ${es}!`; sq = 0; cheer = 60; voice(vkey('nina', shout)); snd('colour'); snd('combo', k + 2); shake(180, 2 + k * .6); const r0 = M.hole.r, r1 = 34 + k * 26; for (let q = 0; q < 14; q++) { const a = q / 14 * 6.283; burst(cx - M.camx + Math.cos(a) * r1, cy - M.camy + Math.sin(a) * r1, 3, { c: ['#ff6b8a', '#ffd84a', '#6fe08a', '#6ac4ff'], v: 1.4 }); }
+    await tween(420, q => { sq = Math.min(1, q * 1.6); M.hole.r = r0 + (r1 - r0) * E.out(q); }); await wait(k === rounds.length - 1 ? 250 : 380);
+  }
+  // the last word: everything
+  dbg(null); const r0 = M.hole.r; music(null); snd('colour'); jingle('j_dorado'); cheer = 260; shake(700, 4); await tween(1700, q => { M.hole.r = r0 + q * q * 330; if (L.t % 4 === 0) burst(Math.random() * W, 20 + Math.random() * 70, 14, { c: ['#ff6b8a', '#ffd84a', '#6fe08a', '#6ac4ff', '#c58aff'], v: 2.4, l: 70, s: 3 }); }); s.set(M.def.gray); M.hole = null; s.amb();
+  for (let i = 0; i < 9; i++) { burst(30 + Math.random() * 260, 20 + Math.random() * 60, 16, { c: ['#ff6b8a', '#ffd84a', '#6fe08a', '#6ac4ff', '#c58aff'], v: 2.6, l: 80, s: 3 }); await wait(130); } off(); for (const n of M.npcs) if (crowd.includes(n.id)) n.jy = 0; I.clear();
+}
+
+// one word, very big, over the grey world
+export async function grito(txt, c = ['#ff6b8a', '#ffd84a', '#6ac4ff']) { if (L.bot) return; let k = 0; const off = layer(t => { const z = 1 + E.back(Math.min(1, k * 2.4)) * 1.4; g.save(); g.globalAlpha = Math.min(1, (1 - k) * 5); g.translate(160, 62); g.scale(z, z); text(txt, 0, -6, { al: 'c', font: 'big', col: '#ffe27a', ol: C.ink }); g.restore(); g.globalAlpha = 1; }, 62); snd('evo'); shake(260, 3); burst(160, 66, 40, { c, v: 3, l: 60, s: 3 }); await tween(1100, q => k = q); off(); }
 // ---------- creatures in the overworld (z-sorted, examinable). place(id, x, y, {key, script, size, dx, dy, z, flip, solid})
 let live = [], stopLive = null;
 const flipped = new Map(); const spriteOf = (id, size, fl) => { const m = mini(id, false, size); if (!fl) return m; const k = id + size; let c = flipped.get(k); if (!c) { c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'); x.translate(size, 0); x.scale(-1, 1); x.drawImage(m, 0, 0); flipped.set(k, c); } return c; };

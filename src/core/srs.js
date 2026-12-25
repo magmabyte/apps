@@ -13,9 +13,13 @@ export function learn(id) { if (!WORD[id] || S.words[id]) return false; const no
 // q/t = last asked, q1/t1 = when it reached its stage. An early right answer never pushes the next promotion back.
 const q1 = e => e.q1 ?? e.q, t1 = e => e.t1 ?? e.t;
 const ripe = (e, now, k) => e.r === 0 || now - t1(e) >= DUE[e.s] * k || e.s < 3 && S.q - q1(e) >= GAP[e.s] * k;
+// How it is going, 0 (struggling) … 1 (flying): the last ~25 word answers. A good learner wins faster and so sees fewer questions;
+// pace gives that time back as new words, and turns recognition into recall sooner. Slips slow it down again by themselves.
+const acc = () => S.acc ?? (S.stats.asked > 30 ? S.stats.right / S.stats.asked : .8); export const pace = () => Math.max(0, Math.min(1, (acc() - .66) / .18)); const mix = (a, b) => a + (b - a) * pace();
 // strong = produced (typed), not picked from a list. returns {up, stage}
-export function grade(id, ok, strong = false) {
-  const now = Date.now(); S.q++; S.stats.asked++; if (ok) S.stats.right++; let e = S.words[id]; if (!e) { learn(id); e = S.words[id]; if (!e) return {}; }
+export function grade(id, ok, strong = false, typed = strong) {
+  const now = Date.now(); S.q++; S.stats.asked++; if (ok) S.stats.right++; const k = ok || !typed ? .04 : .015; S.acc = acc() * (1 - k) + (ok ? k : 0); // (typing is harder: a slip there counts less)
+  let e = S.words[id]; if (!e) { learn(id); e = S.words[id]; if (!e) return {}; }
   const s0 = e.s; let up = false;
   if (ok) { if (e.s < 5 && ripe(e, now, .75)) { e.s++; up = true; if (strong && e.s < 3 && e.r > 0) e.s++; } e.ok = (e.ok || 0) + 1; delete e.re; } else { e.w++; if (e.s > 0) e.s = Math.max(1, e.s - 1); e.ok = 0; e.re = 1; }
   e.r++; e.q = S.q; e.t = now; if (e.s !== s0 || !ok) { e.q1 = S.q; e.t1 = now; } bumpDay(); return { up, stage: e.s };
@@ -33,13 +37,14 @@ export function near(a, b) { if (a === b) return false; const k = IDX.get(a) * 1
 // how a Spanish ear hears it (Latin American): h is silent, b = v, z = s, ll = y
 export const sound = s => strip(s.normalize('NFC').replace(/ñ/gi, '9')).replace(/ch/g, '8').replace(/h/g, '').replace(/v/g, 'b').replace(/z/g, 's').replace(/c(?=[ei])/g, 's').replace(/ll/g, 'y').replace(/qu(?=[ei])/g, 'k').replace(/c/g, 'k').replace(/g(?=[ei])/g, 'j').replace(/x/g, 'ks');
 // ---- what to ask next
-let recent = []; const CARTA = new Set(CARTA_IDS); const NEWP = .97, NEWGAP = 3, WEAK = 30; // at least NEWGAP questions between two new words; no more while WEAK words are still shaky
+let recent = []; const CARTA = new Set(CARTA_IDS); const NEWP = .97, newgap = () => Math.round(mix(4, 2)), weak = () => mix(24, 80); // at least newgap questions between two new words; no more while `weak` words are still shaky
 const remember = (v, n) => { recent.push(v.id); while (recent.length > Math.max(0, Math.min(6, n - 1))) recent.shift(); };
 const zoneOf = o => o.zone || S.zone; const maxZ = () => Math.max(S.zone || 1, S.gzone || 1);
 function fresh1(pool, z) { // choose the new word: this zone first, letter words first, nothing that looks like a word still being learnt
   const shaky = VOCAB.filter(v => S.words[v.id] && S.words[v.id].s < 2); let best = null, bs = -1; for (const v of pool) { let k = v.z === z ? 3 : v.z === z - 1 ? 1.5 : 1; if (CARTA.has(v.id)) k *= 5; if (shaky.some(x => near(v, x))) k *= .02; const r = Math.random() ** (1 / k); if (r > bs) { bs = r; best = v; } } return best; }
+const shaky = () => { let n = 0; for (const k in S.words) if (S.words[k].s < 2) n++; return n; };
 // is this a good moment for a new word? not after a slip, not right after another one, not with too many still shaky
-function calm(o) { if (o.noNew || o.tense) return false; let shaky = 0; for (const k in S.words) { const e = S.words[k]; if (e.s < 2) shaky++; if (e.re && S.q - e.q < 3) return false; } return shaky < WEAK && S.q - (S.nq ?? -99) >= (o.ids ? 1 : NEWGAP); }
+function calm(o) { if (o.noNew || o.tense) return false; for (const k in S.words) { const e = S.words[k]; if (e.re && S.q - e.q < mix(3, 1)) return false; } return shaky() < weak() && S.q - (S.nq ?? -99) >= (o.ids ? 1 : newgap()); }
 // opts: type, ids, zone, noNew, tense (a boss, a last stand: only words already met)
 export function pick(o = {}) {
   const z = zoneOf(o), inZ = v => S.words[v.id] || v.z <= z; let pool = o.ids ? o.ids.map(i => WORD[i]).filter(Boolean) : VOCAB.filter(v => (!o.type || v.type === o.type) && inZ(v)); if (!pool.length) pool = VOCAB.filter(inZ); const now = Date.now();
@@ -52,24 +57,33 @@ export function pick(o = {}) {
   // nothing of this kind is ready: any other word that is overdue takes the turn, so no field is forgotten
   if (!o.ids && !due.length) { const all = VOCAB.filter(v => S.words[v.id] && !recent.includes(v.id) && need(S.words[v.id], now) >= 1); if (all.length) { due = all; act = all; } }
   if (!act.length) act = VOCAB.filter(v => S.words[v.id]); if (!act.length) { const v = fresh1(fresh, z); S.nq = S.q; return v; }
-  const src = due.length ? due : free.length ? free : act; let best = null, bs = -1e9; for (const v of src) { const e = S.words[v.id]; const s = Math.min(4, need(e, now)) + (e.s === 2 ? 1.5 : 0) + (e.re ? 2 : 0) + Math.min(.8, e.w * .15) + (CARTA.has(v.id) ? .4 : 0) - (e.s === 5 ? .8 : 0) + Math.random() * .8; if (s > bs) { bs = s; best = v; } } remember(best, act.length); return best;
+  const src = due.length ? due : free.length ? free : act; let best = null, bs = -1e9; for (const v of src) { const e = S.words[v.id]; const s = Math.min(4, need(e, now)) + (e.s === 2 ? 1.5 : 0) + (e.re ? 2 : 0) + (e.r ? 0 : 2) + Math.min(.8, e.w * .15) + (CARTA.has(v.id) ? .4 : 0) - (e.s === 5 ? .8 : 0) + Math.random() * .8; if (s > bs) { bs = s; best = v; } } remember(best, act.length); return best;
 }
+// a word as a present, after a fight that went well (right = share of right answers in it): from the field of the Eco that was beaten
+export function gift(types, right) { if (S.q < 20 || right < .6 || pace() < .35 || shaky() >= weak()) return null; const z = maxZ(), f = VOCAB.filter(v => !S.words[v.id] && v.z <= z), same = f.filter(v => types.includes(v.type)); return f.length ? fresh1(same.length ? same : f, z) : null; }
 // ---- the matching game: three half-known words and, when the moment is right, one the player has never seen. Everything else
 // matched, only one meaning is left for it: that is how children guess new words. null when there is not enough to play with.
-export const PAIRP = .36; // how often a word move becomes the matching game
+export const PAIRP = .45, BURSTP = .2; // how often a word move becomes the matching game, or (tried first) a burst
+// the burst («ráfaga»): three words that are ready to be recalled, typed one after another. null when fewer than three are.
+export function pickBurst(o = {}) {
+  if (o.ids && o.ids.length < 8 || knownCount() < 15) return null; const now = Date.now(), c = (o.ids ? o.ids.map(i => WORD[i]).filter(Boolean) : VOCAB).filter(v => { const e = S.words[v.id]; return e && !e.re && e.s >= 2 && v.es.length > 2 && v.es.length < 11 && !v.es.includes(' ') && !recent.includes(v.id) && need(e, now) >= (e.s < 3 ? .8 : .6); }).map(v => [Math.min(3, need(S.words[v.id], now)) + (v.type === o.type ? .8 : 0) + Math.random(), v]).sort((a, b) => b[0] - a[0]);
+  const out = []; for (const [, v] of c) { if (out.some(x => clash(x, v) || near(x, v))) continue; out.push(v); if (out.length === 3) break; } if (out.length < 3) return null; for (const v of out) remember(v, 99); return out;
+}
 export function pickPairs(o = {}) {
-  const now = Date.now(), z = zoneOf(o); const c = (o.ids ? o.ids.map(i => WORD[i]).filter(Boolean) : VOCAB).filter(v => { const e = S.words[v.id]; return e && (e.s < 2 || e.s === 2 && Math.random() < .9 - z * .12) && !recent.includes(v.id) && need(e, now) >= .8; }).map(v => [Math.min(4, need(S.words[v.id], now)) + (S.words[v.id].s < 2 ? 3 : 0) + (S.words[v.id].re ? 2 : 0) + (v.type === o.type ? .6 : 0) + Math.random(), v]).sort((a, b) => b[0] - a[0]);
+  const now = Date.now(), z = zoneOf(o); const c = (o.ids ? o.ids.map(i => WORD[i]).filter(Boolean) : VOCAB).filter(v => { const e = S.words[v.id]; return e && (e.s < 2 || e.s === 2 && Math.random() < .9 - z * .12) && !recent.includes(v.id) && need(e, now) >= .8; }).map(v => [Math.min(4, need(S.words[v.id], now)) + (S.words[v.id].s < 2 ? 3 : 0) + (S.words[v.id].re ? 2 : 0) + (S.words[v.id].r ? 0 : 2) + (v.type === o.type ? .6 : 0) + Math.random(), v]).sort((a, b) => b[0] - a[0]);
   const out = [], fits = v => !out.some(x => near(x, v) || clash(x, v)); const nw = calm(o) && !o.ids; for (const [, v] of c) { if (!fits(v)) continue; out.push(v); if (out.length === (nw ? 3 : 4)) break; } if (out.length < 3) return null; let fresh = null;
   if (nw) { let f = VOCAB.filter(v => !S.words[v.id] && v.z <= z && fits(v)); const same = f.filter(v => v.type === o.type); if (same.length) f = same; fresh = fresh1(f, z); if (fresh) { out.push(fresh); S.nq = S.q + out.length; } } for (const v of out) remember(v, 99); return { words: out, fresh };
 }
+// which way round it is played: read Spanish → meaning (pair), meaning → Spanish (pair-es), or only hear the Spanish (pair-ear)
+export function pairMode({ words, fresh }, voice) { if (words.some(v => v !== fresh && stage(v.id) < 1)) return 'pair'; return roll([['pair', 3], ['pair-es', 4], ['pair-ear', voice && !fresh ? 4 : 0]]); }
 // ---- how to ask it. Recognise → recall → in context → produce. env: {voice, keys}. kind: palabra | oido
 const roll = t => { let r = Math.random() * t.reduce((a, q) => a + q[1], 0); for (const [m, k] of t) if ((r -= k) < 0) return m; return t[0][0]; };
 export function mode(v, kind = 'palabra', env = {}) {
   const s = stage(v.id), first = !S.words[v.id]?.r, keys = env.keys !== false; const cz = blank(v) ? 1 : 0, spell = strip(v.es).length > 2 && keys ? 1 : 0;
-  if (kind === 'oido' && env.voice) return first || s < 2 ? 'aud-en' : s === 2 ? roll([['aud-es', 6], ['aud-en', 2], ['aud-ex', 2]]) : roll([['aud-es', 3], ['aud-ex', 4], ['aud-type', 4 * spell]]);
-  if (first || s === 0) return 'es-en'; if (s === 1) return roll([['es-en', 5], ['en-es', 5]]);
-  if (s === 2) return roll([['en-es', 3], ['cloze', 3 * cz], ['letters', 5 * spell], ['type', (maxZ() - 1) * .8 * spell]]); if (s === 3) return roll([['en-es', 1.5], ['cloze', 3 * cz], ['letters', 3 * spell], ['type', 4 * spell]]);
-  return roll([['en-es', 1], ['cloze', 2 * cz], ['letters', 1 * spell], ['type', 5 * spell]]);
+  if (kind === 'oido' && env.voice) return first || s < 2 ? 'aud-en' : s === 2 ? roll([['aud-es', 5], ['aud-en', 1], ['aud-ex', 2], ['aud-type', 2 * mix(.5, 1.3) * spell]]) : roll([['aud-es', 2], ['aud-ex', 3], ['aud-type', 5 * spell]]);
+  if (first || s === 0) return 'es-en'; const p = mix(.6, 1.2); if (s === 1) return roll([['en-es', 5], ['es-en', 3], ['letters', 2 * spell]]);
+  if (s === 2) return roll([['en-es', 2], ['cloze', 2 * cz], ['letters', 4 * spell], ['cloze-type', 2 * p * cz * spell], ['type', (.8 + (maxZ() - 1) * .6) * p * spell]]);
+  return s === 3 ? roll([['en-es', 1], ['cloze', cz], ['letters', 2 * spell], ['cloze-type', 3 * p * cz * spell], ['type', 4 * p * spell]]) : roll([['en-es', .6], ['letters', .6 * spell], ['cloze-type', 3 * cz * spell], ['type', 5 * spell]]);
 }
 // the example sentence with the word cut out (every time it appears); null when it is not there in exactly this form
 const bare = s => s.toLowerCase().replace(/[^\p{L}]/gu, '');
@@ -109,7 +123,7 @@ export function describe(w, topic) {
 // ---- level: words mastered + grammar, floored by story progress
 // Words ticked off by "I speak a little" already count through startLvl; only what grows afterwards adds points.
 export const points = () => { let p = 0; for (const k in S.words) { const e = S.words[k]; p += S.startLvl && !e.n0 ? Math.max(0, e.s - 2) : e.s; } for (const k in S.topics) p += Math.min(10, S.topics[k].r) * .8; return Math.floor(p); };
-export const need4 = l => Math.round(104.5 * (l - 1) + .25 * (l - 1) * (l - 1)); // points for level l
+export const need4 = l => Math.round(111 * (l - 1) + .25 * (l - 1) * (l - 1)); // points for level l
 export function levelFor(p) { let l = 1; while (l < 30 && p >= need4(l + 1)) l++; return l; }
 export function level() { const l = Math.max(levelFor(points()), S.floor || 1); return Math.min(30, l + (S.startLvl || 0)); }
 export function progress() { const p = points(), l = levelFor(p); return Math.max(0, Math.min(1, (p - need4(l)) / (need4(l + 1) - need4(l)))); }

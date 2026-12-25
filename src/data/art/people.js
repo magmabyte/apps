@@ -1,6 +1,7 @@
 // PEOPLE — parametric 16×24 chibi walkers. Everything is hand-placed pixels: each stamp is 16 columns wide,
 // facing down / up / right (left is mirrored). Layers: back hair, legs, torso, arms, head, face, hair, hat, extras.
 // Tone letters: skin zsSZ · hair Iih HJK · top utTYX · bottom vbBNM · accent-1 qaAQ · accent-2 xcCV · shoes oO · white wW · g gold
+import { ROPA, split } from '../ropa.js';
 const LEG = { z: 'skin:4', s: 'skin:3', S: 'skin:2', Z: 'skin:1', I: 'hair:5', i: 'hair:4', h: 'hair:3', H: 'hair:2', J: 'hair:1', K: 'hair:0', u: 'top:4', t: 'top:3', T: 'top:2', Y: 'top:1', X: 'top:0', v: 'bot:4', b: 'bot:3', B: 'bot:2', N: 'bot:1', M: 'bot:0', q: 'a:4', a: 'a:3', A: 'a:2', Q: 'a:1', x: 'c:4', c: 'c:3', C: 'c:2', V: 'c:1', o: 'shoe:3', O: 'shoe:1', w: 'white:4', W: 'white:2', g: 'gold:4', G: 'gold:2', k: 'ink:3', e: 'eye:3', r: 'blush:3', m: 'lip:3', p: 'paper:3', P: 'paper:2' };
 const st = (f, y, s, map = LEG) => f.px(0, y, s.split('/'), map);
 
@@ -70,6 +71,10 @@ const HATS = {
   visor: { d: [4, '..aaaaaaaaaaAA../...QQQQQQQQQQ...'], u: [4, '..aaaaaaaaaaAA..'], r: [4, '..aaaaaaaaaaAA../.........QQQQQQ.'] },
 };
 
+// presents for the player
+HATS.birrete = { d: [0, '.....qqaaaa...../..qqaaaaaaaaAA../.qaaaaaaaaaaaaA./...QAAAAAAAAQ.g./...qaaaaaaaaA.g./...QQQQQQQQQQ.G.'], u: [0, '.....qqaaaa...../..qqaaaaaaaaAA../.qaaaaaaaaaaaaA./.g.QAAAAAAAAQ.../.g.qaaaaaaaaA.../.G.QQQQQQQQQQ...'], r: [0, '.....qqaaaa...../..qqaaaaaaaaAA../.qaaaaaaaaaaaaA./...QAAAAAAAAQ.../..gqaaaaaaaaA.../..GQQQQQQQQQQ...'] };
+HATS.corona = Object.fromEntries(['d', 'u', 'r'].map(d => [d, [0, '...a...aa...a.../...aa.aaaa.aa.../...qaaaaaaaaA.../...qamaammaamA../...AAAAAAAAAA...'.replace('qamaammaamA..', d === 'u' ? 'qaaaaaaaaA...' : 'qamaaaamaA...')]]));
+
 HATS.police = Object.fromEntries(Object.entries(HATS.sailor).map(([d, [y, r]]) => [d, [y, r.replace(/[wWaAQ]/g, c => ({ w: 'a', W: 'A', a: 'Q', A: 'Q', Q: 'k' })[c])]]));
 
 // ───────────────────────── TORSOS (rows 13-18; long coats & dresses run lower). Legs are drawn first.
@@ -107,8 +112,10 @@ const FACE = {
   r: { std: '.........wk...../.........we...../........r.......', soft: '................/..........k...../........r.......', dot: '..........k...../..........k...../........r.......', shut: '................/.........kk...../........r.......', keen: '.........kkk..../.........we...../.........we.....' },
 };
 
+// the player's own hats and headphones bring their own colours, so they never repaint the backpack or a hair band
+const HATLEG = { ...LEG, q: 'hat:4', a: 'hat:3', A: 'hat:2', Q: 'hat:1', x: 'hat2:4', c: 'hat2:3', C: 'hat2:2', V: 'hat2:1' }, EARLEG = { ...LEG, q: 'ear:4', a: 'ear:3', A: 'ear:2', Q: 'ear:1' };
 function drawHead(f, L, d, fr) {
-  const hr = HAIR[L.hs || 'short'], hat = L.hat && HATS[L.hat], has = k => L.acc && L.acc.includes(k);
+  let hr = HAIR[L.hs || 'short']; const hat = L.hat && HATS[L.hat], HM = L.hatC ? HATLEG : LEG; if (hat && L.hatC && hr[d]) { const [y, rows] = hr[d], cut = Math.max(0, hat[d][0] + 3 - y); hr = { [d]: [y + cut, rows.split('/').slice(cut).join('/')] }; } const has = k => L.acc && L.acc.includes(k);
   st(f, ...HEAD[d]);
   if (d !== 'u') {
     if (has('mustache')) st(f, 10, d === 'd' ? '.....hhhhhh...../.....H....H.....' : '.........hhhh.../.........H......');
@@ -124,9 +131,9 @@ function drawHead(f, L, d, fr) {
   const eyes = () => { const e = FACE[d][L.face || 'std']; f.at(L.hat === 'hood' && d === 'r' ? 1 : 0, 0, () => st(f, L.face === 'keen' ? 7 : 8, L.blush === false ? e.replace(/r/g, '.') : e, { ...LEG, w: 'sclera:3' })); if (L.mouth) { if (d === 'd') f.dot(7, 11, 'skin:1').dot(8, 11, 'skin:1'); else f.dot(11, 11, 'skin:1'); } }; if (d !== 'u' && !has('shade')) eyes();
   if (d !== 'u' && has('shade')) { st(f, 5, d === 'd' ? '..XXXXXXXXXXXX../..XXXXXXXXXXXX../..XXXXXXXXXXXX../..XXXXXXXXXXXX../..XXXwXXXXwXXX../..XXXXXXXXXXXX../...XXXXXXXXXX.../....XXXXXXXX....' : '..XXXXXXXXXXXX../..XXXXXXXXXXXX../..XXXXXXXXXXXX../..XXXXXXXXXXXX../..XXXXXXXXwXXX../..XXXXXXXXXXX.../...XXXXXXXXX..../....XXXXXXX.....', { X: 'dark:3', w: 'glow:3' }); }
   if (d !== 'u' && has('glasses')) st(f, 7, d === 'd' ? '...PPPP..PPPP.../..PP..PPPP..PP../...P..P..P..P.../...PPPP..PPPP...' : '........PPPP..../.....PPPp.eP..../........P.kP..../........PPPP....', { P: L.gc || 'gold:3', p: '#e8f6ff', e: 'ink:3', k: 'eye:3' });
-  if (d !== 'u' && has('shades')) st(f, 8, d === 'd' ? '...kkkkkkkkkk.../....kwk..kwk....' : '.....kkkkkkkk.../.........kwk....', { k: '#2a2440', w: '#7a8ad0' });
-  if (hat) { st(f, ...hat[d]); if (L.hat === 'hood' && d === 'r') eyes(); }
-  if (has('headphones')) st(f, d === 'r' ? 1 : 1, d === 'r' ? '.....aaA......../......aA......../......aA......../......aA......../......aA......../......aA......../.....aaaA......./.....aqaA......./.....aaAA......./......QQ........' : '....aaaaaaaa..../..qa........aA../.qa..........aA./.a............A./................/................/.aa..........aA./.aa..........aA./.aa..........AA./.QQ..........QQ.');
+  if (d !== 'u' && has('shades')) { if (L.shC) st(f, 7, d === 'd' ? '...FFFFFFFFFF.../..FFwkkFFwkkFF../...FkkkFFkkkF.../....FFF..FFF....' : '........FFFFF.../.....FFFFwkkF.../........FkkkF.../.........FFF....', { F: 'glass:3', k: '#2a2440', w: '#7a8ad0' }); else st(f, 8, d === 'd' ? '...kkkkkkkkkk.../....kwk..kwk....' : '.....kkkkkkkk.../.........kwk....', { k: '#2a2440', w: '#7a8ad0' }); }
+  if (hat) { st(f, ...hat[d], HM); if (L.hat === 'hood' && d === 'r') eyes(); }
+  if (has('headphones')) st(f, d === 'r' ? 1 : 1, d === 'r' ? '.....aaA......../......aA......../......aA......../......aA......../......aA......../......aA......../.....aaaA......./.....aqaA......./.....aaAA......./......QQ........' : '....aaaaaaaa..../..qa........aA../.qa..........aA./.a............A./................/................/.aa..........aA./.aa..........aA./.aa..........AA./.QQ..........QQ.', L.earC ? EARLEG : LEG);
   if (has('flower')) st(f, 2, d === 'r' ? '....ww........../...wggw........./...wggw........./....ww..........' : d === 'd' ? '..........ww..../.........wggw.../.........wggw.../..........ww....' : '....ww........../...wggw........./...wggw........./....ww..........', { w: L.fc || '#ff5a8a', g: '#ffe070' });
   if (has('sunpin')) st(f, 1, d === 'r' ? '....g.........../...gwg........../....g...........' : d === 'd' ? '..........g...../.........gwg..../..........g.....' : '.....g........../....gwg........./.....g..........');
   if (has('sprout')) st(f, 1, d === 'u' ? '...l.l........../...lL.........../....L...........' : '..........l.l.../...........Ll.../...........L....', { L: '#3f8a3c', l: '#7cd060' });
@@ -188,7 +195,7 @@ const lum = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * .3 + (
 export function drawPerson(f, L, dir = 'down', frame = 0) {
   if (typeof L === 'string') L = LOOKS[L]; if (dir === 'left') { f.flipped(7.5, () => drawPerson(f, L, 'right', frame)); return; }
   const M = { skin: L.skin || SK.b, hair: L.hair || '#4a3040', top: L.top || '#d84848', bot: L.bot || '#4a5a90', a: L.a || '#d84848', c: L.c || '#f0d070', shoe: L.shoe || '#5a4048' }; for (const k in M) f.mat(k, k === 'skin' ? SKIN[M[k]] || M[k] : M[k]);
-  if (L.scarfC) f.mat('fade', L.scarfC); f.mat('white', '#f4f0ea').mat('gold', '#d89a38').mat('ink', ['#2a1c34', '#2a1c34', '#2a1c34', L.eyeInk || '#2a1c34', '#2a1c34', '#fff']).mat('paper', L.apron || '#f0e4c4').mat('dark', ['#1a1626', '#1a1626', '#1a1626', '#252036', '#1a1626', '#1a1626']).mat('glow', ['#cfd8f0', '#cfd8f0', '#cfd8f0', '#dfe6fa', '#fff', '#fff']);
+  if (L.scarfC) f.mat('fade', L.scarfC); if (L.hatC) f.mat('hat', L.hatC).mat('hat2', L.hatC2 || '#4a3a50'); if (L.earC) f.mat('ear', L.earC); if (L.shC) f.mat('glass', L.shC); f.mat('white', '#f4f0ea').mat('gold', '#d89a38').mat('ink', ['#2a1c34', '#2a1c34', '#2a1c34', L.eyeInk || '#2a1c34', '#2a1c34', '#fff']).mat('paper', L.apron || '#f0e4c4').mat('dark', ['#1a1626', '#1a1626', '#1a1626', '#252036', '#1a1626', '#1a1626']).mat('glow', ['#cfd8f0', '#cfd8f0', '#cfd8f0', '#dfe6fa', '#fff', '#fff']);
   f.mat('sclera', ['#fff', '#fff', '#fff', L.sclera || (lum(L.skin || SK.b) < 130 ? '#f0dccc' : '#fffaf4'), '#fff', '#fff']); const ey = L.eye || '#5a3a4a'; f.mat('eye', [ey, ey, ey, ey, ey, ey]); const bl = L.blushC || '#f08878'; f.mat('blush', [bl, bl, bl, bl, bl, bl]); f.mat('lip', ['#c83850', '#c83850', '#c83850', '#d83858', '#f06078', '#fff']);
   const d = dir === 'down' ? 'd' : dir === 'up' ? 'u' : 'r', step = frame ? 1 : 0, k = L.kid ? 2 : 0; const top = TOP[L.top_s || 'tee'], hr = HAIR[L.hs || 'short'];
   const X = (n, order) => { const e = EXTRA[n] && EXTRA[n][d]; if (e) st(f, ...e, { ...LEG, l: '#4a9a50' }); };
@@ -270,3 +277,9 @@ export const LOOKS = {
   pastor: { skin: SK.d, hair: '#3a3038', hs: 'short', hat: 'beret', a: '#5a6a48', top_s: 'jacket', top: '#efe6d4', c: '#8a5a3a', bot: '#5a4a48', shoe: '#6a4a34', held: 'crook', sm: 'c' },
   bibliotecario: { skin: SK.e, hair: '#8a8898', hs: 'balding', top_s: 'jacket', top: '#8a5a48', c: '#d8c8a0', bot: '#4a4658', shoe: '#3a2a28', acc: ['glasses'], gc: '#e0b050', a: '#3a7a88', held: 'book' },
 };
+// an outfit: 'player_a+camisa.rojo+gorra.azul' becomes a look of its own, so every screen that draws S.look shows the clothes
+import { COLORES } from '../ropa.js';
+export function dress(key) {
+  if (LOOKS[key] || !key?.includes('+')) return LOOKS[key]; const [b, ...ks] = key.split('+'), L = { ...(LOOKS[b] || LOOKS.player_a) }; L.ex = [...(L.ex || [])]; L.acc = [...(L.acc || [])];
+  const order = ['cuerpo', 'piernas', 'pies', 'cuello', 'cara', 'cabeza']; const W = ks.map(split).filter(Boolean).sort((a, b) => order.indexOf(ROPA[a[0]].slot) - order.indexOf(ROPA[b[0]].slot)); for (const [g, c] of W) ROPA[g].fit(L, COLORES[c].hex); return LOOKS[key] = L;
+}

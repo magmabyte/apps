@@ -177,7 +177,7 @@ export default {
     ]),
     ...F('imperativo', [
       ['Gira a la izquierda y sigue recto.', 'Turn left and go straight on.', ['giras', 'izquierdo']],
-      ['Sigue todo recto hasta el puente.', 'Go straight on until the bridge.', ['sigo', 'la'], ['Sigue hasta el puente todo recto.', 'Hasta el puente sigue todo recto.']],
+      ['Sigue todo recto hasta el puente.', 'Go straight on as far as the bridge.', ['sigo', 'la'], ['Sigue hasta el puente todo recto.', 'Hasta el puente sigue todo recto.']],
       ['Baja en la parada del teatro.', 'Get off at the theatre stop.', ['bajo', 'el']],
       ['Dime la verdad sobre el Silencio.', 'Tell me the truth about the Silence.', ['dice', 'los']],
       ['Cruza la plaza y toma el metro.', 'Cross the square and take the metro.', ['cruzas', 'tomar']],

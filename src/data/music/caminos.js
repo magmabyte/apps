@@ -65,12 +65,12 @@ const monte = track({ bpm: 132, ch: [
 const cP = 'Em | Em | CM7 | CM7 | Am | Am | F+h7 | B7 | Em | G | C | Am | FM7 | FM7 | B7 | B7 | Em | Em | Em | Em';
 const cM = 'o5 l8 b e r4 r2 | r1 | b g r4 r2 | r2 e4 r4 | a c r4 r2 | r2 e4 r4 | f+ a r4 e4 r4 | d+4 r4 r2 | g b >e4 r2 | <d4 r4 r2 | e g >c4 r2 | <e4 r4 r2 | a f r4 c4 r4 | r1 | d+ f+ a4 r2 | b4 r4 r2 | e4 r4 r2 | r2 b4 r4 | f+4 r4 r2 | r1';
 const cueva = track({ bpm: 84, ch: [
-  { i: 'bell', v: .5, n: cM },
-  { i: 'bell', v: .26, pan: -.6, n: echo(cM, 1.5) },
-  { i: 'bell', v: .13, pan: .6, n: echo(cM, 3) },
-  { i: 'choir', v: .22, n: comp(cP, 'x-------*20', { c: 56, n: 3, v: 6 }) },
-  { i: 'bass', v: .5, n: bass(cP, '1---....|......5-*20', { v: 7 }) },
-  { i: 'drums', v: .22, n: drums(20, ['....w...........|...........w....|..............w.|......w.w.......|................*20']) },
+  { i: 'bell', v: .70, n: cM },
+  { i: 'bell', v: .36, pan: -.6, n: echo(cM, 1.5) },
+  { i: 'bell', v: .18, pan: .6, n: echo(cM, 3) },
+  { i: 'choir', v: .31, n: comp(cP, 'x-------*20', { c: 56, n: 3, v: 6 }) },
+  { i: 'bass', v: .70, n: bass(cP, '1---....|......5-*20', { v: 7 }) },
+  { i: 'drums', v: .31, n: drums(20, ['....w...........|...........w....|..............w.|......w.w.......|................*20']) },
 ] }, 0);
 
 // PLAYA LARGA — steel drums and an off-beat guitar with sand in it.

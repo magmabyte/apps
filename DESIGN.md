@@ -56,6 +56,8 @@ Attack x1.6 when strong, x0.6 against own type or a type that beats it. To beat 
 ## Battle
 Turn: choose HABLAR (move) / NOMBRAR (befriend, wild only) / EQUIPO / MOCHILA / HUIR.
 Every move is a Spanish verb; you call it as a command: «¡Llama, quema!». Four kinds of moves: **palabra** (vocab), **oído** (listening), **gramática**, **frase** (build a sentence; ultimate). Correct answers fill **VOZ** pips (max 5) which pay for gramática (1) and frase (3) moves. Wrong → the move still comes out, at half power, and the right answer is shown and explained. Speed and streaks give criticals. GRITO (type the word instead of choosing) = ×1.5.
+Typed modes join in as words get stronger: **Ráfaga** ×1.15 (type three half-known words in a row; young words show their first letter) and **Completa** ×1.25 (type the missing word in a sentence). Matching also runs English → Spanish and by ear. How many new and how many typed words appear follows recent accuracy (`pace()` in srs.js).
+**Palabra regalo:** a well-fought win gives you a new word from the beaten Eco's field.
 Defence: when attacked, a snap two-way choice (EL or LA? SER or ESTAR?) blocks 40–65% of the damage. Reflex grammar.
 Befriending: **you must name it.** Fill in the missing letters of its Spanish name before the ring closes. The lower its HP, the more letters are already filled in.
 Spaced repetition decides which word is asked. Mastered words hit harder.
