@@ -27,26 +27,26 @@ noscript{line-height:1.4}
 body.touch{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;background:#2a1e4a}
 body.touch .save{touch-action:auto;-webkit-user-select:text;user-select:text;z-index:5}
 canvas{touch-action:none}
-.tc{position:fixed;inset:0;pointer-events:none;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);font-family:system-ui,sans-serif}
+.tc{position:absolute;inset:0;pointer-events:none;box-sizing:border-box;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);font-family:system-ui,sans-serif}
+body.touch{position:absolute;top:0;left:0;height:auto}
+body.touch.turned{transform-origin:0 0;transform:rotate(90deg)}
+body.touch #game{box-shadow:none}
+.turned .tc{padding:0 env(safe-area-inset-bottom) 0 env(safe-area-inset-top)}
 .tc [hidden],.tc[hidden]{display:none!important}
 .tc button{margin:0;padding:0;border:0;pointer-events:auto;touch-action:none;color:#2a1e3c;background:#f4ecd4;font-family:inherit}
-.chips{position:absolute;top:var(--top);display:flex;gap:8px}
-.chips.l{left:10px}.chips.r{right:10px}
-.tc .chip{min-width:46px;height:44px;border-radius:10px;font-size:18px;font-weight:700;line-height:1;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:5px;background:#4a3a78;color:#fff6dc}
+.chips{position:absolute;top:10px;display:flex;flex-direction:column;gap:8px}
+.chips.l{left:12px}.chips.r{right:12px}
+.tc .chip{position:relative;min-width:44px;height:44px;border-radius:12px;font-size:18px;font-weight:700;line-height:1;padding:0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(58,44,100,.86);color:#fff6dc}
 .chip small{font-size:11px;font-weight:500}
-.land .chips{top:calc(env(safe-area-inset-top) + 10px);flex-direction:column}
-.land .chips.l{left:calc(env(safe-area-inset-left) + 4px)}.land .chips.r{right:calc(env(safe-area-inset-right) + 4px)}
-.land .chip{flex-direction:column;gap:2px;padding:0 4px}
 .stick{position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;background:rgba(255,246,220,.16);border:2px solid rgba(255,246,220,.5);box-sizing:border-box}
 .stick i{position:absolute;left:22px;top:22px;width:44px;height:44px;border-radius:50%;background:rgba(255,246,220,.85)}
 .stick.fast{border-color:#ffd84a}.stick.fast i{background:#ffd84a}
-.hint{position:absolute;left:0;right:0;bottom:22%;text-align:center;color:#c9bcea;font-size:16px;line-height:1.6}
-.tc .pen{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--top) + 60px);height:52px;padding:0 22px!important;white-space:nowrap;border-radius:12px;background:#ffd84a;font-size:17px;font-weight:700}
-.ghost{position:absolute;left:10px;top:calc(var(--top) - 40px);width:40px;height:24px;border:0;padding:0;opacity:0;font-size:16px;pointer-events:none}
-.kb{position:absolute;display:none;bottom:calc(env(safe-area-inset-bottom) + 8px);left:env(safe-area-inset-left);right:env(safe-area-inset-right);justify-content:space-between}
-.land.typing .kb{display:flex}
+.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:80%;padding:6px 14px;border-radius:12px;background:rgba(42,30,74,.86);color:#fff6dc;font-size:14px;line-height:1.4;text-align:center}
+.kb{position:absolute;display:none;bottom:12px;left:env(safe-area-inset-left);right:env(safe-area-inset-right);justify-content:space-between}
+.turned .kb{left:env(safe-area-inset-top);right:env(safe-area-inset-bottom)}
+.typing .kb{display:flex}
 .half{width:var(--side)}.row{display:flex;gap:4px;padding:3px 2px}
-.tc .k{flex:1;min-width:0;height:clamp(38px,13.5vh,58px);border-radius:7px;font-size:20px;font-weight:600;box-shadow:0 3px 0 #150e2a}
+.tc .k{flex:1;min-width:0;height:54px;height:clamp(38px,calc(var(--h,390px)*.135),58px);border-radius:7px;font-size:20px;font-weight:600;box-shadow:0 3px 0 #150e2a}
 .tc .k.ac{background:#d5e3fb}.tc .k.fn{background:#c9bcd8}.tc .k.sp{flex:2;font-size:14px;font-weight:500}.tc .k.go{flex:3;background:#d8436a;color:#fff;font-size:16px}.tc .k.on{background:#ffd84a;color:#2a1e3c}
 </style>
 </head>
@@ -683,6 +683,7 @@ canvas{touch-action:none}
   __export(gfx_exports, {
     C: () => C,
     H: () => H,
+    OXM: () => OXM,
     W: () => W,
     area: () => area,
     bake: () => bake,
@@ -702,25 +703,38 @@ canvas{touch-action:none}
     rect: () => rect,
     rrect: () => rrect,
     sheet: () => sheet,
+    spread: () => spread,
     text: () => text,
     tint: () => tint,
     tw: () => tw,
+    view: () => view,
     win: () => win,
     wrap: () => wrap
   });
   function fit() {
     const d = window.devicePixelRatio || 1;
     if (!innerWidth || !innerHeight) return;
-    const { x: ox, y: oy, w: w2, h } = area.f?.(innerWidth, innerHeight) || { x: 0, y: 0, w: innerWidth, h: innerHeight };
-    let s5 = Math.min(w2 * d / W, h * d / H);
+    const { x: ax, y: ay, w: w2, h } = area.f?.() || { x: 0, y: 0, w: innerWidth, h: innerHeight };
+    view.ox = area.f ? Math.max(0, Math.min(OXM, Math.ceil((w2 / h * H - W) / 2 - 0.02))) : 0;
+    const cw0 = W + 2 * view.ox;
+    if (canvas.width !== cw0) {
+      canvas.width = cw0;
+      g.imageSmoothingEnabled = false;
+      g.setTransform(1, 0, 0, 1, view.ox, 0);
+    }
+    let s5 = Math.min(w2 * d / cw0, h * d / H);
+    if (area.f && view.ox) s5 = Math.max(s5, Math.min(h * d / H, w2 * d / (cw0 - 2)));
     if (s5 >= 2 && !area.f) s5 = Math.floor(s5 + 1e-3);
-    const cw = W * s5 / d, ch = H * s5 / d;
+    const cw = cw0 * s5 / d, ch = H * s5 / d;
     canvas.style.width = cw + "px";
     canvas.style.height = ch + "px";
+    view.x = ax + (w2 - cw) / 2;
+    view.y = ay + (h - ch) / 2;
+    view.k = s5 / d;
     const b = canvas.parentElement;
     if (b) {
-      b.style.left = Math.round((ox + (w2 - cw) / 2) * d) / d + "px";
-      b.style.top = Math.round((oy + (h - ch) / 2) * d) / d + "px";
+      b.style.left = Math.round(view.x * d) / d + "px";
+      b.style.top = Math.round(view.y * d) / d + "px";
       b.style.setProperty("--px", s5 / d + "px");
     }
   }
@@ -896,7 +910,7 @@ canvas{touch-action:none}
     ctx.globalAlpha = amount;
     ctx.fillStyle = "#808080";
     ctx.beginPath();
-    ctx.rect(0, 0, w2, h);
+    ctx.rect(ctx === g ? -view.ox : 0, 0, ctx === g ? w2 + 2 * view.ox : w2, h);
     if (hole) ctx.moveTo(hole.x + Math.max(0, hole.r), hole.y), ctx.arc(hole.x, hole.y, Math.max(0, hole.r), 0, 7, true);
     ctx.fill("evenodd");
     ctx.restore();
@@ -924,7 +938,7 @@ canvas{touch-action:none}
       else rect(p.x, p.y, p.s, p.s, p.c);
     }
   }
-  var W, H, canvas, g, area, C, mk, atl, norm, wrap, rect, cache, baked, inject, sheet, parts;
+  var W, H, canvas, g, OXM, view, area, spread, C, mk, atl, norm, wrap, rect, cache, baked, inject, sheet, parts;
   var init_gfx = __esm({
     "src/core/gfx.js"() {
       init_fontdata();
@@ -936,7 +950,21 @@ canvas{touch-action:none}
       canvas.height = H;
       g = canvas.getContext("2d", { alpha: false });
       g.imageSmoothingEnabled = false;
+      OXM = 56;
+      view = { ox: 0 };
       area = { f: null };
+      spread = (img, y = 0) => {
+        g.drawImage(img, 0, y);
+        const o = view.ox, h = img.height;
+        if (!o) return;
+        for (const [sx, dx] of [[0, 0], [W - o, 2 * W]]) {
+          g.save();
+          g.translate(dx, y);
+          g.scale(-1, 1);
+          g.drawImage(img, sx, 0, o, h, dx ? W - o : 0, 0, o, h);
+          g.restore();
+        }
+      };
       C = { ink: "#2a1e3c", paper: "#fbf6e6", paper2: "#efe4c8", line: "#b9a98a", soft: "#8d7f98", blue: "#2f6fd0", red: "#d8436a", gold: "#e8a21c", green: "#2f9e58", white: "#ffffff", night: "#1c1530" };
       mk = (w2, h) => {
         const c = document.createElement("canvas");
@@ -950,6 +978,10 @@ canvas{touch-action:none}
       norm = (s5) => String(s5).replace(/[“”]/g, '"').replace(/‘/g, "'");
       wrap = (s5, w2, font) => layout([{ t: s5 }], w2, font).map((l) => l.reduce((a, q2) => a + (a && !q2.glued ? " " : "") + q2.t, ""));
       rect = (x, y, w2, h, c, ctx = g) => {
+        if (view.ox && ctx === g && x <= 0 && x + w2 >= W) {
+          x = -OXM;
+          w2 = W + 2 * OXM;
+        }
         ctx.fillStyle = c;
         ctx.fillRect(Math.round(x), Math.round(y), Math.round(w2), Math.round(h));
       };
@@ -1017,10 +1049,10 @@ canvas{touch-action:none}
   }
   function draw() {
     I.zones.length = 0;
-    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.setTransform(1, 0, 0, 1, view.ox, 0);
     g.globalAlpha = 1;
     rect(0, 0, W, H, "#1c1530");
-    if (L.shake) g.setTransform(1, 0, 0, 1, Math.round((Math.random() - 0.5) * 2 * L.shake), Math.round((Math.random() - 0.5) * 2 * L.shake));
+    if (L.shake) g.setTransform(1, 0, 0, 1, view.ox + Math.round((Math.random() - 0.5) * 2 * L.shake), Math.round((Math.random() - 0.5) * 2 * L.shake));
     for (const l of L.layers.slice()) {
       g.globalAlpha = 1;
       try {
@@ -1033,11 +1065,11 @@ canvas{touch-action:none}
         for (let i = 0; i < 12; i++) g.restore();
         g.globalCompositeOperation = "source-over";
         g.imageSmoothingEnabled = false;
-        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.setTransform(1, 0, 0, 1, view.ox, 0);
       }
     }
     drawParts(!L.paused);
-    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.setTransform(1, 0, 0, 1, view.ox, 0);
     if (L.flash) {
       g.globalAlpha = L.flash;
       rect(0, 0, W, H, L.flashCol);
@@ -1083,7 +1115,7 @@ canvas{touch-action:none}
             console.error("update", e);
           }
         }
-        if (!(I.typing && (I.pad && L.t % 3 || I.hush || I.touch && L.t % 10 < 3))) {
+        if (!(I.typing && (I.pad && L.t % 3 || I.touch && L.t % 10 < 3))) {
           const w2 = waiters;
           waiters = [];
           for (const r of w2) r();
@@ -2354,7 +2386,7 @@ canvas{touch-action:none}
         }
         if (py < dep && !(cliff && M3(-1, -1) !== "^" && px < 3 + py)) c = S3(c, py < 2 ? 1.25 : 0.85);
       } else if (wallL) {
-        const open2 = lW === "^" && M3(-1, -1) !== "^", lim = open2 ? Math.min(3, (py - 2) * 0.5) : 2.6;
+        const open = lW === "^" && M3(-1, -1) !== "^", lim = open ? Math.min(3, (py - 2) * 0.5) : 2.6;
         if (px < lim + (lW === "^" ? (noise(1, wy, 4, 64) - 0.5) * 1.6 : 0)) c = S3(c, 0.8);
       } else if (wallUL && Math.hypot(px, py) < 3.4) c = S3(c, 0.8);
       return c;
@@ -6867,9 +6899,9 @@ canvas{touch-action:none}
   });
 
   // src/data/art/starters.js
-  function orb(f3, x, y, size, glow2, o = {}) {
+  function orb(f3, x, y, size2, glow2, o = {}) {
     const m = { K: o.lash || "#2a1630", D: o.dark || "#33203f", C: glow2, W: "#ffffff" };
-    let r = EYES[size];
+    let r = EYES[size2];
     if (o.flip) r = r.map((q2) => [...q2].reverse().join(""));
     f3.px(x, y, r, m);
     if (o.lid) {
@@ -11252,8 +11284,8 @@ canvas{touch-action:none}
     if (!s5) cache3.set(k2, s5 = put(raw2(id, v, p, shiny).d, 64, 64));
     return s5;
   }
-  function mini(id, shiny = false, size = 22, v = "front") {
-    const k2 = "m" + id + shiny + size + v;
+  function mini(id, shiny = false, size2 = 22, v = "front") {
+    const k2 = "m" + id + shiny + size2 + v;
     let s5 = cache3.get(k2);
     if (s5) return s5;
     const F8 = raw2(id, v, 0, shiny), D3 = F8.d;
@@ -11271,8 +11303,8 @@ canvas{touch-action:none}
       }
     }
     const P2 = [...pal2].sort((a, b) => b[1] - a[1]).slice(0, 26).map(([q2]) => [q2 >> 16, q2 >> 8 & 255, q2 & 255]);
-    const w2 = x1 - x0 + 1, h = y1 - y0 + 1, sc = Math.max(w2, h) / (size - 2), nw = Math.max(1, Math.round(w2 / sc)), nh = Math.max(1, Math.round(h / sc));
-    const G8 = new Forge(size, size), ox = size - nw >> 1, oy = size - 1 - nh;
+    const w2 = x1 - x0 + 1, h = y1 - y0 + 1, sc = Math.max(w2, h) / (size2 - 2), nw = Math.max(1, Math.round(w2 / sc)), nh = Math.max(1, Math.round(h / sc));
+    const G8 = new Forge(size2, size2), ox = size2 - nw >> 1, oy = size2 - 1 - nh;
     for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) {
       let r = 0, g2 = 0, b = 0, n3 = 0, t = 0;
       for (let v2 = Math.floor(y * sc); v2 < (y + 1) * sc; v2++) for (let u = Math.floor(x * sc); u < (x + 1) * sc; u++) {
@@ -11303,7 +11335,7 @@ canvas{touch-action:none}
       G8.set(ox + x, oy + y, best2);
     }
     G8.outline();
-    s5 = put(G8.d, size, size);
+    s5 = put(G8.d, size2, size2);
     cache3.set(k2, s5);
     return s5;
   }
@@ -14108,8 +14140,8 @@ Te quiere,=querer / Rosa`;
     }
     S.day.n++;
   }
-  function checkTyped(inp2, v) {
-    const n3 = (s5) => s5.toLowerCase().normalize("NFC").replace(/[¡!¿?.,]/g, "").replace(/\s+/g, " ").trim(), a = n3(inp2), b = a.replace(/^(el|la|los|las|un|una) /, ""), x = strip(b), y = strip(v.es);
+  function checkTyped(inp, v) {
+    const n3 = (s5) => s5.toLowerCase().normalize("NFC").replace(/[¡!¿?.,]/g, "").replace(/\s+/g, " ").trim(), a = n3(inp), b = a.replace(/^(el|la|los|las|un|una) /, ""), x = strip(b), y = strip(v.es);
     if (!x) return null;
     if (v.art && a !== b && a !== v.es) {
       const g2 = a.split(" ")[0];
@@ -17406,7 +17438,7 @@ Te quiere,=querer / Rosa`;
       return { hits: h, rounds };
     }
     const D3 = ["up", "down", "left", "right", "a"], POS = { up: [160, 44], down: [160, 98], left: [96, 72], right: [224, 72], a: [160, 72] };
-    let k2 = 0, hits2 = 0, call = null, left2 = 1, pos = [160, 72], swing3 = 0, stick2 = 0, combo = 0, res2 = null, open2 = 0;
+    let k2 = 0, hits2 = 0, call = null, left2 = 1, pos = [160, 72], swing3 = 0, stick2 = 0, combo = 0, res2 = null, open = 0;
     const PI = () => bake("z2pin", 56, 56, (f3) => {
       const s22 = ["#f0506a", "#ffd23c", "#4cc0f0", "#6fd06a", "#c58aff"];
       for (let i = 0; i < 7; i++) {
@@ -17434,8 +17466,8 @@ Te quiere,=querer / Rosa`;
       g.moveTo(160, 0);
       g.lineTo(sx, sy - 24);
       g.stroke();
-      if (!open2) g.drawImage(PI(), Math.round(sx - 28), Math.round(sy - 28));
-      if (!open2) {
+      if (!open) g.drawImage(PI(), Math.round(sx - 28), Math.round(sy - 28));
+      if (!open) {
         g.globalAlpha = 0.84;
         rect(0, 0, W, H, "#241a3c");
         g.globalAlpha = 0.5;
@@ -17461,12 +17493,12 @@ Te quiere,=querer / Rosa`;
           rect(x - w2 / 2 + 8, 82, (w2 - 16) * left2, 3, left2 > 0.4 ? C.green : C.red);
         } else if (!res2.ok) text({ up: "↑", down: "↓", left: "←", right: "→", a: "Enter" }[call], x, 80, { al: "c", col: C.red, font: "tiny" });
       }
-      if (!open2) {
+      if (!open) {
         win(4, 160, W - 8, 17, {});
         text("↑ ↓ ← →  · «¡Dale!» = Enter", 14, 165, {});
         text(`${hits2}/${rounds}`, W - 12, 165, { al: "r", col: C.gold });
       }
-      if (combo > 2 && !open2) text(`¡Racha ×${combo}!`, 160, 142, { al: "c", col: "#ffe27a", font: "big", ol: C.ink });
+      if (combo > 2 && !open) text(`¡Racha ×${combo}!`, 160, 142, { al: "c", col: "#ffe27a", font: "big", ol: C.ink });
     }, 62);
     I.clear();
     let prev2 = null;
@@ -17508,7 +17540,7 @@ Te quiere,=querer / Rosa`;
       stick2 = 0;
     }
     call = null;
-    open2 = 1;
+    open = 1;
     snd("crit");
     shake(500, 5);
     jingle("j_dorado");
@@ -17647,8 +17679,8 @@ Te quiere,=querer / Rosa`;
     off();
   }
   function place(id, x, y, o = {}) {
-    const size = o.size || 22, spr2 = spriteOf(id, size, o.flip);
-    const q2 = { id: "eco_" + id, key: o.key || id + x + y, x, y, spr: spr2, ph: (x * 13 + y * 7) % 60, dx: o.dx || 0, dy: o.dy || 0, eid: id, size, flip: o.flip, opt: { script: o.script }, D: { w: 1, h: 1, sw: size, sh: size, word: null, solid: o.solid !== false } };
+    const size2 = o.size || 22, spr2 = spriteOf(id, size2, o.flip);
+    const q2 = { id: "eco_" + id, key: o.key || id + x + y, x, y, spr: spr2, ph: (x * 13 + y * 7) % 60, dx: o.dx || 0, dy: o.dy || 0, eid: id, size: size2, flip: o.flip, opt: { script: o.script }, D: { w: 1, h: 1, sw: size2, sh: size2, word: null, solid: o.solid !== false } };
     q2.base = (y + 1) * 16 + (o.z || 0);
     q2.map = M2.id;
     sync(q2, 0);
@@ -17880,16 +17912,16 @@ Te quiere,=querer / Rosa`;
       live = [];
       stopLive = null;
       flipped = /* @__PURE__ */ new Map();
-      spriteOf = (id, size, fl) => {
-        const m = mini(id, false, size);
+      spriteOf = (id, size2, fl) => {
+        const m = mini(id, false, size2);
         if (!fl) return m;
-        const k2 = id + size;
+        const k2 = id + size2;
         let c = flipped.get(k2);
         if (!c) {
           c = document.createElement("canvas");
-          c.width = c.height = size;
+          c.width = c.height = size2;
           const x = c.getContext("2d");
-          x.translate(size, 0);
+          x.translate(size2, 0);
           x.scale(-1, 1);
           x.drawImage(m, 0, 0);
           flipped.set(k2, c);
@@ -21196,7 +21228,7 @@ Te quiere,=querer / Rosa`;
         G8.addColorStop(0.4, "rgba(255,232,150,.16)");
         G8.addColorStop(1, "rgba(255,232,150,0)");
         g.fillStyle = G8;
-        g.fillRect(0, 0, W, H);
+        g.fillRect(-60, 0, W + 120, H);
       }
       g.globalAlpha = 1;
       g.globalCompositeOperation = "source-over";
@@ -25815,7 +25847,7 @@ Te quiere,=querer / Rosa`;
     const pin = () => wrong >= 2 || ride === 0;
     const off = layer((t) => {
       rect(0, 0, W, H, "#1b1838");
-      g.drawImage(base2, 0, 0);
+      spread(base2);
       for (const k2 in LUGARES) {
         const [a, b, n3, c] = LUGARES[k2], X3 = TX2[a] + 27.5, Y2 = TY[b] + 14, w2 = tw(n3, "tiny") + 4;
         rect(X3 - w2 / 2, Y2, w2, 9, "#15102a");
@@ -28357,8 +28389,8 @@ Te quiere,=querer / Rosa`;
       rect(x + 8, y + 3, 6, 6, "#6fc3ff");
     }
   }
-  function book(x, y, t, col, open2 = 1) {
-    const f3 = Math.sin(t * 0.35) * 5 * open2;
+  function book(x, y, t, col, open = 1) {
+    const f3 = Math.sin(t * 0.35) * 5 * open;
     x = Math.round(x);
     y = Math.round(y);
     g.fillStyle = C.ink;
@@ -28906,7 +28938,7 @@ Te quiere,=querer / Rosa`;
       return ok2;
     }
     const K = {};
-    let mode2 = null, mt2 = 0, i = 0, sel = -1, res2 = null, en = false, open2 = 0, end3 = 0;
+    let mode2 = null, mt2 = 0, i = 0, sel = -1, res2 = null, en = false, open = 0, end3 = 0;
     const v = (id) => {
       if (mode2 && mode2.id === id) {
         const t = mt2 / 60;
@@ -29002,7 +29034,7 @@ Te quiere,=querer / Rosa`;
         g.globalAlpha = 1;
       }
       g.restore();
-      for (const [x, w2] of [[0, 24 + (1 - open2) * 136], [W, -24 - (1 - open2) * 136]]) {
+      for (const [x, w2] of [[0, 24 + (1 - open) * 136], [W, -24 - (1 - open) * 136]]) {
         const x0 = w2 < 0 ? x + w2 : x;
         rect(x0, 0, Math.abs(w2), 118, "#7a1f38");
         for (let q2 = 0; q2 < Math.abs(w2); q2 += 8) {
@@ -29011,13 +29043,13 @@ Te quiere,=querer / Rosa`;
         }
       }
       rect(0, 0, W, 9, "#9c2c48");
-      for (let x = 0; x < W; x += 16) {
+      for (let x = 0 - 240; x < W + 60; x += 16) {
         rrect(x, 4, 16, 9, "#b53a54");
         rect(x + 3, 12, 10, 1, "#ffd84a");
       }
       rect(0, 116, W, 4, "#6b4222");
       rect(0, 116, W, 1, "#a9743c");
-      if (i < SOMBRAS.length && open2 > 0.9) {
+      if (i < SOMBRAS.length && open > 0.9) {
         const b = SOMBRAS[i];
         win(4, 121, W - 8, 22);
         const ans = res2 ? b.f ? b.im : b.pr : null;
@@ -29039,7 +29071,7 @@ Te quiere,=querer / Rosa`;
       }
     }, 70);
     snd("open");
-    await tween(1300, (k2) => open2 = k2, E.io);
+    await tween(1300, (k2) => open = k2, E.io);
     I.clear();
     for (; i < SOMBRAS.length; i++) {
       const b = SOMBRAS[i];
@@ -29096,7 +29128,7 @@ Te quiere,=querer / Rosa`;
     await wait(1200);
     snd("rumble");
     await pressA(10, 200);
-    await tween(900, (k2) => open2 = 1 - k2, E.io);
+    await tween(900, (k2) => open = 1 - k2, E.io);
     off();
     return ok2;
   }
@@ -29361,7 +29393,7 @@ Te quiere,=querer / Rosa`;
         for (let y = 0; y < 4; y++) {
           rect(0, 34 + y * 34, W, 4, "#4a2e30");
           rect(0, 38 + y * 34, W, 1, "#1c1222");
-          for (let x = 0; x < W; x += 1) {
+          for (let x = 0 - 240; x < W + 60; x += 1) {
             const q2 = (x * 7 + y * 31) % 61;
             if (q2 < 1) continue;
           }
@@ -29425,9 +29457,9 @@ Te quiere,=querer / Rosa`;
     scripts: () => scripts6
   });
   async function regalo(s5, id) {
-    const full3 = s5.party.length > 5;
+    const full4 = s5.party.length > 5;
     await s5.gift(id, 33);
-    if (full3) await s5.say(null, "{Tu equipo está completo. Te espera en La Fonda.|Your team is full. It is waiting for you at La Fonda.|5}");
+    if (full4) await s5.say(null, "{Tu equipo está completo. Te espera en La Fonda.|Your team is full. It is waiting for you at La Fonda.|5}");
   }
   async function campanas(s5) {
     if (!s5.has("z6_camp0")) {
@@ -32064,7 +32096,7 @@ Te quiere,=querer / Rosa`;
     rect(0, 0, W, H, d.indoor ? "#1c1530" : "#1c1530");
     const F8 = M2.G.cvs.length > 1 ? [0, 1, 2, 1][t >> 4 & 3] : 0;
     g.drawImage(M2.G.cvs[F8] || M2.G.cvs[0], -cx, -cy);
-    const vis = (x, y, w2, h) => x + w2 > cx - 8 && y + h > cy - 8 && x < cx + W + 8 && y < cy + H + 8;
+    const vis = (x, y, w2, h) => x + w2 > cx - 8 - view.ox && y + h > cy - 8 && x < cx + W + 8 + view.ox && y < cy + H + 8;
     const spr2 = (o) => {
       if (o.spr) return o.spr;
       let c = sprs.get(o);
@@ -32073,7 +32105,7 @@ Te quiere,=querer / Rosa`;
       return c.f[k2] ||= objSprite(o.id, o.opt, k2);
     };
     for (const o of M2.objs) if (o.D.flatOnFloor && vis(o.px, o.py, o.D.sw, o.D.sh)) g.drawImage(spr2(o), o.px - cx, o.py - cy);
-    const x0 = Math.max(0, cx >> 4), x1 = Math.min(M2.w - 1, cx + W >> 4), y0 = Math.max(0, cy >> 4), y1 = Math.min(M2.h - 1, cy + H >> 4);
+    const x0 = Math.max(0, cx - view.ox >> 4), x1 = Math.min(M2.w - 1, cx + W + view.ox >> 4), y0 = Math.max(0, cy >> 4), y1 = Math.min(M2.h - 1, cy + H >> 4);
     const grassS = (x, y, front) => {
       const i = y * M2.w + x, k2 = ((t >> 5) + x & 1) + (front ? 2 : 0), c = (M2.gspr ||= [])[i] ||= [];
       return c[k2] ||= objSprite("hierba", front ? { ...M2.gopt[i], front: true } : M2.gopt[i], k2 & 1);
@@ -32161,7 +32193,7 @@ Te quiere,=querer / Rosa`;
       if (night2) {
         mx.globalCompositeOperation = "source-over";
         mx.fillStyle = `rgb(${T6})`;
-        mx.fillRect(0, 0, W, H);
+        mx.fillRect(-OXM, 0, W + 2 * OXM, H);
         mx.globalCompositeOperation = "destination-out";
         const hole = (x, y, r, a = 1) => {
           mx.globalAlpha = a;
@@ -32185,9 +32217,9 @@ Te quiere,=querer / Rosa`;
         g.globalCompositeOperation = "multiply";
         mk2.x.globalCompositeOperation = "source-over";
         mk2.x.fillStyle = "#fff";
-        mk2.x.fillRect(0, 0, W, H);
+        mk2.x.fillRect(0, 0, W + 2 * OXM, H);
         mk2.x.drawImage(mcv, 0, 0);
-        g.drawImage(mk2.c, 0, 0);
+        g.drawImage(mk2.c, -OXM, 0);
         g.globalCompositeOperation = "lighter";
         for (const [x, y, r, col] of LS) {
           g.globalAlpha = 0.16;
@@ -32236,7 +32268,7 @@ Te quiere,=querer / Rosa`;
       return;
     }
     const N2 = { rain: 90, leaves: 14, petals: 16, snow: 50, sand: 40, fireflies: 14, fog: 9, dust: 18, confetti: 24, sparks: 14, bubbles: 10 }[fx] || 20;
-    while (wp.length < N2) wp.push({ x: Math.random() * W, y: Math.random() * H, s: Math.random() });
+    while (wp.length < N2) wp.push({ x: Math.random() * (W + 2 * view.ox) - view.ox, y: Math.random() * H, s: Math.random() });
     wp.length = Math.min(wp.length, N2);
     for (const p of wp) {
       const s5 = p.s;
@@ -32264,7 +32296,7 @@ Te quiere,=querer / Rosa`;
         p.x += 0.15 + s5 * 0.2;
         g.globalAlpha = 0.34;
         g.drawImage(glow("rgba(228,228,240,.9)"), p.x - 90, p.y - 14, 180, 44 + s5 * 40);
-        if (p.x > W + 60) p.x = -60;
+        if (p.x > W + 60 + view.ox) p.x = -60 - view.ox;
       } else if (fx === "dust" || fx === "sparks") {
         p.y -= 0.15 + s5 * 0.2;
         p.x += Math.sin(t * 0.02 + s5 * 9) * 0.2;
@@ -32282,14 +32314,14 @@ Te quiere,=querer / Rosa`;
       }
       if (p.y > H + 6) {
         p.y = -6;
-        p.x = Math.random() * (W + 60);
+        p.x = Math.random() * (W + 60 + 2 * view.ox) - view.ox;
       }
       if (p.y < -10) {
         p.y = H + 4;
-        p.x = Math.random() * W;
+        p.x = Math.random() * (W + 2 * view.ox) - view.ox;
       }
-      if (p.x < -10 && fx !== "fog") p.x = W + 5;
-      if (p.x > W + 70) p.x = -5;
+      if (p.x < -10 - view.ox && fx !== "fog") p.x = W + 5 + view.ox;
+      if (p.x > W + 70 + view.ox) p.x = -5 - view.ox;
     }
     g.globalAlpha = 1;
   }
@@ -32579,7 +32611,8 @@ Te quiere,=querer / Rosa`;
         const P2 = M2.P, t = M2.cam || { x: P2.x * 16 + P2.px + 8, y: P2.y * 16 + P2.py + 4 };
         let x = t.x - W / 2, y = t.y - H / 2;
         const mw2 = M2.w * 16, mh2 = M2.h * 16;
-        x = mw2 <= W ? (mw2 - W) / 2 : Math.max(0, Math.min(mw2 - W, x));
+        const o = view.ox;
+        x = mw2 <= W + 2 * o ? (mw2 - W) / 2 : Math.max(o, Math.min(mw2 - W - o, x));
         y = mh2 <= H ? (mh2 - H) / 2 : Math.max(0, Math.min(mh2 - H, y));
         M2.camx = Math.round(x);
         M2.camy = Math.round(y);
@@ -32604,7 +32637,8 @@ Te quiere,=querer / Rosa`;
         }
         return [255, 255, 255];
       };
-      [mcv, mx] = mk(W, H);
+      [mcv, mx] = mk(W + 2 * OXM, H);
+      mx.translate(OXM, 0);
       [grad, gx] = mk(128, 128);
       {
         const q2 = gx.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -32629,7 +32663,7 @@ Te quiere,=querer / Rosa`;
       }, false);
       sprs = /* @__PURE__ */ new WeakMap();
       mk2 = (() => {
-        const [c, x] = mk(W, H);
+        const [c, x] = mk(W + 2 * OXM, H);
         return { c, x };
       })();
       wp = [];
@@ -32904,14 +32938,14 @@ Te quiere,=querer / Rosa`;
     const w2 = M2.w, h = M2.h, D3 = new Float32Array(w2 * h).fill(1e9), prev2 = new Int32Array(w2 * h).fill(-1);
     const s5 = P2.y * w2 + P2.x;
     D3[s5] = 0;
-    const open2 = [s5];
+    const open = [s5];
     const warp = (x, y) => (M2.def.warps || []).some((q2) => x >= q2.x && x < q2.x + (q2.w || 1) && y >= q2.y && y < q2.y + (q2.h || 1) && !(x === tx && y === ty));
     const goal2 = (x, y) => near4 ? Math.abs(x - tx) + Math.abs(y - ty) === 1 : x === tx && y === ty;
     let end3 = -1;
-    while (open2.length) {
+    while (open.length) {
       let bi = 0;
-      for (let i = 1; i < open2.length; i++) if (D3[open2[i]] < D3[open2[bi]]) bi = i;
-      const c2 = open2.splice(bi, 1)[0], x = c2 % w2, y = c2 / w2 | 0;
+      for (let i = 1; i < open.length; i++) if (D3[open[i]] < D3[open[bi]]) bi = i;
+      const c2 = open.splice(bi, 1)[0], x = c2 % w2, y = c2 / w2 | 0;
       if (goal2(x, y)) {
         end3 = c2;
         break;
@@ -32921,7 +32955,7 @@ Te quiere,=querer / Rosa`;
         if (X2 < 0 || Y < 0 || X2 >= w2 || Y >= h || solidAt(X2, Y, P2) || warp(X2, Y)) continue;
         const n3 = Y * w2 + X2, nd = D3[c2] + 1 + (M2.grass[n3] ? 4 : 0);
         if (nd < D3[n3]) {
-          if (D3[n3] === 1e9) open2.push(n3);
+          if (D3[n3] === 1e9) open.push(n3);
           D3[n3] = nd;
           prev2[n3] = c2;
         }
@@ -32979,16 +33013,10 @@ Te quiere,=querer / Rosa`;
   var kb = el("div", "kb");
   var stick = el("div", "stick", "<i></i>");
   var knob = stick.firstChild;
-  var hint2 = el("div", "hint", "Drag to walk, further to run.<br>Tap a place or a person to go there.");
-  var pen = el("button", "pen", "⌨ Toca para escribir");
-  pen.type = "button";
-  root.append(left, right, kb, stick, hint2, pen);
+  var hint2 = el("div", "hint", "Drag to walk, further to run. Tap a place or a person to go there.");
+  root.append(kb, left, right, stick, hint2);
   root.hidden = true;
-  stick.hidden = hint2.hidden = pen.hidden = true;
-  var inp = el("input", "ghost");
-  Object.assign(inp, { type: "text", autocomplete: "off", spellcheck: false, tabIndex: -1 });
-  for (const [k2, v] of Object.entries({ autocorrect: "off", autocapitalize: "none", enterkeyhint: "done", "aria-label": "Escribe", "data-1p-ignore": "", "data-lpignore": "true" })) inp.setAttribute(k2, v);
-  root.append(inp);
+  stick.hidden = hint2.hidden = true;
   var walking = () => I.wants("walk") && !WD?.M.lock;
   var chip = (box3, label, name2, act, when) => {
     const b = el("button", "chip", label);
@@ -33026,61 +33054,28 @@ Te quiere,=querer / Rosa`;
     }
     kb.append(h);
   }
-  var open = false;
-  var had = "";
-  var shut2 = 0;
-  var land = () => innerWidth > innerHeight;
-  var native = () => I.touch && I.typing && !land();
-  var wipe = () => {
-    inp.value = had = "";
-  };
-  var openKb = () => {
-    inp.focus({ preventScroll: true });
-    if (document.activeElement === inp) {
-      open = true;
-      scrollTo(0, 0);
-    }
-  };
-  inp.addEventListener("input", (e) => {
-    const v = inp.value;
-    let i = 0;
-    while (i < had.length && i < v.length && had[i] === v[i]) i++;
-    const del = had.length - i, add2 = v.slice(i);
-    had = v;
-    open = true;
-    if (del && add2.length > 1) return;
-    for (let k2 = 0; k2 < del; k2++) I.back();
-    if (add2) I.type(add2);
-  });
-  inp.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      I.enter();
-      wipe();
-    } else if (e.key === "Backspace" && !inp.value) I.back();
-  });
-  inp.addEventListener("blur", () => {
-    open = false;
-  });
+  var turned = () => I.touch && innerHeight > innerWidth;
+  var size = () => turned() ? [innerHeight, innerWidth] : [innerWidth, innerHeight];
+  var local = (e) => turned() ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY];
   var inset = () => {
     const s5 = getComputedStyle(root);
-    return ["top", "right", "bottom", "left"].map((k2) => parseFloat(s5.getPropertyValue("padding-" + k2)) || 0);
+    return [parseFloat(s5.paddingLeft) || 0, parseFloat(s5.paddingRight) || 0];
   };
-  function place2(w2, h) {
-    const [t, r, b, l] = inset(), iw = w2 - l - r, ih = h - t - b, wide = w2 > h;
-    root.classList.toggle("land", wide);
-    if (wide) {
-      const s5 = I.typing ? Math.max(150, Math.min(230, iw * 0.235)) : 54;
-      root.style.setProperty("--side", s5 + "px");
-      return { x: l + s5, y: t, w: iw - 2 * s5, h: ih };
-    }
-    const ch = Math.min(iw * H / W, ih * 0.6), y = t + (native() ? 0 : Math.min(70, (ih - ch) * 0.14));
-    root.style.setProperty("--top", y + ch + 10 + "px");
-    return { x: l, y, w: iw, h: ch };
+  function place2() {
+    const [w2, h] = size();
+    if (!I.typing) return { x: 0, y: 0, w: w2, h };
+    const [l, r] = inset(), s5 = Math.max(150, Math.min(240, (w2 - l - r) * 0.235));
+    root.style.setProperty("--side", s5 + "px");
+    return { x: l + s5, y: 0, w: w2 - l - r - 2 * s5, h };
   }
   var refit = () => {
+    const b = document.body, t = turned(), [w2, h] = size();
+    b.classList.toggle("turned", t);
+    b.style.width = I.touch ? w2 + "px" : "";
+    b.style.height = I.touch ? h + "px" : "";
+    root.style.setProperty("--h", h + "px");
+    b.style.left = t ? innerWidth + "px" : "";
     fit();
-    if (native()) scrollTo(0, 0);
   };
   function touchMode(on) {
     if (I.touch === on) return;
@@ -33090,8 +33085,6 @@ Te quiere,=querer / Rosa`;
     area.f = on ? place2 : null;
     if (!on) {
       drop2();
-      inp.blur();
-      I.hush = false;
     }
     refit();
   }
@@ -33257,22 +33250,23 @@ Te quiere,=querer / Rosa`;
     g.globalAlpha = 1;
   }, 12);
   var at2 = (e) => {
-    const r = canvas.getBoundingClientRect();
-    return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H];
+    const [x, y] = local(e);
+    return [(x - view.x) / view.k - view.ox, (y - view.y) / view.k];
   };
-  var onPic = ([x, y]) => x >= 0 && y >= 0 && x < W && y < H;
+  var onPic = ([x, y]) => x >= -view.ox && y >= 0 && x < W + view.ox && y < H;
   var zoneAt = ([x, y]) => I.zones.findLast((q2) => x >= q2.x - 1 && x <= q2.x + q2.w + 1 && y >= q2.y - 1 && y <= q2.y + q2.h + 1);
   var arrows = () => Dk.some((d) => I.wants(d, 12));
   var f = null;
   var R6 = 46;
-  var ui = (e) => e.target.closest?.(".chip,.k,.save,.pen");
+  var ui = (e) => e.target.closest?.(".chip,.k,.save");
   addEventListener("pointerdown", (e) => {
     if (e.pointerType === "touch") {
       touchMode(true);
       awake();
     }
     if (ui(e) || f || e.button > 0 || L.paused || L.fade > 0.5) return;
-    f = { id: e.pointerId, x: e.clientX, y: e.clientY, cx: e.clientX, cy: e.clientY, t: performance.now(), mode: "tap", touch: e.pointerType !== "mouse" };
+    const [x, y] = local(e);
+    f = { id: e.pointerId, x, y, cx: x, cy: y, t: performance.now(), mode: "tap", touch: e.pointerType !== "mouse" };
     if (I.typing) f.mode = "type";
     else if (WD && walking()) {
       f.mode = "walk";
@@ -33285,8 +33279,7 @@ Te quiere,=querer / Rosa`;
   }, true);
   addEventListener("pointermove", (e) => {
     if (!f || e.pointerId !== f.id) return;
-    f.cx = e.clientX;
-    f.cy = e.clientY;
+    [f.cx, f.cy] = local(e);
     const dx = f.cx - f.x, dy = f.cy - f.y, q2 = Math.hypot(dx, dy);
     if (f.mode === "walk") {
       if (q2 > 9 && f.touch) f.mode = "stick";
@@ -33318,9 +33311,7 @@ Te quiere,=querer / Rosa`;
     }
     if (!ok2) return;
     const p = at2(e);
-    if (q2.mode === "type") {
-      if (native()) openKb();
-    } else if (q2.mode === "walk") {
+    if (q2.mode === "walk") {
       if (performance.now() - q2.t > 600 || !walking()) return;
       if (onPic(p)) walkTo(...p);
       else I.press("a");
@@ -33377,23 +33368,8 @@ Te quiere,=querer / Rosa`;
     if (ty !== was) {
       was = ty;
       root.classList.toggle("typing", ty);
-      if (ty) {
-        drop2();
-        wipe();
-        clearTimeout(shut2);
-        if (native() && document.activeElement !== inp) {
-          try {
-            inp.focus({ preventScroll: true });
-          } catch {
-          }
-          open = false;
-        }
-      } else {
-        I.must = false;
-        shut2 = setTimeout(() => {
-          if (!I.typing) inp.blur();
-        }, 700);
-      }
+      if (ty) drop2();
+      else I.must = false;
       if (I.touch) refit();
     }
     if (WD) {
@@ -33401,17 +33377,13 @@ Te quiere,=querer / Rosa`;
       else if (goal) follow2();
     }
     if (!I.touch) return;
-    if (native() && !open && window.visualViewport && visualViewport.height < innerHeight * 0.8) open = true;
-    I.hush = native() && !open;
-    pen.hidden = !I.hush;
-    hint2.hidden = used > 60 || !walking() || land();
+    hint2.hidden = used > 60 || !walking();
     const s5 = chips.map((c) => +!!c.when()).join("");
     if (s5 !== sig) {
       sig = s5;
       chips.forEach((c, i) => c.b.hidden = s5[i] === "0");
     }
   });
-  for (const t of ["pointerup", "touchend"]) pen.addEventListener(t, openKb);
   var lock = null;
   var awake = async () => {
     if (lock || document.hidden) return;
@@ -33424,15 +33396,27 @@ Te quiere,=querer / Rosa`;
       lock = null;
     }
   };
+  var asked = false;
+  var full3 = async () => {
+    if (asked || !I.touch) return;
+    asked = true;
+    const d = document.documentElement;
+    if (matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || navigator.standalone) return;
+    try {
+      await d.requestFullscreen?.({ navigationUI: "hide" });
+      await screen.orientation?.lock?.("landscape");
+    } catch {
+    }
+    setTimeout(refit, 200);
+  };
   function initTouch() {
     document.body.append(root);
     if (matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches) touchMode(true);
     addEventListener("keydown", (e) => {
-      if (e.isTrusted && e.key !== "Unidentified" && I.touch && !e.target.closest?.(".save,.ghost")) touchMode(false);
+      if (e.isTrusted && e.key !== "Unidentified" && I.touch && !e.target.closest?.(".save")) touchMode(false);
     }, true);
-    addEventListener("touchend", (e) => {
-      if (native() && !open && !ui(e)) openKb();
-    });
+    addEventListener("touchend", full3);
+    document.addEventListener("fullscreenchange", refit);
     for (const t of ["touchstart", "touchmove", "gesturestart", "dblclick"]) addEventListener(t, (e) => {
       if (I.touch && !e.target.closest?.(".save") && e.cancelable) e.preventDefault();
     }, { passive: false });
@@ -34284,7 +34268,7 @@ Te quiere,=querer / Rosa`;
         g.scale(V2.z, V2.z);
         g.translate(-V2.zx, -V2.zy);
       }
-      g.drawImage(bg3, 0, 0);
+      spread(bg3);
       if (V2.gray) desaturate(V2.gray);
       if (V2.dark > 0) {
         g.globalAlpha = V2.dark;
@@ -35289,11 +35273,11 @@ Te quiere,=querer / Rosa`;
   init_world();
   var NODES = [["puerto_hola", "Puerto Hola", 58, 134, 1], ["ruta_1", "Ruta 1", 78, 112, 0], ["villa_mercado", "Villa Mercado", 104, 96, 1], ["bosque_susurro", "Bosque Susurro", 98, 66, 0], ["pueblo_raiz", "Pueblo Raíz", 132, 44, 1], ["ruta_3", "El Monte", 160, 56, 0], ["cueva_eco", "Cueva Eco", 172, 76, 0], ["bahia_ritmo", "Bahía Ritmo", 176, 108, 1], ["playa_larga", "Playa Larga", 208, 126, 0], ["ciudad_plata", "Ciudad Plata", 246, 116, 1], ["desierto_nada", "Desierto Nada", 252, 84, 0], ["alhama_blanca", "Alhama Blanca", 228, 56, 1], ["torre", "Torre del Silencio", 270, 34, 0]];
   var base = null;
-  var land2 = [[40, 118], [46, 96], [70, 84], [74, 58], [96, 34], [128, 22], [158, 26], [178, 40], [200, 30], [236, 26], [270, 18], [288, 34], [280, 60], [286, 90], [276, 124], [244, 140], [212, 144], [186, 132], [150, 128], [120, 120], [96, 136], [70, 152], [46, 142]];
+  var land = [[40, 118], [46, 96], [70, 84], [74, 58], [96, 34], [128, 22], [158, 26], [178, 40], [200, 30], [236, 26], [270, 18], [288, 34], [280, 60], [286, 90], [276, 124], [244, 140], [212, 144], [186, 132], [150, 128], [120, 120], [96, 136], [70, 152], [46, 142]];
   var inside = (x, y) => {
     let r = false;
-    for (let i = 0, j = land2.length - 1; i < land2.length; j = i++) {
-      const [a, b] = land2[i], [c, d] = land2[j];
+    for (let i = 0, j = land.length - 1; i < land.length; j = i++) {
+      const [a, b] = land[i], [c, d] = land[j];
       if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) r = !r;
     }
     return r;
@@ -35342,6 +35326,7 @@ Te quiere,=querer / Rosa`;
     let cur = near4 >= 0 ? near4 : zoneN, res2;
     const here = cur;
     const off = layer((t) => {
+      rect(0, 0, W, H, "#3f9fd8");
       g.drawImage(base, 0, 0);
       NODES.forEach(([id, n4, x, y, town2], i) => {
         const v2 = S.visited[id] || id === "torre" && S.visited.torre_1;
@@ -35450,7 +35435,7 @@ Te quiere,=querer / Rosa`;
   var DIRS2 = ["down", "down", "right", "up", "left"];
   function scene(title2, sub) {
     rect(0, 0, W, H, "#6b3a5c");
-    for (let x = 0; x < W; x += 16) {
+    for (let x = 0 - 240; x < W + 60; x += 16) {
       rect(x, 0, 8, H, "#74406a");
       rect(x, 0, 1, H, "#5c3050");
     }
@@ -35640,8 +35625,8 @@ Te quiere,=querer / Rosa`;
   }
   var swap = (a) => ({ el: "la", la: "el", los: "las", las: "los" })[a];
   async function order2(who2, k2, o) {
-    const [q2, c] = split(k2), r = ROPA[q2], fem2 = isFem(r), pl = isPl(r), full3 = priceOf(k2);
-    if (full3 > S.coins) {
+    const [q2, c] = split(k2), r = ROPA[q2], fem2 = isFem(r), pl = isPl(r), full4 = priceOf(k2);
+    if (full4 > S.coins) {
       await say(who2, "{No tienes suficientes monedas.|You don't have enough coins.|3}", "sad", o);
       return false;
     }
@@ -35657,10 +35642,10 @@ Te quiere,=querer / Rosa`;
       if (!seen(id)) learn(id);
       grade(id, ok2);
     }
-    let p = full3;
+    let p = full4;
     snd(ok2 ? "good" : "wrong");
     if (ok2) {
-      p = full3 - Math.max(10, Math.round(full3 / 100) * 10);
+      p = full4 - Math.max(10, Math.round(full4 / 100) * 10);
       await say(who2, `{¡Qué bien lo dices!|How well you say it!|3} {${cap2(nombre(k2, 1))}, con descuento.|${cap2(nombreEn(k2, 1))}, with a discount.|4}`, "happy", o);
     } else {
       await say(who2, `{Casi: «${nombre(k2, 1)}».|Almost: "${nombre(k2, 1)}".|2} {La ropa y su color van juntos.|Clothes and their colour go together.|5}`, "happy", o);
@@ -36609,7 +36594,7 @@ Te quiere,=querer / Rosa`;
     ["Combate", "battles", [["Hablar", "answer well: full power. Wrong: half"], ["VOZ", "right answers fill it; big moves use it"], ["Grito (C)", "type the word yourself: ×1.5"], ["¡Defensa!", "a quick choice blocks the damage"], ["Nombrar", "spell its name to befriend it"], ["Cansado", "low health = fewer missing letters"], ["Sin prisa", "in Opciones: switch all timers off"]]],
     ["Control", "gamepad", [["Cruz / stick", "walk and choose"], ["A · B", "confirm · back and menu"], ["X · Select", "flip Spanish / English"], ["Y", "hear it again"], ["Start", "menu · finish a word"], ["LB · RB", "past dialogue · run"], ["Escribir", "letters appear on screen; clocks slow"]]]
   ];
-  var TOUCH = ["Táctil", "on a phone", [["Arrastrar", "walk · further out: run"], ["Tocar un lugar", "go there · talk · open · look"], ["Tocar", "choose an answer · go on"], ["Deslizar", "swipe: like the arrow keys"], ["← X · ☰", "back · menu"], ["C · R", "Spanish / English · hear it again"], ["Horizontal", "turn the phone: a bigger picture"], ["Escribir", "hold n for ñ. Accents are optional"]]];
+  var TOUCH = ["Táctil", "on a phone", [["Arrastrar", "walk · further out: run"], ["Tocar un lugar", "go there · talk · open · look"], ["Tocar", "choose an answer · go on"], ["Deslizar", "swipe: like the arrow keys"], ["← X · ☰", "back · menu"], ["C · R", "Spanish / English · hear it again"], ["Escribir", "letters appear. Accents are optional"]]];
   async function help() {
     const HELP = I.touch ? [TOUCH, HELP0[1], HELP0[2]] : HELP0;
     let p = 0;
@@ -36959,7 +36944,7 @@ Te quiere,=querer / Rosa`;
     const P2 = () => noteBook()[z - 1];
     const off = layer(() => {
       rect(0, 0, W, H, "#4f7a6a");
-      for (let y = 0; y < H; y += 6) for (let x = y / 6 % 2 * 6; x < W; x += 12) rect(x, y, 1, 1, "#5f8c7a");
+      for (let y = 0; y < H; y += 6) for (let x = y / 6 % 2 * 6 - 240; x < W + 60; x += 12) rect(x, y, 1, 1, "#5f8c7a");
       const all = noteBook().flat(), got = all.filter((w3) => S.labels[w3.w]).length;
       text("ÁLBUM DE NOTAS", 14, 5, { font: "big", col: "#fff6d8", sh: "#2f4f44" });
       text(`${got}/${all.length}`, W - 12, 8, { al: "r", col: "#ffe27a" });
@@ -37109,7 +37094,7 @@ Te quiere,=querer / Rosa`;
   function diploma(t, bare3) {
     const ok2 = S.flags.fin;
     rect(0, 0, W, H, "#2f5a6a");
-    for (let y2 = 0; y2 < H; y2 += 8) for (let x = y2 / 8 % 2 * 8; x < W; x += 16) rect(x, y2, 2, 2, "#3a6a7a");
+    for (let y2 = 0; y2 < H; y2 += 8) for (let x = y2 / 8 % 2 * 8 - 240; x < W + 60; x += 16) rect(x, y2, 2, 2, "#3a6a7a");
     rrect(8, 6, W - 16, H - 12, "#7a5220");
     rect(10, 8, W - 20, H - 16, "#e8b850");
     rect(12, 10, W - 24, H - 20, "#7a5220");
@@ -37542,7 +37527,7 @@ Te quiere,=querer / Rosa`;
         k2 = Math.min(1, k2 + 0.06);
         g.globalAlpha = k2;
         rect(0, 0, W, H, "#f0dcae");
-        for (let x = 0; x < W; x += 20) rect(x, 0, 10, H, "#ecd5a2");
+        for (let x = 0 - 240; x < W + 60; x += 20) rect(x, 0, 10, H, "#ecd5a2");
         g.globalAlpha = 1;
         drawPortrait("rosa", "happy", 128, 31);
       }, 57);
@@ -38488,12 +38473,12 @@ Te quiere,=querer / Rosa`;
     if (S.name) S.time += 1 / 60;
   });
   function titleDraw() {
-    const stars = [...Array(60)].map((_, i) => [i * 73 % W, i * 37 % 70, i % 5]);
+    const stars = [...Array(84)].map((_, i) => [i * 73 % (W + 112) - 56, i * 37 % 70, i % 5]);
     return (t) => {
       const k2 = Math.min(1, t / 100);
       ["#1c1f4a", "#2a2a62", "#43347a", "#6a4390", "#a35a94", "#de7c84", "#f7a878", "#fcd08a"].forEach((c, i) => {
         rect(0, i * 13, W, 14, c);
-        for (let x = i % 2; x < W; x += 2) rect(x, i * 13 - 1, 1, 1, c);
+        for (let x = i % 2 - 240; x < W + 60; x += 2) rect(x, i * 13 - 1, 1, 1, c);
       });
       stars.forEach(([x, y, q2]) => {
         if ((t + q2 * 30) % 140 > 20) rect(x, y, 1, 1, "#fff");
@@ -38510,7 +38495,7 @@ Te quiere,=querer / Rosa`;
       g.fill();
       g.restore();
       const isl = (o, c, h, f3) => {
-        for (let x = 0; x < W; x++) {
+        for (let x = -60; x < W + 60; x++) {
           const y = 104 - Math.max(0, Math.sin((x - o) / W * 3.14) * h + Math.sin(x * 0.09 + f3) * 3 + Math.sin(x * 0.21) * 1.5);
           rect(x, y, 1, 105 - y, c);
         }
