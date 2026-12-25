@@ -47,7 +47,7 @@ const R = [
   ['arena', 'arena', 'sand', 'la', 'n', 4, 'Hay arena en mis zapatos.', 'There is sand in my shoes.', 'Roman arenas were covered in sand. That is the whole story!'],
   ['concha', 'concha', 'seashell', 'la', 'n', 4, 'Busco conchas en la playa.', 'I look for shells on the beach.', 'Careful: rude slang in Argentina. There, say caracol.', ['shell']],
   ['cangrejo', 'cangrejo', 'crab', 'el', 'n', 4, 'El cangrejo camina de lado.', 'The crab walks sideways.', 'g like go, j like a strong h: can-GRE-ho.', ['jaiba']],
-  ['sombrilla', 'sombrilla', 'beach umbrella', 'la', 'n', 4, 'Leo debajo de la sombrilla.', 'I read under the beach umbrella.', 'From sombra (shade), like sombrero. For rain: paraguas.', ['parasol', 'sunshade']],
+  ['sombrilla', 'sombrilla', 'beach umbrella', 'la', 'n', 4, 'Leo debajo de la sombrilla.', 'I read under the beach umbrella.', 'From sombra (shade), like sombrero. For rain: paraguas.', ['parasol', 'sunshade', 'umbrella']],
   ['toalla', 'toalla', 'towel', 'la', 'n', 4, 'Mi toalla está mojada.', 'My towel is wet.', 'Say toalla slowly and you can hear "towel".'],
   ['nadar', 'nadar', 'to swim', null, 'v', 4, 'Yo nado todos los días.', 'I swim every day.', '«Nada» = he or she swims, and also "nothing".', ['swim']],
   ['banarse', 'bañarse', 'to bathe', null, 'v', 4, 'Los niños se bañan en el mar.', 'The children bathe in the sea.', 'In the sea or in the bath. Reflexive: me baño, te bañas.', ['to take a bath', 'to go for a dip', 'bathe', 'bañar']],

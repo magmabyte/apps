@@ -189,7 +189,7 @@ export default {
       ['Tengo una carta para ti.', 'I have a letter for you.', ['por', 'tú'], ['Para ti tengo una carta.']],
       ['¿Por qué no hay luz?', 'Why is there no light?', ['para', 'está']],
       ['Este mapa es para encontrar Ecos.', 'This map is for finding Ecos.', ['por', 'encuentro']],
-      ['¿Hay un banco por aquí?', 'Is there a bank around here?', ['para', 'el'], ['¿Por aquí hay un banco?']],
+      ['¿Hay un banco por aquí?', 'Is there a bank around here?', ['para', 'el'], ['¿Por aquí hay un banco?', '¿Hay por aquí un banco?']],
     ]),
   ],
 };

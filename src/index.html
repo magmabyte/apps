@@ -7,10 +7,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 html,body{margin:0;height:100%;background:#120d20;overflow:hidden}
-body{display:grid;place-items:center;font:16px/1.4 monospace;color:#f4ecd4}
-#game{position:relative;line-height:0;box-shadow:0 0 0 2px #2a1e3c,0 0 80px #3a2a6c66}
+body{font:16px/1.4 monospace;color:#f4ecd4}
+#game{position:absolute;line-height:0;outline:none;box-shadow:0 0 0 2px #2a1e3c,0 0 80px #3a2a6c66}
 canvas{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;display:block}
-body.crt #game::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0003 2px 4px),radial-gradient(ellipse at center,#0000 60%,#0006 100%)}
+body.crt #game::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 calc(var(--px,3px)*.62),#0004 calc(var(--px,3px)*.62) var(--px,3px)),radial-gradient(ellipse at center,#0000 62%,#0007 100%)}
+.save{position:fixed;inset:0;margin:auto;width:min(34rem,92vw);height:fit-content;max-height:92vh;box-sizing:border-box;padding:1.2rem;border:3px solid #2a1e3c;border-radius:8px;background:#fbf6e6;color:#2a1e3c;font:16px/1.4 monospace;overflow:auto}
+.save h2{margin:0 0 .4rem;font-size:1.2rem}.save p{margin:0 0 .7rem}.save textarea{width:100%;box-sizing:border-box;height:6rem;font:12px monospace;resize:none}
+.save button{font:inherit;margin:.6rem .4rem 0 0;padding:.4rem .8rem;border:2px solid #2a1e3c;border-radius:6px;background:#fff;color:#2a1e3c;cursor:pointer}.save button:hover,.save button:focus{background:#ffe7a3}
 noscript{line-height:1.4}
 </style>
 </head>

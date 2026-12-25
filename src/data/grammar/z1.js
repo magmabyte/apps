@@ -118,7 +118,7 @@ export default {
       ['¿___ es Rosa?', 'Usted', 'Tú', 'Are you Rosa? (polite)', 'Es goes with usted. Tú needs eres.'],
       ['___ gracias', 'muchas', 'muchos', 'many thanks', 'Las gracias, so muchas gracias.'],
       ['Mucho ___', 'gusto', 'gracias', 'nice to meet you', 'Mucho gusto = much pleasure.'],
-      ['De ___', 'nada', 'nadie', "you're welcome", 'De nada = "of nothing". Nadie is nobody!'],
+      ['De ___', 'nada', 'gracias', "you're welcome", 'De nada = "it was nothing", the answer to gracias.'],
       ['Hasta ___', 'luego', 'favor', 'see you later', 'Hasta luego = until later.'],
       ['___ favor', 'por', 'para', 'please', 'Por favor. Magic words in any language.'],
     ]),

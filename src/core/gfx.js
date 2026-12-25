@@ -3,7 +3,8 @@ import FONT from './fontdata.js'; import { Forge } from './forge.js';
 export const W = 320, H = 180;
 export const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
 export const g = canvas.getContext('2d', { alpha: false }); g.imageSmoothingEnabled = false;
-export function fit() { const d = window.devicePixelRatio || 1, w = innerWidth * d, h = innerHeight * d; let s = Math.min(w / W, h / H); if (s >= 2) s = Math.floor(s); canvas.style.width = W * s / d + 'px'; canvas.style.height = H * s / d + 'px'; }
+// Integer scaling in device pixels, placed on a whole device pixel (sharp on 125 % / 150 % / retina screens). Below 2x it fills the window.
+export function fit() { const d = window.devicePixelRatio || 1, w = innerWidth, h = innerHeight; if (!w || !h) return; let s = Math.min(w * d / W, h * d / H); if (s >= 2) s = Math.floor(s + 1e-3); const cw = W * s / d, ch = H * s / d; canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px'; const b = canvas.parentElement; if (b) { b.style.left = Math.round((w - cw) / 2 * d) / d + 'px'; b.style.top = Math.round((h - ch) / 2 * d) / d + 'px'; b.style.setProperty('--px', s / d + 'px'); } }
 export const C = { ink: '#2a1e3c', paper: '#fbf6e6', paper2: '#efe4c8', line: '#b9a98a', soft: '#8d7f98', blue: '#2f6fd0', red: '#d8436a', gold: '#e8a21c', green: '#2f9e58', white: '#ffffff', night: '#1c1530' };
 export const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; return [c, x]; };
 // ---- text
@@ -29,6 +30,7 @@ export function bar(x, y, w, v, col, back = '#4a3a5c') { rect(x - 1, y - 1, w + 
 // ---- sprites from forge
 const cache = new Map();
 export function bake(key, w, h, fn, ol = true) { let s = cache.get(key); if (s) return s; const f = new Forge(w, h); try { fn(f); } catch (e) { console.error('bake', key, e); } if (ol) f.outline(); const [c, x] = mk(w, h); x.putImageData(new ImageData(f.d, w, h), 0, 0); cache.set(key, c); return c; }
+export const baked = key => cache.has(key); export const inject = (key, w, h, buf) => { if (!cache.has(key)) cache.set(key, sheet(w, h, buf)); }; export const sheet = (w, h, buf) => { const [c, x] = mk(w, h); x.putImageData(new ImageData(new Uint8ClampedArray(buf), w, h), 0, 0); return c; };
 export function tint(cv, col, key) { const k = 'tint:' + key + col; let s = cache.get(k); if (s) return s; const [c, x] = mk(cv.width, cv.height); x.drawImage(cv, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); cache.set(k, c); return c; }
 // remove colour from everything drawn so far (optionally only outside a circle)
 export function desaturate(amount = 1, hole = null, ctx = g, w = W, h = H) { ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.globalAlpha = amount; ctx.fillStyle = '#808080'; ctx.beginPath(); ctx.rect(0, 0, w, h); if (hole) ctx.arc(hole.x, hole.y, Math.max(0, hole.r), 0, 7, true); ctx.fill('evenodd'); ctx.restore(); }
