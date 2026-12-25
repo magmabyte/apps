@@ -24,26 +24,26 @@ noscript{line-height:1.4}
 body.touch{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;background:#2a1e4a}
 body.touch .save{touch-action:auto;-webkit-user-select:text;user-select:text;z-index:5}
 canvas{touch-action:none}
-.tc{position:fixed;inset:0;pointer-events:none;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);font-family:system-ui,sans-serif}
+.tc{position:absolute;inset:0;pointer-events:none;box-sizing:border-box;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);font-family:system-ui,sans-serif}
+body.touch{position:absolute;top:0;left:0;height:auto}
+body.touch.turned{transform-origin:0 0;transform:rotate(90deg)}
+body.touch #game{box-shadow:none}
+.turned .tc{padding:0 env(safe-area-inset-bottom) 0 env(safe-area-inset-top)}
 .tc [hidden],.tc[hidden]{display:none!important}
 .tc button{margin:0;padding:0;border:0;pointer-events:auto;touch-action:none;color:#2a1e3c;background:#f4ecd4;font-family:inherit}
-.chips{position:absolute;top:var(--top);display:flex;gap:8px}
-.chips.l{left:10px}.chips.r{right:10px}
-.tc .chip{min-width:46px;height:44px;border-radius:10px;font-size:18px;font-weight:700;line-height:1;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:5px;background:#4a3a78;color:#fff6dc}
+.chips{position:absolute;top:10px;display:flex;flex-direction:column;gap:8px}
+.chips.l{left:12px}.chips.r{right:12px}
+.tc .chip{position:relative;min-width:44px;height:44px;border-radius:12px;font-size:18px;font-weight:700;line-height:1;padding:0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(58,44,100,.86);color:#fff6dc}
 .chip small{font-size:11px;font-weight:500}
-.land .chips{top:calc(env(safe-area-inset-top) + 10px);flex-direction:column}
-.land .chips.l{left:calc(env(safe-area-inset-left) + 4px)}.land .chips.r{right:calc(env(safe-area-inset-right) + 4px)}
-.land .chip{flex-direction:column;gap:2px;padding:0 4px}
 .stick{position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;background:rgba(255,246,220,.16);border:2px solid rgba(255,246,220,.5);box-sizing:border-box}
 .stick i{position:absolute;left:22px;top:22px;width:44px;height:44px;border-radius:50%;background:rgba(255,246,220,.85)}
 .stick.fast{border-color:#ffd84a}.stick.fast i{background:#ffd84a}
-.hint{position:absolute;left:0;right:0;bottom:22%;text-align:center;color:#c9bcea;font-size:16px;line-height:1.6}
-.tc .pen{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--top) + 60px);height:52px;padding:0 22px!important;white-space:nowrap;border-radius:12px;background:#ffd84a;font-size:17px;font-weight:700}
-.ghost{position:absolute;left:10px;top:calc(var(--top) - 40px);width:40px;height:24px;border:0;padding:0;opacity:0;font-size:16px;pointer-events:none}
-.kb{position:absolute;display:none;bottom:calc(env(safe-area-inset-bottom) + 8px);left:env(safe-area-inset-left);right:env(safe-area-inset-right);justify-content:space-between}
-.land.typing .kb{display:flex}
+.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:80%;padding:6px 14px;border-radius:12px;background:rgba(42,30,74,.86);color:#fff6dc;font-size:14px;line-height:1.4;text-align:center}
+.kb{position:absolute;display:none;bottom:12px;left:env(safe-area-inset-left);right:env(safe-area-inset-right);justify-content:space-between}
+.turned .kb{left:env(safe-area-inset-top);right:env(safe-area-inset-bottom)}
+.typing .kb{display:flex}
 .half{width:var(--side)}.row{display:flex;gap:4px;padding:3px 2px}
-.tc .k{flex:1;min-width:0;height:clamp(38px,13.5vh,58px);border-radius:7px;font-size:20px;font-weight:600;box-shadow:0 3px 0 #150e2a}
+.tc .k{flex:1;min-width:0;height:54px;height:clamp(38px,calc(var(--h,390px)*.135),58px);border-radius:7px;font-size:20px;font-weight:600;box-shadow:0 3px 0 #150e2a}
 .tc .k.ac{background:#d5e3fb}.tc .k.fn{background:#c9bcd8}.tc .k.sp{flex:2;font-size:14px;font-weight:500}.tc .k.go{flex:3;background:#d8436a;color:#fff;font-size:16px}.tc .k.on{background:#ffd84a;color:#2a1e3c}
 </style>
 </head>

@@ -1,6 +1,6 @@
 // Zone 5 minigames: neon signs, the taxi, whispering, tango, the sphinx's tablets. All reusable: see the comment over each export.
 // Every game has an `if (L.bot)` shortcut for the autoplayer and speaks its lines through voice(vkey(who, es)).
-import { g, W, H, C, text, tw, win, rect, rrect, wrap, burst, mk } from '../../core/gfx.js';
+import { spread, g, W, H, C, text, tw, win, rect, rrect, wrap, burst, mk } from '../../core/gfx.js';
 import { I } from '../../core/input.js';
 import { L, tick, wait, layer, tween, E, shake } from '../../core/loop.js';
 import { snd, voice, vkey, A, music, jingle } from '../../core/audio.js';
@@ -92,7 +92,7 @@ export async function taxi(s, { to = 'museo', name = '', look = 'hombre', ride =
   const T = LUGARES[to], dest = [T[0], T[1] + 1]; if (L.bot) { const wrong = [0, 1, 2].filter(() => !L.bot.roll()).length; for (const id of ['izquierda', 'derecha', 'recto']) R.grade(id, wrong === 0); return { wrong, stars: 3 - Math.min(2, wrong) }; }
   const base = buildTown(); let [i, j, d] = start, x = TX[i], y = TY[j], q = 0, wrong = 0, ins = null, talk = 0, age = 0, msg = '', msgT = 0, stop = false, done = false, honk = 0, flip = false; const who = 'hombre';
   const speak = () => { ins = indic(ruta(i, j, d, dest)); voice(vkey(who, ins.es)); age = 0; talk = 70; flip = false; }; const pin = () => wrong >= 2 || ride === 0;
-  const off = layer(t => { rect(0, 0, W, H, '#1b1838'); g.drawImage(base, 0, 0); for (const k in LUGARES) { const [a, b, n, c] = LUGARES[k], X = TX[a] + 27.5, Y = TY[b] + 14, w = tw(n, 'tiny') + 4; rect(X - w / 2, Y, w, 9, '#15102a'); text(n, X, Y + 2, { font: 'tiny', al: 'c', col: k === to && (t >> 4) & 1 ? '#fff' : c }); }
+  const off = layer(t => { rect(0, 0, W, H, '#1b1838'); spread(base); for (const k in LUGARES) { const [a, b, n, c] = LUGARES[k], X = TX[a] + 27.5, Y = TY[b] + 14, w = tw(n, 'tiny') + 4; rect(X - w / 2, Y, w, 9, '#15102a'); text(n, X, Y + 2, { font: 'tiny', al: 'c', col: k === to && (t >> 4) & 1 ? '#fff' : c }); }
     if (pin()) { const X = TX[dest[0]], Y = TY[dest[1]] - 3 - Math.abs(Math.sin(t * .1)) * 3; rrect(X - 4, Y - 6, 9, 9, C.ink); rrect(X - 3, Y - 5, 7, 7, '#ff5f8a'); rect(X - 1, Y - 3, 3, 3, '#fff'); }
     // first ride: the next streets are numbered, so that «la tercera calle» can be counted
     if (ride === 0 && ins?.m && !msgT && !done) for (let k = 0; k <= ins.n; k++) { const X = TX[i + DV[d][0] * k], Y = TY[j + DV[d][1] * k], on = k === ins.n; if (X === undefined || Y === undefined) break; const bx = X - (DV[d][0] ? 0 : 14), by = Y - (DV[d][0] ? 13 : 0); rrect(bx - 5, by - 5, 11, 11, on ? '#ffe27a' : '#15102a'); text(String(k + 1), bx + 1, by - 3, { al: 'c', col: on ? C.ink : '#ffe27a' }); }
