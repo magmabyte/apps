@@ -13,7 +13,7 @@ const puerto = track({ bpm: 126, ch: [
   { i: 'accordion', v: .34, pan: .25, n: seq(R(8), duet(PUERTO2, PUERTO_P2), R(8), duet(PUERTO2, PUERTO_P2)) },
   { i: 'flute', v: .36, pan: .15, n: seq(R(7), 'o5 l8 r2 r g a b', 'o6 l8 c2 r4 r c | r2 <e4 g4 | a2 >c2 | <g2 r g a b | >d2. c4 | <b2 g4 b4 | r2 r4 r b | >c4 <g4 e4 r4', pBm, 'o6 l8 r2 r <g >c e | e2 c4 <g4 | r2 a >c f4 | e2 c4 r4 | r2 <f a >d4 | d4 <b4 g4 r4 | r1 | r <g >c e g4 r4') },
   { i: 'pluck', v: .36, pan: -.3, n: comp(pP, ['..x.x.x.*8', '0.y1y.y.*8', '01232123*8', '0.y1y.y.*8'], { c: 59, n: 4 }) },
-  { i: 'bass', v: .56, n: bass(pP, ['1--5--8-|1--5--a-*8', '1--58-5-*7', '1--5--a-', '1--5--8-*7', '1-3-5-a-', '1--58-5-*7', '1--55-5-'], { v: 8 }) },
+  { i: 'bass', v: .56, n: bass(pP, ['1--55-8-|1--5--a-*8', '1--58-5-*7', '1--5--a-', '1--5--8-*7', '1-3-5-a-', '1--58-5-*7', '1--55-5-'], { v: 8 }) },
   { i: 'drums', v: .28, n: drums(32, ['k.mmm.k.k.m.m.m.*7', 'k.mmm.k.k.w.w.ww', 'K.hmh.k.S.h.k.h.*7', 'K.hmh.k.S.S.t.tt', 'k.mmm.m.w.m.m.w.*7', 'k.mmm.m.s.s.S.SS', 'K.hmh.k.S.h.k.h.*7', 'K.hmh.k.S.t.S.t.']) },
 ] }, 3);
 
@@ -42,7 +42,7 @@ const bosque = track({ bpm: 100, ch: [
   { i: 'flute', v: .17, pan: .55, n: echo(bM, .75, .8) },
   { i: 'marimba', v: .34, pan: -.3, n: comp(bP, ['0.21.20.*24'], { c: 57, n: 3 }) },
   { i: 'bell', v: .16, pan: .4, n: seq('r1 | r1 | r2 o6 l8 r f+ r4 | r1 | r1 | r2 r4 o6 l8 r e | r1 | r1', R(8), 'o6 l8 r a r4 r2 | r1 | r2 r f+ a4 | r1 | r1 | r e r4 r2 | r1 | r1') },
-  { i: 'strings', v: .24, pan: .1, n: seq(R(4), comp('Am | Am/G | D/F+ | E7', 'x-------*4', { c: 55, v: 5 }), comp(bB, 'x-------*8', { c: 57 }), comp(bA, 'x-------*8', { c: 55, v: 5 })) },
+  { i: 'strings', v: .24, pan: .1, n: seq(R(4), comp('Am | Am/G | D/F+ | E7', 'x-------*4', { c: 58, v: 5 }), comp(bB, 'x-------*8', { c: 57 }), comp(bA, 'x-------*8', { c: 58, v: 5 })) },
   { i: 'bass', v: .5, n: bass(bP, ['1---..5-*7', '1---3-5-', '1-----5-*7', '1---5-a-', '1---..5-*7', '1---3-5-'], { v: 7 }) },
   { i: 'drums', v: .2, n: drums(24, ['..w.....m...w...|..w...w.m.......*8', 'k..m..w.k..m.w..*8', '..w.....m...w...|..w...w.m.....ww*8']) },
 ] }, 0);
@@ -68,7 +68,7 @@ const cueva = track({ bpm: 84, ch: [
   { i: 'bell', v: .5, n: cM },
   { i: 'bell', v: .26, pan: -.6, n: echo(cM, 1.5) },
   { i: 'bell', v: .13, pan: .6, n: echo(cM, 3) },
-  { i: 'choir', v: .22, n: comp(cP, 'x-------*20', { c: 52, n: 3, v: 6 }) },
+  { i: 'choir', v: .22, n: comp(cP, 'x-------*20', { c: 56, n: 3, v: 6 }) },
   { i: 'bass', v: .5, n: bass(cP, '1---....|......5-*20', { v: 7 }) },
   { i: 'drums', v: .22, n: drums(20, ['....w...........|...........w....|..............w.|......w.w.......|................*20']) },
 ] }, 0);

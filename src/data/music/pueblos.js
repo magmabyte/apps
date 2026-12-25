@@ -53,10 +53,10 @@ const bahia = track({ bpm: 184, ch: [
   { i: 'pulse25', v: .46, n: seq(bAm, BAHIA, bB2, vol(bCm, 0)) },
   { i: 'pulse25', v: .32, pan: .3, n: seq(R(16), duet(BAHIA, BAHIA_P), duet(bB2, 'C | C | F | F | G7 | G7 | C | E7'), 'o5 l8 r f r f f4 r4 | r f r f f4 r4 | r e r e e4 r4 | r e r e e4 r4 | r f r f f4 r4 | r e r e e4 r4 | a4 g+4 e4 c4 | r1') },
   { i: 'flute', v: .46, pan: .1, n: seq(R(7), 'o6 l8 r2 r c <b a', R(4), 'o5 l8 r1 | r2 r4 b4', 'r1 | o5 l8 e g+ b >d r <b g+ e', 'r1 | o6 l8 r2 r c d e | r1 | r2 r c <a f | r1 | r1 | r1 | o6 l8 r4 e d c <g e4 | r1 | o6 l8 r2 r c d e | r1 | r2 r c <a f | r1 | r1 | r1 | r1', bCm) },
-  { i: 'pluck', v: .46, pan: -.3, n: comp(bP, '0.y0.y0y|.y0y.y0y*40', { c: 65, n: 4, ant: 1 }) },
+  { i: 'pluck', v: .46, pan: -.3, n: comp(bP, 'x.01.x.0|.x.1.x.0*40', { c: 65, n: 4, ant: 1 }) },
   { i: 'bass', v: .62, n: bass(bP, '...5--!-|---5--!-*40', { lo: 38 }) },
   { i: 'drums', v: .34, n: drums(40, ['..W.W...|W..W..W.*40']) },
-  { i: 'drums', v: .26, pan: .2, n: drums(40, ['m.mmm.mmm.mmm.tt*15', 'm.mmm.mmS.S.SSSS', 'h.mmh.mmh.mmh.tt*15', 'h.mmh.mmS.S.S.S.', 'h.mmh.mmh.mmh.tt*6', 'S...S...S...S...', 'S...S...S...t.tt']) },
+  { i: 'drums', v: .26, pan: .2, n: drums(40, ['mmcmmmTt|mmcmmmtt*14', 'mmcmmmTt', 'S.SsS.SS', 'mmChmmTt|mmcmmhTt*14', 'mmChmmTt', 'S.S.S.SS', 'mmChmmTt|mmcmmhTt*6', 'S.S.S.S.', 'S.S.S.tt']) },
   { i: 'drums', v: .3, n: drums(40, ['...k..k.*16', '...K..K.*23', '........']) },
 ] }, 0);
 

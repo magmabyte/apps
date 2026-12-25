@@ -7,7 +7,7 @@ export const I = {
   // hit with auto-repeat for menus
   rep(a) { if (I.hit(a)) { rep[a] = 18; return true; } if (down.has(a) && rep[a] !== undefined && --rep[a] <= 0) { rep[a] = 5; return true; } return false; },
   chars() { return typed.splice(0); }, clear() { hits.clear(); q.clear(); typed.length = 0; },
-  press(a) { q.add(a); }, hold(a, on = true) { on ? down.add(a) : down.delete(a); }, type(s) { for (const c of s) typed.push(c); },
+  press(a) { q.add(a); }, hold(a, on = true) { on ? down.add(a) : down.delete(a); }, type(s) { for (const c of s) typed.push(c); }, enter() { typed.push('\nEnter'); },
   step() { for (const a of q) hits.add(a); q.clear(); pad(); }, end() { hits.clear(); I.any = false; },
 };
 const first = () => { I.any = true; I.last = performance.now(); for (const f of I.onFirst.splice(0)) f(); };

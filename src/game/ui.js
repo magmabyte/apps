@@ -18,6 +18,7 @@ export async function say(who, line, mood, o = {}) {
   let page = 0; const per = 3; const pages = () => Math.max(1, Math.ceil(Ls.length / per)); let ty = 0; let hint = !R.every(r => r.es !== false);
   const off = layer(t => { const y = BY; win(4, y, W - 8, 52); if (pid) drawPortrait(pid, mood || 'neutral', 10, y - 18); if (name) { const q = tw(name) + 12, nx = pid ? 80 : 12; rrect(nx, y - 7, q, 13, C.ink); rrect(nx + 1, y - 6, q - 2, 11, o.tabc || (who === 'nadie' || who === 'vega' || /callad/.test(who || '') ? '#6b6b7a' : C.blue)); text(name, nx + 6, y - 4, { col: C.white }); } let n = 0; const st = page * per; Ls.slice(0, st).forEach(l => l.forEach(q => n += q.t.length)); Ls.slice(st, st + per).forEach((l, i) => l.forEach(q => { const k = Math.max(0, Math.min(q.t.length, Math.floor(shown) - n)); n += q.t.length; if (k > 0) text(q.t.slice(0, k), tx + q.x, y + 11 + i * lh, { col: q.col, sh: '#e6dcc4' }); })); if (done && (t >> 4) % 2) text('▼', W - 20, y + 42, { col: C.blue }); if (S.stats.asked < 40 && done && R.some(r => r.es !== undefined)) text(lang.flip ? 'C: ↺' : 'C: ES/EN', W - 14, y - 7, { font: 'tiny', col: C.white, al: 'r', ol: C.ink }); }, 60);
   I.clear(); let auto = 0;
+  if (L.bot) shown = 1e5;
   for (;;) {
     await tick(); const st = page * per; const end = Ls.slice(0, st + per).reduce((a, l) => a + l.reduce((b, q) => b + q.t.length, 0), 0);
     if (I.hit('flip')) { lang.flip = !lang.flip; relay(); page = Math.min(page, pages() - 1); shown = 1e4; done = true; snd('move'); continue; }

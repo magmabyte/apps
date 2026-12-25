@@ -14,8 +14,8 @@ const LEAF = ['#1a3a3e', '#24584a', '#337a4a', '#4f9e4a', '#80c454', '#bce474'].
 const LEAF2 = ['#1f3f38', '#31684a', '#468c46', '#62aa48', '#94ca52', '#c8e67c'].map(hex);
 const PINE = ['#16323c', '#1f5049', '#2c6e50', '#418e55', '#69b062', '#a4d27e'].map(hex);
 // trees deep inside a wood (opt.dense): darker, bluer and calmer, so the front row glows against them
-const DEEP = ['#17323a', '#1d4844', '#276049', '#33784a', '#46904d', '#5fa553'].map(hex);
-const DEEP2 = ['#17323a', '#1f4a43', '#2b6547', '#3a7e48', '#4f964b', '#6aab52'].map(hex);
+const DEEP = ['#17343a', '#1f4e47', '#2a694a', '#39824b', '#519c4e', '#74b656'].map(hex);
+const DEEP2 = ['#17343a', '#215046', '#2f6e49', '#438949', '#5ea44d', '#80bd58'].map(hex);
 const PINEDEEP = ['#122a36', '#183f45', '#1f554a', '#2a6b4e', '#3e8255', '#5a9a5e'].map(hex);
 const AUT = ['#5a2430', '#8e3a34', '#c45a34', '#e8863c', '#f8b850', '#ffe08a'].map(hex);
 const PINK = ['#6a2c56', '#a84a78', '#d86c98', '#f294b4', '#ffbcd0', '#ffe2ea'].map(hex);
@@ -210,10 +210,10 @@ export const DECOR = { '"': 'hierba', T: 'arbol', P: 'palmera', N: 'pino', K: 'c
 // Options for a decor-grid cell, so woods, fields and fences look alive. Few distinct values => sprites stay cached.
 //   add(DECOR[ch], x, y, decorOpt(map.decor, x, y))      grass: draw OBJECTS_OUT.hierba with decorOpt(...)
 export function decorOpt(rows, x, y) {
-  const at = (a, b) => { const r = rows[y + b]; return r === undefined ? null : r[x + a] ?? (x + a < 0 ? null : ' '); }, ch = at(0, 0), h = Math.floor(H(x, y, 7) * 6);
+  const w = rows[0].length, at = (a, b) => { const r = rows[y + b]; return r === undefined || x + a < 0 || x + a >= Math.max(w, r.length) ? null : r[x + a] ?? ' '; }, ch = at(0, 0), h = Math.floor(H(x, y, 7) * 6);
   if (ch === 'F') { const o = {}; for (const [k, a, b] of [['l', -1, 0], ['r', 1, 0], ['u', 0, -1], ['d', 0, 1]]) if (at(a, b) === 'F') o[k] = true; return o; }
   if (ch === '"') { const o = { seed: h % 5 }; for (const [k, a, b] of [['l', -1, 0], ['r', 1, 0], ['u', 0, -1], ['d', 0, 1]]) if (at(a, b) !== '"') o[k] = false; return o; }
-  const wood = c => c === null || c === 'T' || c === 'N'; if (wood(ch)) return wood(at(0, 1)) && wood(at(-1, 0)) && wood(at(1, 0)) ? { seed: h % 3, dense: true } : { seed: h };
+  const wood = c => c === null || c === 'T' || c === 'N'; if (wood(ch)) return wood(at(0, 1)) && wood(at(0, -1)) && wood(at(-1, 0)) && wood(at(1, 0)) ? { seed: h % 3, dense: true } : { seed: h };
   return { seed: h };
 }
 void ramp;

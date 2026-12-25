@@ -3,16 +3,17 @@ import { track, comp, bass, drums, seq, R, tr, vol, echo, swing, duet } from './
 import { CARTA, CARTA_P, CARTA_R, CARTA_T, CARTA_3, CARTA_3P } from './_temas.js';
 
 // TITULO — lighthouse at dawn: bells, the letter on a flute, then the whole sea opens.
-export const MAR = `o5 l8 e4. d c4 e4 | a2 g4 f4 | g4. e c4 e4 | d2. d e | f4. g a4 >c4 | <b2 g4 e4 | a4. g f+4 d4 | g1`;
+export const MAR = `o5 l8 e4 >c4. <b a4 | a2. g f | g4 >c4. <b g4 | d2. e f | a4 >f4. e c4 | <b2. g b | a4 >d4. c <a4 | >c2 <b2`;
 export const MAR_P = 'Am | F | C/E | G | F | Em7 | D7/F+ | Gsus . G .';
 const T_IN = 'Cadd9 | FM7/C | Cadd9 | Gsus . G .';
 const tP = [T_IN, CARTA_P, MAR_P, CARTA_R].join(' | ');
 const titulo = track({ bpm: 92, ch: [
-  { i: 'flute', v: .5, n: seq('r1 | r1 | o5 l8 r2 g4. e | d2. r4', CARTA, vol(MAR, 0), CARTA) },
-  { i: 'pulse25', v: .46, pan: .1, n: seq(R(12), MAR, tr(vol(CARTA, .5), -12)) },
+  { i: 'flute', v: .5, n: seq('r1 | r1 | o5 l8 r2 g4. e | d2. r4', CARTA, vol(MAR, .9), tr(CARTA, 12)) },
+  { i: 'pulse25', v: .46, pan: .1, n: seq(R(12), tr(vol(MAR, .7), -12), vol(CARTA, .9)) },
   { i: 'strings', v: .34, pan: -.2, n: seq(comp([T_IN, CARTA_P].join('|'), 'x-------*12', { c: 60, v: 6 }), duet(MAR, MAR_P), 'o5 l8 r2 g2 | b2 a4 g4 | r4 g4 >c2 | <a2 >c4 <b4 | a2 b2 | g2 >c4 <b4 | a2 g4 f4 | e2. r4') },
   { i: 'bell', v: .3, pan: .35, n: seq('o5 l8 g >e d c <g >d c <g | a >e d c <a >c <a g | g >e d c <g >d c <g | >d c <b g d4 r4', echo(CARTA, .5, .45), R(8), 'o6 l8 r2 r4 c4 | r2 r4 <b4 | r2 r4 >c4 | r2 <a4 r4 | r1 | r2 r4 b4 | r1 | r4 g >c e4 r4') },
   { i: 'pluck', v: .33, pan: -.35, n: comp(tP, ['........*4', '01232123*8', '0123210123212321*8', '01232123*8'], { c: 58, n: 4 }) },
+  { i: 'choir', v: .2, pan: .15, n: seq(R(20), comp(CARTA_R, 'x-------*8', { c: 59 })) },
   { i: 'bass', v: .55, n: bass(tP, ['1-------*4', '1-----5-*8', '1--15-8-*7', '1---5-3-', '1--15-8-*7', '1-------']) },
   { i: 'drums', v: .3, n: drums(28, ['................*2', '................', '........m.m.mmmm', 'k.m.m.m.k.m.m.m.*8', 'K.h.s.hkk.h.S.h.*7', 'K.h.s.hkkktts.SS', 'Y.h.s.hkk.h.S.h.', 'K.h.s.hkk.h.S.h.*6', 'K.......y.......']) },
 ] }, 2);
@@ -63,7 +64,7 @@ const fP = [fA, fB, fA].join(' | ');
 const fonda = track({ bpm: 118, ch: [
   { i: 'flute', v: .48, n: seq(fAm, vol(fBm, .8), fAm) },
   { i: 'marimba', v: .3, pan: .3, n: seq(R(8), duet(fBm, fB.replace('G7sus', 'G7')), 'o5 l8 r2 r4 r g | r4 a g e2 | r2 r4 r c | r4 b a g2 | r2 r4 r g | r4 c+ e a2 | r1 | r4 g a >c4 r4') },
-  { i: 'pluck', v: .36, pan: -.25, n: comp(fP, 'x..x..x.|..x..x..*24', { c: 58, n: 4 }) },
+  { i: 'pluck', v: .36, pan: -.25, n: comp(fP, 'x..x..x.|..x..x..*24', { c: 62, n: 4 }) },
   { i: 'bass', v: .52, n: bass(fP, '1--55--5*24', { v: 7 }) },
   { i: 'drums', v: .22, n: drums(24, 'm.mmm.mmm.mmm.mm|m.mmm.mmw.mmm.mm*24') },
 ] }, 0);
