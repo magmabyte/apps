@@ -3,7 +3,7 @@ const G = (t, rows) => rows.map(([q, a, b, en, why]) => ({ t, q, a, b, en, why }
 const C = (t, rows) => rows.map(([s, a, o, en, why]) => ({ t, s, a, o, en, why }));
 const F = (t, rows) => rows.map(([es, en, x, alt]) => alt ? { t, es, en, x, alt } : { t, es, en, x });
 
-const YO = 'Yo ends in -o.', TU = 'Tú ends in -s.', EL = 'One person, no -s: ', N = 'They ends in -n.';
+const YO = 'Yo ends in -o.', TU = 'Tú ends in -s.', EL = 'One person, no -s: ', N = '"They" ends in -n.';
 export default {
   topics: {
     presente: { title: 'El presente', titleEn: 'Verbs find their beat', short: 'yo -o, tú -s, él/ella -a or -e, nosotros -mos, ellos -n.', page: [
@@ -61,10 +61,10 @@ export default {
       ['Ella ___ el mar.', 'mira', 'miro', 'She watches the sea.', EL + 'mira.'],
       ['Yo ___ cartas.', 'escribo', 'escribe', 'I write letters.', YO],
       ['¿Tú ___ aquí?', 'comes', 'come', 'Do you eat here?', TU],
-      ['Nosotros ___ pan', 'comemos', 'comen', 'we eat bread', 'We ends in -mos: comemos.'],
+      ['Nosotros ___ pan', 'comemos', 'comen', 'we eat bread', '"We" ends in -mos: comemos.'],
       ['La gente ___', 'baila', 'bailan', 'people dance', 'Gente is one crowd: baila.'],
       ['Ellas ___ aquí.', 'viven', 'vives', 'They live here.', N],
-      ['No ___ inglés.', 'hablo', 'habla', "I don't speak English.", YO],
+      ['Yo no ___ inglés.', 'hablo', 'habla', "I don't speak English.", YO],
     ]),
     ...G('irregulares', [
       ['Yo ___ hambre.', 'tengo', 'tiene', 'I am hungry.', 'Go-go verb: tengo. You HAVE hunger.'],
@@ -83,16 +83,16 @@ export default {
       ['Tú ___ bien.', 'juegas', 'jugas', 'You play well.', 'Jugar: u breaks into ue.'],
       ['Yo ___ el mar.', 'veo', 'vo', 'I see the sea.', 'Ver: yo veo.'],
       ['¿Qué ___, Nico?', 'haces', 'hages', 'What are you doing, Nico?', 'Only yo gets the g: hago, but haces.'],
-      ['Yo ___ sopa.', 'pido', 'pedo', 'I order soup.', 'e turns into i: pido. (Pedo is a fart.)'],
+      ['Yo ___ sopa.', 'pido', 'pide', 'I order soup.', 'Yo ends in -o. And the e turned into i: pedir, pido.'],
     ]),
     ...G('reflexivos', [
       ['Yo ___ levanto.', 'me', 'se', 'I get up.', 'Yo goes with me.'],
       ['Tú ___ duchas.', 'te', 'se', 'You shower.', 'Tú goes with te.'],
-      ['Ella ___ peina.', 'se', 'le', 'She combs her hair.', 'Él, ella go with se.'],
-      ['Ellos ___ visten', 'se', 'nos', 'they get dressed', 'They go with se too.'],
+      ['Ella ___ peina.', 'se', 'su', 'She combs her hair.', 'She does it to herself: se. Su is only "her".'],
+      ['Ellos ___ van ya.', 'se', 'nos', 'They are leaving now.', 'They go with se: ellos se van.'],
       ['Hoy ___ vamos.', 'nos', 'se', 'We leave today.', 'We go with nos.'],
-      ['Me ___ tarde.', 'acuesto', 'acuesta', 'I go to bed late.', 'Me and -o belong together.'],
-      ['Te ___ pronto.', 'levantas', 'levanto', 'You get up early.', 'Te and -s belong together.'],
+      ['Yo me ___ tarde.', 'acuesto', 'acuesta', 'I go to bed late.', 'Yo, me and -o belong together.'],
+      ['Tú te ___ tarde.', 'levantas', 'levanto', 'You get up late.', 'Tú, te and -s belong together.'],
       ['Se ___ Celia.', 'llama', 'llamas', 'Her name is Celia.', 'Se with he/she: llama.'],
       ['___ lavo el pelo', 'Me', 'Mi', 'I wash my hair', 'I wash to myself THE hair: me lavo el pelo.'],
       ['___ llamo Celia.', 'Me', 'Yo', 'My name is Celia.', 'I call MYSELF Celia: me llamo.'],
@@ -114,7 +114,7 @@ export default {
     ]),
     ...C('irregulares', [
       ['Hoy ___ mucho viento.', 'hace', ['es', 'está', 'son'], "It's very windy today.", 'Weather uses hacer: hace viento.'],
-      ['No ___ dormir con esta música.', 'puedo', ['podo', 'puedes', 'podemos'], "I can't sleep with this music.", 'o breaks into ue: yo puedo.'],
+      ['Yo no ___ dormir con esta música.', 'puedo', ['podo', 'puedes', 'podemos'], "I can't sleep with this music.", 'o breaks into ue: yo puedo.'],
       ['Yo ___ la tarea en el barco.', 'hago', ['hace', 'haco', 'haces'], 'I do my homework on the boat.', 'Go-go verb: hago.'],
       ['Celia ___ mucha sed.', 'tiene', ['tengo', 'es', 'tene'], 'Celia is very thirsty.', 'You HAVE thirst: tiene sed.'],
       ['¿A qué hora ___ el concierto?', 'empieza', ['empeza', 'empiezo', 'empiezas'], 'What time does the concert start?', 'e breaks into ie: empieza.'],
@@ -126,43 +126,43 @@ export default {
       ['Los turistas ___ helado.', 'piden', ['peden', 'pide', 'pedimos'], 'The tourists order ice cream.', 'e turns into i: piden.'],
     ]),
     ...C('reflexivos', [
-      ['Yo ___ levanto a las siete.', 'me', ['te', 'se', 'mi'], 'I get up at seven.', 'Yo goes with me.'],
-      ['¿A qué hora ___ acuestas?', 'te', ['se', 'me', 'tú'], 'What time do you go to bed?', 'Acuestas ends in -s, so te.'],
+      ['Yo ___ quedo en la playa.', 'me', ['te', 'se', 'mi'], "I'm staying on the beach.", 'quedarse = to stay. Yo goes with me.'],
+      ['¿A qué hora ___ acuestas?', 'te', ['se', 'tú', 'ti'], 'What time do you go to bed?', 'Acuestas ends in -s, so te.'],
       ['Celia se ___ antes del show.', 'maquilla', ['maquillo', 'maquillas', 'maquillan'], 'Celia puts on make-up before the show.', 'Se with one person: maquilla.'],
       ['Nosotros ___ vamos a casa.', 'nos', ['se', 'me', 'nosotros'], 'We are leaving for home.', 'We go with nos: nos vamos.'],
-      ['Me ___ los dientes por la noche.', 'lavo', ['lava', 'lavas', 'lavan'], 'I brush my teeth at night.', 'Me lavo LOS dientes, not "mis".'],
+      ['Yo me ___ los dientes por la noche.', 'lavo', ['lava', 'lavas', 'lavan'], 'I brush my teeth at night.', 'Me lavo LOS dientes, not "mis".'],
       ['Quiero ___ en la arena.', 'sentarme', ['siento', 'sentarse', 'me sentar'], 'I want to sit down on the sand.', 'Two verbs: me rides on the end.'],
-      ['El gato ___ lava todo el día.', 'se', ['le', 'lo', 'te'], 'The cat washes himself all day.', 'He washes himself: se lava.'],
+      ['El gato ___ lava todo el día.', 'se', ['su', 'sí', 'él'], 'The cat washes himself all day.', 'He washes himself: se lava.'],
       ['¿Por qué te ___? ¡Quédate!', 'vas', ['va', 'voy', 'van'], 'Why are you leaving? Stay!', 'Te goes with -s: te vas.'],
       ['Los niños se ___ en el mar.', 'bañan', ['baña', 'bañas', 'bañamos'], 'The children bathe in the sea.', 'Children = they: -n.'],
-      ['Me ___ muy bien aquí.', 'siento', ['sento', 'sienta', 'sientes'], 'I feel very good here.', 'Sentirse breaks: me siento.'],
+      ['Yo me ___ muy bien aquí.', 'siento', ['sento', 'sienta', 'sientes'], 'I feel very good here.', 'Sentirse breaks: me siento.'],
     ]),
   ],
   frases: [
     ...F('presente', [
-      ['¿Hablas un poco de inglés?', 'Do you speak a little English?', ['habla', 'hablo']],
-      ['No entiendo esta palabra.', "I don't understand this word.", ['entiende', 'este']],
+      ['¿Hablas un poco de inglés?', 'Do you speak a little English?', ['hablo', 'una']],
+      ['No entiendo nada de nada.', "I don't understand anything at all.", ['entiende', 'nadie']],
       ['¿Dónde trabaja tu madre?', 'Where does your mother work?', ['trabajas', 'tú'], ['¿Tu madre dónde trabaja?']],
       ['Vivo con mi abuela.', 'I live with my grandmother.', ['vive', 'mis']],
       ['¿Qué significa esta palabra?', 'What does this word mean?', ['significas', 'este'], ['¿Esta palabra qué significa?']],
       ['Busco un regalo para Celia.', "I'm looking for a present for Celia.", ['busca', 'una']],
-      ['¿Por qué no bailas conmigo?', "Why don't you dance with me?", ['baila', 'yo']],
+      ['¿Por qué no bailas conmigo?', "Why don't you dance with me?", ['bailo', 'yo'], ['¿Por qué conmigo no bailas?']],
       ['Celia canta mejor que Nico.', 'Celia sings better than Nico.', ['cantan', 'más']],
     ]),
     ...F('irregulares', [
-      ['¿Puedes repetir, por favor?', 'Can you repeat that, please?', ['puedo', 'repites'], ['Por favor, ¿puedes repetir?']],
+      ['¿Puedes repetir la pregunta?', 'Can you repeat the question?', ['puedo', 'repites']],
       ['¿Puedo entrar con mi perro?', 'May I come in with my dog?', ['puede', 'entro']],
-      ['¿Qué tiempo hace?', "What's the weather like?", ['es', 'cuál']],
+      ['¿Qué tiempo hace?', "What's the weather like?", ['es', 'está']],
       ['Tengo mucha hambre.', 'I am very hungry.', ['soy', 'mucho']],
       ['No sé bailar salsa.', "I don't know how to dance salsa.", ['sabe', 'bailo']],
       ['¿Cuántos años tienes?', 'How old are you?', ['eres', 'tengo']],
       ['Prefiero la playa a la montaña.', 'I prefer the beach to the mountain.', ['prefiere', 'el']],
       ['¿A qué hora empieza el concierto?', 'What time does the concert start?', ['empiezo', 'la'], ['¿El concierto a qué hora empieza?', '¿A qué hora el concierto empieza?']],
-      ['Tienes razón, llueve mucho.', "You're right, it's raining a lot.", ['eres', 'llover'], ['Llueve mucho, tienes razón.']],
+      ['Tengo ganas de ver el mar.', 'I feel like seeing the sea.', ['tiene', 'veo']],
     ]),
     ...F('reflexivos', [
       ['¿A qué hora te levantas?', 'What time do you get up?', ['levanto', 'se']],
-      ['Me lavo las manos.', 'I wash my hands.', ['mis', 'lava']],
+      ['Me lavo las manos.', 'I wash my hands.', ['mi', 'lava']],
       ['No me siento muy bien.', "I don't feel very well.", ['siente', 'soy']],
       ['¿Cómo te sientes?', 'How do you feel?', ['siento', 'se']],
       ['¿Por qué se ríe Celia?', 'Why is Celia laughing?', ['río', 'te'], ['¿Por qué Celia se ríe?', '¿Celia por qué se ríe?']],

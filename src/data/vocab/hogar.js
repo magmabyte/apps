@@ -23,6 +23,7 @@ export default [
   { id: 'hijo', es: 'hijo', en: 'son', art: 'el', pos: 'n', z: 2, ex: 'Lupe tiene un hijo.', exEn: 'Lupe has a son.', alt: ['child'], note: 'Los hijos = sons, or sons and daughters.' },
   { id: 'hija', es: 'hija', en: 'daughter', art: 'la', pos: 'n', z: 2, ex: 'Su hija es muy simpática.', exEn: 'Her daughter is very nice.', note: 'J sounds like a strong English H: "EE-ha".' },
   { id: 'nino', es: 'niño', en: 'boy', art: 'el', pos: 'n', z: 2, ex: 'El niño quiere una manzana.', exEn: 'The boy wants an apple.', alt: ['child', 'kid'], note: 'Los niños = the children, boys and girls.' },
+  { id: 'chico', es: 'chico', en: 'young guy', art: 'el', pos: 'n', z: 2, ex: 'El chico escucha música.', exEn: 'The guy listens to music.', alt: ['boy', 'guy', 'lad', 'teenager'], note: 'La chica = the young woman. Chico can also mean small.' },
   { id: 'nina', es: 'niña', en: 'girl', art: 'la', pos: 'n', z: 2, ex: 'La niña come fruta.', exEn: 'The girl eats fruit.', alt: ['child', 'kid'], note: 'Without its tilde, nina is not a word!' },
   { id: 'amiga', es: 'amiga', en: 'friend (f)', art: 'la', pos: 'n', z: 2, ex: 'Mi amiga vive en el pueblo.', exEn: 'My friend lives in the village.', alt: ['friend'], note: 'All women: amigas. Mixed group: amigos.' },
   { id: 'perro', es: 'perro', en: 'dog', art: 'el', pos: 'n', z: 2, ex: 'El perro tiene hambre.', exEn: 'The dog is hungry.', note: 'Roll the RR! Pero, with one R, means "but".' },

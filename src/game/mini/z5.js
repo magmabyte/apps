@@ -97,7 +97,7 @@ export async function taxi(s, { to = 'museo', name = '', look = 'hombre', ride =
     const next = i === dest[0] && j === dest[1]; let said = false; const ax = x, ay = y, len = Math.hypot(TX[i] - ax, TY[j] - ay); let k = 0; while (k < len) { if (!said && !next && (!msgT) && (m || !right || !was)) { said = true; speak(); } await step1(); k += (talk > 0 ? .16 : .44) * (I.down('down') ? .35 : 1); const u = Math.min(1, k / len); x = ax + (TX[i] - ax) * u; y = ay + (TY[j] - ay) * u; if (next) stop = false; }
     if (!said && !next && !(m || !right)) ins = indic(ruta(i, j, d, dest));
   }
-  for (const id of ['izquierda', 'derecha', 'recto']) R.grade(id, wrong < 2); snd('perfect'); burst(x, y, 30, { c: ['#ffd84a', '#fff', T[3]], v: 2 }); msg = ''; ins = { es: '¡Hemos llegado!', en: '' }; await wait(700); off(); return { wrong, stars: wrong === 0 ? 3 : wrong < 3 ? 2 : 1 };
+  for (const id of ['izquierda', 'derecha', 'recto']) R.grade(id, wrong < 2); snd('perfect'); burst(x, y, 30, { c: ['#ffd84a', '#fff', T[3]], v: 2 }); msg = ''; ins = { es: '¡Aquí! ¡Perfecto!', en: '' }; await wait(700); off(); return { wrong, stars: wrong === 0 ? 3 : wrong < 3 ? 2 : 1 };
 }
 
 // ---------------------------------------------------------------------------------------------- whisper
@@ -143,5 +143,18 @@ export async function tablillas(s, items, { words = PREGUNTAS, sprite = 'esfinge
     I.clear(); snd('open'); voice(vkey('esfinge', plain(it.r, { all: 'es' }))); let n = 0; for (; ;) { await tick(); n++; k = Math.max(0, 1 - n / T); if (I.rep('left')) { sel = (sel + words.length - 1) % words.length; snd('move'); } if (I.rep('right')) { sel = (sel + 1) % words.length; snd('move'); } for (let q = 0; q < words.length; q++) if (I.hit(String(q + 1))) { sel = q; out = q; } if (I.hit('a')) out = sel; if (out !== undefined || k <= 0) break; }
     const right = words[out] === it.a; res = 1; if (right) { ok++; snd('perfect'); burst(6 + sel * 62 + 30, 140, 20, { c: ['#ffd84a', '#fff'], up: 1 }); } else { snd('wrong'); shake(180, 2); } R.grade(ids[it.a], right); voice(vkey('word', it.a)); await wait(right ? 600 : 1300); off();
   } return ok;
+}
+// ---------------------------------------------------------------------------------------------- telling the time
+// horas(s, [[h, m], …], title) : an analogue clock shows a time, pick the sentence. → number right
+const HORA = ['', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce'];
+export const hora = (h, m) => { const v = m > 30 ? h % 12 + 1 : h; return `${v === 1 ? 'Es la' : 'Son las'} ${HORA[v]}${{ 0: ' en punto', 15: ' y cuarto', 30: ' y media', 45: ' menos cuarto' }[m]}.`; };
+for (let h = 1; h <= 12; h++) for (const m of [0, 15, 30, 45]) line('bibliotecario', hora(h, m));
+export async function horas(s, list, title = '¿Qué hora es?') {
+  let ok = 0; for (const [h, m] of list) { if (L.bot) { const k = L.bot.roll(); R.grade('hora', k); if (k) ok++; continue; } const right = hora(h, m), ds = shuf([hora(h, [0, 15, 30, 45].filter(q => q !== m)[Math.random() * 3 | 0]), hora(h % 12 + 1, m), hora((h + 10) % 12 + 1, m), hora(m ? m / 5 : 12, 0)].filter((x, i, a) => x !== right && a.indexOf(x) === i)).slice(0, 3), ops = shuf([right, ...ds]); let sel = 0, res = null, sp = 0;
+    const off = layer(t => { g.globalAlpha = .7; rect(0, 0, W, H, '#1c1530'); g.globalAlpha = 1; win(60, 22, 200, 148, { tab: title, tabc: '#8a5ad0' }); const cx = 160, cy = 63; sp = Math.min(1, sp + .04); g.fillStyle = C.ink; g.beginPath(); g.arc(cx, cy, 33, 0, 7); g.fill(); g.fillStyle = '#c79a2a'; g.beginPath(); g.arc(cx, cy, 32, 0, 7); g.fill(); g.fillStyle = '#fffdf4'; g.beginPath(); g.arc(cx, cy, 28, 0, 7); g.fill(); for (let i = 1; i <= 12; i++) { const a = i / 12 * 6.283 - 1.571; if (i % 3 === 0) text(String(i), cx + Math.cos(a) * 22, cy + Math.sin(a) * 22 - 3, { al: 'c', font: 'tiny', col: C.ink }); else rect(cx + Math.cos(a) * 24, cy + Math.sin(a) * 24, 1, 1, C.ink); }
+      const k = E.out(sp), hand = (a, l, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * l, cy + Math.sin(a) * l); g.stroke(); g.lineWidth = 1; }; hand(((h % 12) + m / 60) / 12 * 6.283 * k - 1.571, 13, 3, C.red); hand(m / 60 * 6.283 * k - 1.571, 20, 2, C.ink); rect(cx - 1, cy - 1, 3, 3, C.gold);
+      ops.forEach((o, i) => { const y = 100 + i * 16, on = i === sel; rrect(72, y, 176, 15, res ? o === right ? C.green : C.line : on ? C.gold : C.line); rrect(73, y + 1, 174, 13, res ? o === right ? '#bdeeb8' : on ? '#ffc4c4' : '#fffdf5' : on ? '#ffe7a3' : '#fffdf5'); text(o, 160, y + 4, { al: 'c' }); }); }, 78);
+    I.clear(); for (; ;) { await tick(); if (I.rep('up')) { sel = (sel + 3) % 4; snd('move'); } if (I.rep('down')) { sel = (sel + 1) % 4; snd('move'); } if (I.hit('a')) break; } res = 1; voice(vkey('bibliotecario', right)); const k = ops[sel] === right; R.grade('hora', k); if (k) { ok++; snd('perfect'); burst(160, 63, 18, { c: ['#ffd84a', '#fff'] }); } else { snd('wrong'); shake(160, 2); } await wait(k ? 700 : 1500); off(); }
+  return ok;
 }
 void [wrap, tween, E, drawPortrait, NAMES, ask];
