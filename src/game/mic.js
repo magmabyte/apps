@@ -1,0 +1,3 @@
+// Optional: say the word aloud (browser SpeechRecognition). Off by default, always has a keyboard fallback.
+const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition); let rec = null;
+export const mic = { ok: !!SR, err: null, listen(cb) { if (!SR) return; mic.stop(); try { rec = new SR(); rec.lang = 'es-MX'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = true; rec.onresult = e => { const h = []; for (const r of e.results) for (const a of r) h.push(a.transcript); cb(h); }; rec.onerror = e => { mic.err = e.error; }; rec.start(); } catch { } }, stop() { if (rec) { try { rec.abort(); } catch { } rec = null; } } };

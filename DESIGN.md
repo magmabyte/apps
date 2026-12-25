@@ -1,6 +1,6 @@
 # ECOS — El misterio de la Isla Eñe
 A creature-collecting RPG in the spirit of early Game Boy classics (100% original IP) in which **Spanish is the magic system**.
-The player is an exchange student. Target player: English speaker, zero Spanish → solid A2 by the credits. ~6-8 h story + endless postgame. PC, keyboard. 384×216 pixels, integer-scaled.
+The player is an exchange student. Target player: English speaker, zero Spanish → solid A2 by the credits. ~6-8 h story + endless postgame. PC, keyboard. 320×180 pixels, integer-scaled.
 
 ## The one idea
 On Isla Eñe, when a word is spoken *with meaning* it leaves an **Eco** — a living creature. Every Eco IS a Spanish word. **El Silencio**, a grey hush, is making islanders forget their words; colours drain, Ecos go grey ("mudos"). An islander cannot re-learn a word they already owned. **Only someone hearing a word for the very first time can give it a new Eco. Only a beginner can save the island.** The player's ignorance is their superpower; every mistake is progress.

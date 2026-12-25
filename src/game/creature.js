@@ -1,0 +1,12 @@
+// Creature instances: stats, xp, damage.
+import { ECOS } from '../data/ecos.js'; import { MOVES, eff } from '../data/moves.js'; import { S } from '../core/state.js';
+export const xpFor = l => Math.floor(.8 * l ** 3 + 6 * l); let uid = Date.now() % 1e9;
+export function make(id, lvl, o = {}) { const E = ECOS[id]; if (!E) throw new Error('no eco ' + id); const c = { u: ++uid, id, lvl, xp: xpFor(lvl), iv: 4 + (Math.random() * 12 | 0), shiny: !!o.shiny, moves: [], st: null }; for (const [l, m] of E.learn) if (l <= lvl && !c.moves.includes(m)) c.moves.push(m); if (c.moves.length > 4) { const dmg = c.moves.filter(m => MOVES[m].power), sup = c.moves.filter(m => !MOVES[m].power); const keep = []; const fr = dmg.filter(m => MOVES[m].kind === 'frase').pop(), gr = dmg.filter(m => MOVES[m].kind === 'gramatica').pop(); if (fr) keep.push(fr); if (gr) keep.push(gr); for (const m of dmg.reverse()) if (keep.length < 4 - (sup.length ? 1 : 0) && !keep.includes(m)) keep.push(m); if (sup.length && keep.length < 4) keep.push(sup.pop()); c.moves = E.learn.map(x => x[1]).filter((m, i, a) => keep.includes(m) && a.indexOf(m) === i); } c.hp = maxhp(c); return c; }
+export const E = c => ECOS[c.id]; export const name = c => E(c).name; export const maxhp = c => Math.floor((2 * E(c).base.hp + c.iv) * c.lvl / 100) + c.lvl + 12; export const stat = (c, k) => Math.floor((2 * E(c).base[k] + c.iv) * c.lvl / 100) + 5;
+const ST = n => n >= 0 ? 1 + .3 * n : 1 / (1 - .3 * n);
+export function damage(a, d, mv, as, ds, mult = 1) { const m = MOVES[mv]; if (!m.power) return { dmg: 0, e: 1 }; const e = eff(m.type, E(d).types), stab = E(a).types.includes(m.type) ? 1.3 : 1; const A = stat(a, 'atk') * ST(as.atk) * (a.st === 'quemado' ? .8 : 1), D = stat(d, 'def') * ST(ds.def); const dmg = Math.max(1, Math.floor(((2 * a.lvl / 5 + 2) * m.power * A / D / 50 + 2) * e * stab * mult * (.92 + Math.random() * .16))); return { dmg, e }; }
+export const spd = (c, s) => stat(c, 'spd') * ST(s.spd);
+export function gainXp(c, n) { c.xp += n; let ups = 0; while (c.lvl < 60 && c.xp >= xpFor(c.lvl + 1)) { const h = maxhp(c); c.lvl++; c.hp += maxhp(c) - h; ups++; } return ups; }
+export const xpFrac = c => (c.xp - xpFor(c.lvl)) / (xpFor(c.lvl + 1) - xpFor(c.lvl)); export const newMoves = c => E(c).learn.filter(([l, m]) => l === c.lvl && !c.moves.includes(m)).map(x => x[1]);
+export function heal(party = S.party) { for (const c of party) { c.hp = maxhp(c); c.st = null; } }
+export const canEvolve = c => E(c).evo && c.lvl >= E(c).evo.lvl;
