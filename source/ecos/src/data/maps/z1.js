@@ -86,7 +86,7 @@ export const scripts = {
     await s.say('nico', '{Aquí hablamos español. Contigo, despacio.|We speak Spanish here. With you, slowly.|3} {Por ahora.|For now.|3}', 'happy');
     await s.emote('rosa', '!'); await s.say('rosa', '{¡La sopa!|The soup!|1} {¡La sopa está sola!|The soup is all alone!|2}', 'surprised'); await s.walk('rosa', 'up 6', 5); s.hide('rosa');
     s.face('nico', 'down'); await s.say('nico', '{Nuestra casa es la casa azul.|Our house is the blue house.|3} {Di «hola» a todos. Es gratis.|Say "hola" to everybody. It is free.|3}', 'happy'); await s.walk('nico', 'up 5', 7); s.hide('nico'); s.show('nico', 18, 3, 'down');
-    s.set('z1_muelle'); await s.say(null, s.I.touch ? 'Cross: walk. Slide your thumb further out: run. Enter: talk and look at things. Say hello to anyone you like!' : 'Arrow keys: walk. Hold Shift: run. Enter: talk and look at things. Say hello to anyone you like!'); s.quest('main', '{Ve a la casa azul de Rosa.|Go to Rosa\'s blue house.|3}');
+    s.set('z1_muelle'); await s.say(null, s.I.touch ? 'Drag your thumb anywhere: walk. Further out: run. Or tap a place, a thing or a person to go there. Say hello to anyone you like!' : 'Arrow keys: walk. Hold Shift: run. Enter: talk and look at things. Say hello to anyone you like!'); s.quest('main', '{Ve a la casa azul de Rosa.|Go to Rosa\'s blue house.|3}');
   },
   // --- first time in the house: the letter and the sticky notes. Runs on every entry, guarded by flags.
   async z1_casa(s) {

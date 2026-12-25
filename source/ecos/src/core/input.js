@@ -1,20 +1,22 @@
 // Keyboard + gamepad → actions: up down left right a b menu flip(run/translate) replay log help 1-4. Text capture for typing.
 const MAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right', Enter: 'a', NumpadEnter: 'a', Space: 'a', KeyZ: 'a', KeyE: 'a', KeyX: 'b', Escape: 'b', Backspace: 'b', KeyM: 'menu', KeyC: 'flip', Tab: 'flip', KeyT: 'flip', KeyR: 'replay', KeyH: 'log', F1: 'help', ShiftLeft: 'run', ShiftRight: 'run', Digit1: '1', Digit2: '2', Digit3: '3', Digit4: '4', Digit5: '5', Numpad1: '1', Numpad2: '2', Numpad3: '3', Numpad4: '4', Numpad5: '5' };
 const BYKEY = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'a', ' ': 'a', Escape: 'b', Backspace: 'b', Tab: 'flip', Shift: 'run' }; // devices that send no physical key code
-const down = new Set(), q = new Set(), hits = new Set(), raw = new Map(); let rep = {}; const typed = [];
+const down = new Set(), q = new Set(), hits = new Set(), raw = new Map(); let rep = {}; const typed = []; let n = 0; const ask = {};
 const DIRS = ['up', 'down', 'left', 'right'];
 export const I = {
   typing: false, pad: false, touch: false,
   zones: [], zone(x, y, w, h, f) { I.zones.push({ x, y, w, h, f }); }, // drawn this frame: places a finger (or the mouse) can press
+  // which keys the screen of this moment listens to (asked in the last half second)
+  wants: (a, k = 30) => n - (ask[a] ?? -999) < k,
   any: false, last: 0, onFirst: [],
-  down: a => down.has(a), hit(a) { if (hits.has(a)) { hits.delete(a); return true; } return false; }, peek: a => hits.has(a),
+  down: a => down.has(a), hit(a) { ask[a] = n; if (hits.has(a)) { hits.delete(a); return true; } return false; }, peek: a => hits.has(a),
   // the direction pressed last wins, so changing direction feels immediate
   dir() { let d = null; for (const a of down) if (DIRS.includes(a)) d = a; return d; },
   // hit with auto-repeat for menus
   rep(a) { if (I.hit(a)) { rep[a] = 18; return true; } if (down.has(a) && rep[a] !== undefined && --rep[a] <= 0) { rep[a] = 5; return true; } return false; },
   chars() { return typed.splice(0); }, clear() { hits.clear(); q.clear(); typed.length = 0; rep = {}; },
   press(a) { q.add(a); }, hold(a, on = true) { down.delete(a); if (on) down.add(a); }, type(s) { for (const c of s) typed.push(c); }, enter() { typed.push('\nEnter'); }, back() { typed.push('\b'); },
-  step() { for (const a of q) hits.add(a); q.clear(); pad(); }, end() { hits.clear(); I.any = false; },
+  step() { n++; for (const a of q) hits.add(a); q.clear(); pad(); }, end() { hits.clear(); I.any = false; },
   reset() { down.clear(); raw.clear(); hits.clear(); q.clear(); rep = {}; dead = null; }, // focus lost: no key may stay stuck
 };
 const first = () => { I.any = true; I.last = performance.now(); for (const f of I.onFirst.splice(0)) f(); };
