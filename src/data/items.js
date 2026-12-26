@@ -5,4 +5,5 @@ export const ITEMS = {
   flor_item: { art: 'la', es: 'flor', en: 'flower', key: true, d: 'A flower for someone.' }, llave: { art: 'la', es: 'llave', en: 'key', key: true, d: 'It opens something.' }, billete: { art: 'el', es: 'billete', en: 'ticket', key: true, d: 'A ticket.' }, bufanda: { art: 'la', es: 'bufanda', en: 'scarf', key: true, d: 'A grey scarf.' }, partitura: { art: 'la', es: 'partitura', en: 'sheet music', key: true, d: 'A song with no verbs.' }, linterna: { art: 'la', es: 'linterna', en: 'lantern', key: true, d: 'Light for dark places.' },
   insignia: { art: 'la', es: 'insignia', en: 'badge', key: true, d: 'A silver leaf from the Whisper Club. It makes no noise.' },
   copa_ola: { art: 'la', es: 'copa de la ola', en: 'Wave Cup', key: true, d: 'First prize of the beach. Hold it to your ear: you can hear the sea.' },
+  aceite_nuevo: { art: 'el', es: 'aceite nuevo', en: 'new oil', key: true, d: 'The first oil of the harvest. Weighed against bread.' },
 };
