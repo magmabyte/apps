@@ -73,6 +73,7 @@ const R = [
   ['temperatura', 'temperatura', 'temperature', 'la', 'n', 5, '¿Qué temperatura hace hoy?', 'What is the temperature today?', 'Words in -ura are feminine: la cultura, la aventura.'],
   ['grado', 'grado', 'degree (heat)', 'el', 'n', 5, 'Estamos a treinta grados.', 'It is thirty degrees.', 'Celsius! 30 grados is hot. A university degree: título.', ['degree', 'grade']],
   ['nublado', 'nublado', 'cloudy', null, 'adj', 5, 'El cielo está nublado.', 'The sky is cloudy.', 'From nube (cloud). Weather states use estar.', ['nublada', 'overcast']],
+  ['marear', 'marear', 'to make dizzy', null, 'v', 5, 'El barco me marea un poco.', 'The boat makes me a little dizzy.', 'From mar, the sea. Me mareo = I feel dizzy or seasick.', ['make dizzy']],
   // Z6 Alhama Blanca + the tower: sea stories
   ['aguacero', 'aguacero', 'downpour', 'el', 'n', 6, 'Anoche cayó un aguacero.', 'There was a downpour last night.', 'You can see the agua inside: sudden, heavy rain.', ['heavy shower', 'cloudburst']],
   ['marea', 'marea', 'tide', 'la', 'n', 6, 'La luna mueve la marea.', 'The moon moves the tide.', 'From mar. «Estar mareado» = to feel dizzy or seasick.'],

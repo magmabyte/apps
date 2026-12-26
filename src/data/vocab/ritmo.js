@@ -80,6 +80,7 @@ export default [
   { id: 'explicar', es: 'explicar', en: 'to explain', art: null, pos: 'v', z: 5, ex: '¿Puedes explicar esta palabra?', exEn: 'Can you explain this word?', alt: ['explain'], note: 'C becomes QU before E: yo expliqué.' },
   { id: 'significar', es: 'significar', en: 'to mean', art: null, pos: 'v', z: 5, ex: '¿Qué significa este cartel?', exEn: 'What does this sign mean?', alt: ['mean', 'to signify'], note: 'Your best question: ¿Qué significa?' },
   { id: 'esperar', es: 'esperar', en: 'to wait', art: null, pos: 'v', z: 5, ex: 'Tengo que esperar el tren.', exEn: 'I have to wait for the train.', alt: ['wait', 'to wait for', 'to hope'], note: 'Also "to hope": in Spanish, waiting is hoping.' },
+  { id: 'interrumpir', es: 'interrumpir', en: 'to interrupt', art: null, pos: 'v', z: 5, ex: 'Perdón, ¿puedo interrumpir?', exEn: 'Sorry, may I interrupt?', alt: ['interrupt'], note: 'Regular: interrumpo, interrumpes.' },
   // zone 6
   { id: 'campana', es: 'campana', en: 'bell', art: 'la', pos: 'n', z: 6, ex: 'La campana sonó tres veces.', exEn: 'The bell rang three times.', note: 'It lives in a campanario, high in the tower.' },
   { id: 'cuento', es: 'cuento', en: 'short story', art: 'el', pos: 'n', z: 6, ex: 'Mi abuela me contaba cuentos.', exEn: 'My grandma used to tell me stories.', alt: ['story', 'tale'], note: '"Érase una vez..." = Once upon a time.' },

@@ -77,6 +77,7 @@ export default [
   { id: 'preocupado', es: 'preocupado', en: 'worried', art: null, pos: 'adj', z: 5, ex: 'Nico está preocupado por ti.', exEn: 'Nico is worried about you.', note: "\"No te preocupes\" = don't worry" },
   { id: 'esconder', es: 'esconder', en: 'to hide', art: null, pos: 'v', z: 5, ex: '¿Dónde vas a esconder la llave?', exEn: 'Where are you going to hide the key?', alt: ['ocultar'], note: 'Hide-and-seek is el escondite' },
   { id: 'necesitar', es: 'necesitar', en: 'to need', art: null, pos: 'v', z: 5, ex: '¿Necesitas ayuda?', exEn: 'Do you need help?', alt: ['need'], note: 'Close to "necessity". Regular: necesito, necesitas' },
+  { id: 'silenciar', es: 'silenciar', en: 'to silence', art: null, pos: 'v', z: 5, ex: 'Nadie puede silenciar tu voz.', exEn: 'Nobody can silence your voice.', alt: ['to mute'], note: 'Silencio + -ar. Also what you do to a phone' },
   // Z6
   { id: 'sueno', es: 'sueño', en: 'dream', art: 'el', pos: 'n', z: 6, ex: 'Anoche tuve un sueño muy raro.', exEn: 'Last night I had a very strange dream.', alt: ['sleep'], note: 'Tengo sueño = I am sleepy. Soñar = to dream' },
   { id: 'recordar', es: 'recordar', en: 'to remember', art: null, pos: 'v', z: 6, ex: 'Ella recuerda todos los nombres.', exEn: 'She remembers all the names.', alt: ['acordarse', 'to remind'], note: 'A record helps you remember' },
