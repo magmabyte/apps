@@ -7,6 +7,7 @@ const jobs = new Map(); let FIN = false; const un = []; const add = (who, text, 
 Object.assign(CAST, { sereno: ['Alonso', .9], oso: ['Lorenzo', .82] }); // the whisper club
 const line = (who, l, pack) => { for (const g of isGend(l) ? ['o', 'a'] : ['o']) add(who, spoken(l, g), null, pack); };
 for (const v of VOCAB) { add('word', (v.art ? v.art + ' ' : '') + v.es, null, 'w' + (v.z <= 2 ? 1 : v.z <= 4 ? 2 : 3)); add('ex', v.ex, null, 'x' + (v.z <= 2 ? 1 : v.z <= 4 ? 2 : 3)); } for (const w of ['no', 'todavía no', 'espera', 'casi', 'hoy no', '¡ya!']) add('word', w, null, 'w1');
+Object.assign(CAST, { calma: ['Marta', .9], prisa: ['Alonso', 1.1] }); // the mountain race
 for (const z in GRAMMAR) { for (const q of GRAMMAR[z].cloze) add('ex', q.s.replace(/_+/, q.a), null, 'g' + (z <= 3 ? 1 : 2)); for (const q of GRAMMAR[z].frases) add('ex', q.es, null, 'g' + (z <= 3 ? 1 : 2)); }
 for (const e of Object.values(ECOS)) { add('eco', e.name, null, 'e'); add('dex', e.dex, null, 'e'); } for (const m of Object.values(MOVES)) add('call', `¡${m.imp}!`, null, 'e'); for (const m of Object.values(MAPS)) if (!m.indoor) add('place', m.name, null, 'e'); for (const n in PAGES) add('mateo', PAGES[n].map(l => spoken(l)).join(' '), vkey('mateo', 'p' + n), 'm'); for (const g of ['o', 'a']) add('rosa', CARTA_ES(g), null, 'm');
 // dialogue in map data
