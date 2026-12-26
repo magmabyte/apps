@@ -75,6 +75,7 @@ export default [
   { id: 'temprano', es: 'temprano', en: 'early', art: null, pos: 'adv', z: 5, ex: 'Tengo que salir temprano.', exEn: 'I have to leave early.', alt: ['pronto'], note: 'The opposite is tarde' },
   { id: 'empezar', es: 'empezar', en: 'to begin', art: null, pos: 'v', z: 5, ex: 'La fiesta va a empezar.', exEn: 'The party is going to begin.', alt: ['to start', 'begin', 'start', 'comenzar'], note: 'E splits when stressed: empieza. Also comenzar' },
   { id: 'terminar', es: 'terminar', en: 'to finish', art: null, pos: 'v', z: 5, ex: 'Tengo que terminar esta carta.', exEn: 'I have to finish this letter.', alt: ['to end', 'finish', 'end', 'acabar'], note: 'A bus terminal is where the line termina' },
+  { id: 'confundir', es: 'confundir', en: 'to confuse', art: null, pos: 'v', z: 5, ex: 'Estas dos palabras me confunden.', exEn: 'These two words confuse me.', alt: ['confuse', 'to mix up'], note: 'Estoy confundido = I am confused' },
   // Z6
   { id: 'ayer', es: 'ayer', en: 'yesterday', art: null, pos: 'adv', z: 6, ex: 'Ayer leí tu carta.', exEn: 'Yesterday I read your letter.', note: 'Sounds like "eye-AIR". Anteayer = the day before yesterday' },
   { id: 'hace', es: 'hace', en: 'ago', art: null, pos: 'adv', z: 6, ex: 'Rosa llegó hace muchos años.', exEn: 'Rosa arrived many years ago.', note: 'It comes first: hace dos días = two days ago. From hacer' },
