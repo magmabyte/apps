@@ -80,6 +80,7 @@ export default [
   { id: 'cenar', es: 'cenar', en: 'to have dinner', art: null, pos: 'v', z: 5, ex: 'Vamos a cenar a las diez.', exEn: "We're going to have dinner at ten.", alt: ['to dine', 'have dinner'], note: 'Spanish has verbs for meals: desayunar, cenar.' },
   { id: 'hervir', es: 'hervir', en: 'to boil', art: null, pos: 'v', z: 5, ex: 'El agua ya hierve.', exEn: 'The water is boiling now.', alt: ['boil'], note: 'E splits when stressed: el agua hierve.' },
   { id: 'encender', es: 'encender', en: 'to light', art: null, pos: 'v', z: 5, ex: 'Voy a encender una vela.', exEn: "I'm going to light a candle.", alt: ['light', 'light up', 'turn on', 'prender'], note: 'Also turn on a lamp. Latin America: prender.' },
+  { id: 'incendiar', es: 'incendiar', en: 'to set on fire', art: null, pos: 'v', z: 5, ex: 'El dragón quiere incendiar la torre.', exEn: 'The dragon wants to set the tower on fire.', alt: ['set on fire', 'to burn down'], note: 'Un incendio is a big fire. Think "incendiary".' },
   // zone 6
   { id: 'aceituna', es: 'aceituna', en: 'olive', art: 'la', pos: 'n', z: 6, ex: 'Comimos aceitunas en el patio.', exEn: 'We ate olives in the courtyard.', alt: ['oliva'], note: 'The aceituna makes the aceite.' },
   { id: 'uva', es: 'uva', en: 'grape', art: 'la', pos: 'n', z: 6, ex: 'Comí doce uvas a medianoche.', exEn: 'I ate twelve grapes at midnight.', note: 'At New Year: twelve grapes, twelve wishes.' },

@@ -70,6 +70,7 @@ export default [
   { id: 'conducir', es: 'conducir', en: 'to drive', art: null, pos: 'v', z: 5, ex: '¿Sabes conducir?', exEn: 'Do you know how to drive?', alt: ['manejar'], note: 'Latin America says manejar. Yo conduzco' },
   { id: 'esquina', es: 'esquina', en: 'street corner', art: 'la', pos: 'n', z: 5, ex: 'Te espero en la esquina.', exEn: "I'll wait for you on the corner.", alt: ['corner'], note: 'Outside corner = esquina. Inside a room = rincón' },
   { id: 'taxi', es: 'taxi', en: 'taxi', art: 'el', pos: 'n', z: 5, ex: 'Tomamos un taxi al centro.', exEn: 'We take a taxi to the centre.', alt: ['cab'], note: 'Same word, and masculine: el taxi' },
+  { id: 'enfriar', es: 'enfriar', en: 'to cool down', art: null, pos: 'v', z: 5, ex: 'El viento va a enfriar la sopa.', exEn: 'The wind is going to cool the soup.', alt: ['to chill', 'to cool'], note: 'Frío is inside. The accent moves: yo enfrío' },
   // Z6
   { id: 'destino', es: 'destino', en: 'destination', art: 'el', pos: 'n', z: 6, ex: 'La torre es nuestro destino.', exEn: 'The tower is our destination.', alt: ['fate', 'destiny'], note: 'Also destiny. Maybe every trip has both' },
   { id: 'kilometro', es: 'kilómetro', en: 'kilometre', art: 'el', pos: 'n', z: 6, ex: 'Caminamos diez kilómetros ayer.', exEn: 'We walked ten kilometres yesterday.', alt: ['kilometer'], note: 'Stress the second part: ki-LÓ-me-tro' },

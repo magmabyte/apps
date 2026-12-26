@@ -77,6 +77,7 @@ const R = [
   ['pastilla', 'pastilla', 'pill', 'la', 'n', 5, 'Tienes que tomar una pastilla.', 'You have to take a pill.', 'You tomar (take, drink) pills. Think "pastille".', ['tablet', 'píldora']],
   ['desierto', 'desierto', 'desert', 'el', 'n', 5, 'Hace mucho calor en el desierto.', 'It is very hot in the desert.', 'The dry one, not dessert: that is postre.'],
   ['polvo', 'polvo', 'dust', 'el', 'n', 5, 'Hay polvo en mis zapatos.', 'There is dust on my shoes.', 'Also "powder": leche en polvo. An octopus is a pulpo!', ['powder']],
+  ['aburrir', 'aburrir', 'to bore', null, 'v', 5, 'Esta película me va a aburrir.', 'This film is going to bore me.', 'Estoy aburrido = I am bored. Soy aburrido = I am boring!', ['bore']],
   // Z6 Alhama Blanca + the tower: places that remember
   ['biblioteca', 'biblioteca', 'library', 'la', 'n', 6, 'Alma trabajó en la biblioteca.', 'Alma worked in the library.', 'False friend: librería is a bookshop, not a library.'],
   ['columna', 'columna', 'column', 'la', 'n', 6, 'El patio tenía ocho columnas.', 'The courtyard had eight columns.', 'Also your spine: columna vertebral. Here the n is spoken.', ['pillar', 'spine']],

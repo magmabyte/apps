@@ -72,6 +72,7 @@ const R = [
   ['zoologico', 'zoológico', 'zoo', 'el', 'n', 5, 'Mañana vamos al zoológico.', 'Tomorrow we are going to the zoo.', 'Say both o\'s: so-o-LÓ-hi-co. In short: el zoo.', ['el zoo']],
   ['jaula', 'jaula', 'cage', 'la', 'n', 5, 'Tienes que abrir la jaula.', 'You have to open the cage.', 'Its old cousin is "jail".'],
   ['reciclar', 'reciclar', 'to recycle', null, 'v', 5, 'En casa reciclamos el papel.', 'At home we recycle paper.', 'Regular -ar verb: reciclo, reciclas, recicla.', ['recycle']],
+  ['paralizar', 'paralizar', 'to paralyse', null, 'v', 5, 'El miedo no me va a paralizar.', 'Fear is not going to paralyse me.', 'Z becomes C before E: yo paralicé.', ['paralyse', 'to paralyze', 'paralyze']],
   // Z6 Alhama Blanca: courtyards, harvest, legends
   ['olivo', 'olivo', 'olive tree', 'el', 'n', 6, 'Mi abuelo plantó este olivo.', 'My grandfather planted this olive tree.', 'The tree is olivo; the fruit is aceituna.', ['olive']],
   ['naranjo', 'naranjo', 'orange tree', 'el', 'n', 6, 'Leíamos debajo del naranjo.', 'We used to read under the orange tree.', 'Tree in -o, fruit in -a: naranjo, naranja. Manzano, manzana.'],

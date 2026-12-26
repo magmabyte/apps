@@ -78,6 +78,7 @@ export default [
   { id: 'barrer', es: 'barrer', en: 'to sweep', art: null, pos: 'v', z: 5, ex: 'Tengo que barrer el suelo.', exEn: 'I have to sweep the floor.', alt: ['sweep'], note: 'Its tool is the escoba (broom).' },
   { id: 'empujar', es: 'empujar', en: 'to push', art: null, pos: 'v', z: 5, ex: 'No empujes, por favor.', exEn: "Don't push, please.", alt: ['push'], note: 'On doors: empuje = push, tire = pull.' },
   { id: 'cuidar', es: 'cuidar', en: 'to take care of', art: null, pos: 'v', z: 5, ex: 'Voy a cuidar a tu perro.', exEn: "I'm going to take care of your dog.", alt: ['take care', 'look after'], note: '"¡Cuidado!" (Careful!) is its cousin.' },
+  { id: 'arrullar', es: 'arrullar', en: 'to lull to sleep', art: null, pos: 'v', z: 5, ex: 'Mi abuela arrulla al bebé.', exEn: 'My grandma lulls the baby to sleep.', alt: ['to lull', 'lull'], note: 'With a soft song. Doves do it too: they coo.' },
   // zone 6
   { id: 'nieto', es: 'nieto', en: 'grandson', art: 'el', pos: 'n', z: 6, ex: 'Nico es el nieto de Rosa.', exEn: "Nico is Rosa's grandson.", alt: ['grandchild'], note: 'Granddaughter = nieta. Together: los nietos.' },
   { id: 'novio', es: 'novio', en: 'boyfriend', art: 'el', pos: 'n', z: 6, ex: 'Mi tía bailaba con su novio.', exEn: 'My aunt used to dance with her boyfriend.', alt: ['groom', 'fiancé'], note: 'Girlfriend = novia. At a wedding: groom and bride.' },
