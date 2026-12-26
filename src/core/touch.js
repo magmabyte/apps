@@ -3,13 +3,13 @@
 // Writing: a Spanish keyboard in two halves beside the picture (sideways, the phone's own one would hide the game).
 import { W, H, area, view, fit, g } from './gfx.js'; import { I } from './input.js'; import { L, layer } from './loop.js';
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; }, buzz = n => { try { navigator.vibrate?.(n); } catch { } };
-let WD = null; const root = el('div', 'tc'), left = el('div', 'chips l'), right = el('div', 'chips r'), kb = el('div', 'kb'), stick = el('div', 'stick', '<i></i>'), knob = stick.firstChild, hint = el('div', 'hint', 'Drag to walk, further to run. Tap a place or a person to go there.'); root.append(kb, left, right, stick, hint); root.hidden = true; stick.hidden = hint.hidden = true;
+let WD = null; const root = el('div', 'tc'), left = el('div', 'chips l'), right = el('div', 'chips r'), kb = el('div', 'kb'), stick = el('div', 'stick', '<i></i>'), knob = stick.firstChild, hint = el('div', 'hint', 'Drag to walk, further to run. Tap a place or a person to go there. A: talk, look.'); root.append(kb, left, right, stick, hint); root.hidden = true; stick.hidden = hint.hidden = true;
 // ---- signs at the edge
 const walking = () => I.wants('walk') && !WD?.M.lock, chip = (box, label, name, act, when) => { const b = el('button', 'chip', label); b.type = 'button'; b.tabIndex = -1; b.setAttribute('aria-label', name); b.addEventListener('pointerdown', e => { e.stopPropagation(); buzz(8); act(); }); box.append(b); return { b, when }; };
-const chips = [chip(left, '☰', 'Menú', () => I.press('menu'), () => walking()), chip(left, '←<small>X</small>', 'Atrás', () => I.press('b'), () => !I.typing && I.wants('b') && !I.wants('menu') && !I.wants('log')), chip(left, '✕', 'Dejarlo', () => I.type(['\nEscape']), () => I.typing && !I.must), chip(right, 'C<small>ES/EN</small>', 'Español / inglés', () => I.press('flip'), () => !I.typing && I.wants('flip')), chip(right, 'R<small>♪</small>', 'Otra vez', () => I.press('replay'), () => !I.typing && I.wants('replay'))];
+const chips = [chip(left, '☰', 'Menú', () => I.press('menu'), () => walking()), chip(left, '←<small>X</small>', 'Atrás', () => I.press('b'), () => !I.typing && I.wants('b') && !I.wants('menu') && !I.wants('log')), chip(left, '✕', 'Dejarlo', () => I.type(['\nEscape']), () => I.typing && !I.must), chip(right, 'A', 'Hablar o mirar', () => { drop(); I.press('a'); }, () => walking()), chip(right, 'C<small>ES/EN</small>', 'Español / inglés', () => I.press('flip'), () => !I.typing && I.wants('flip')), chip(right, 'R<small>♪</small>', 'Otra vez', () => I.press('replay'), () => !I.typing && I.wants('replay'))];
 // ---- Spanish keyboard in two halves (sideways)
-const KEYS = [['qwert', 'asdfg', 'zxcvb', 'áéíóú'], ['yuiop', 'hjklñ', ['n', 'm', 'ü', '⌫'], [' ', '⏎']]];
-for (const half of KEYS) { const h = el('div', 'half'); for (const row of half) { const r = el('div', 'row'); for (const k of row) { const b = el('button', 'k' + (k === ' ' ? ' sp' : k === '⏎' ? ' go' : k === '⌫' ? ' fn' : /[áéíóúü]/.test(k) ? ' ac' : ''), k === ' ' ? 'espacio' : k === '⏎' ? 'Enter' : k); b.type = 'button'; b.tabIndex = -1; b.addEventListener('pointerdown', () => { if (!I.typing) return; b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 110); buzz(6); k === '⌫' ? I.back() : k === '⏎' ? I.enter() : I.type(k); }); r.append(b); } h.append(r); } kb.append(h); }
+let okKey = null; const KEYS = [['qwert', 'asdfg', 'zxcvb', 'áéíóú'], ['yuiop', 'hjklñ', ['n', 'm', 'ü', '⌫'], [' ', '⏎']]];
+for (const half of KEYS) { const h = el('div', 'half'); for (const row of half) { const r = el('div', 'row'); for (const k of row) { const b = el('button', 'k' + (k === ' ' ? ' sp' : k === '⏎' ? ' go' : k === '⌫' ? ' fn' : /[áéíóúü]/.test(k) ? ' ac' : ''), k === ' ' ? 'espacio' : k === '⏎' ? 'OK' : k); if (k === '⏎') okKey = b; b.type = 'button'; b.tabIndex = -1; b.addEventListener('pointerdown', () => { if (!I.typing) return; b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 110); buzz(6); k === '⌫' ? I.back() : k === '⏎' ? I.enter() : I.type(k); }); r.append(b); } h.append(r); } kb.append(h); }
 // ---- layout
 // Always sideways. Held upright (or with the rotation lock on) the whole page is turned by 90 degrees, so turning the phone is all it takes.
 const turned = () => I.touch && innerHeight > innerWidth, size = () => turned() ? [innerHeight, innerWidth] : [innerWidth, innerHeight], local = e => turned() ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY];
@@ -28,7 +28,7 @@ function ends(wx, wy) {
   const it = M.items.find(i => i.x === x && (i.y === y)); if (it) { round(x, y); return { out }; }
   const b = (M.def.buildings || []).find(b => x >= b.x && x < b.x + b.w && y >= b.y - 1 && y < b.y + b.h); if (b && (b.door || b.locked)) return { out: [[b.dx, b.dy + 1, 'up', 'go']] };
   const w = warpAt(x, y); if (w) { for (let i = 0; i < (w.w || 1); i++) for (let j = 0; j < (w.h || 1); j++) { const X = w.x + i, Y = w.y + j; if (free(X, Y)) out.push([X, Y]); else for (const d of Dk) out.push([X - DIR[d][0], Y - DIR[d][1], d, 'go']); } return { out, warp: w }; }
-  const o = WD.objAt(x, y); if (o && (!free(x, y) || o.opt?.script || o.opt?.text)) { for (let i = 0; i < o.D.w; i++) for (let j = 0; j < o.D.h; j++) round(o.x + i, o.y + j); return { out }; }
+  const o = WD.objAt(x, y); if (o && (!free(x, y) || o.opt?.script || o.opt?.text || WD.noteAt(o) || o.D.word && Math.abs(x - M.P.x) + Math.abs(y - M.P.y) === 1)) { for (let i = 0; i < o.D.w; i++) for (let j = 0; j < o.D.h; j++) round(o.x + i, o.y + j); return { out }; }
   if (free(x, y)) return { out: [[x, y]] }; round(x, y); return { out, near: [x, y] };
 }
 function route(t) { // breadth first over free cells; doors and exits on the way are avoided unless they are the target
@@ -69,9 +69,9 @@ function steer() { // the stick: eight directions. The world has four: a slant w
   const h = dx < 0 ? 'left' : 'right', v = dy < 0 ? 'up' : 'down', a = Math.abs(dx), b = Math.abs(dy), hit = d => !free(P.x + DIR[d][0], P.y + DIR[d][1]); if (Math.min(a, b) > Math.max(a, b) * .45) { let d = P.dir === h ? v : h; if (hit(d)) d = d === h ? v : h; go(d); } else go(a > b ? h : v);
 }
 let sig = '', was = false; L.up.push(() => {
-  const ty = !!I.typing; if (ty !== was) { was = ty; root.classList.toggle('typing', ty); if (ty) drop(); else I.must = false; if (I.touch) refit(); }
+  const ty = !!I.typing; if (ty !== was) { was = ty; root.classList.toggle('typing', ty); if (ty) drop(); else I.must = I.blank = false; if (I.touch) refit(); }
   if (WD) { if (f?.mode === 'stick') steer(); else if (goal) follow(); } if (!I.touch) return; hint.hidden = used > 60 || !walking();
-  const s = chips.map(c => +!!c.when()).join(''); if (s !== sig) { sig = s; chips.forEach((c, i) => c.b.hidden = s[i] === '0'); }
+  if (walking()) chips[3].b.classList.toggle('on', WD.ahead()); if (ty) { const w = I.must || !I.blank ? 'OK' : 'No sé'; if (okKey.textContent !== w) okKey.textContent = w; } const s = chips.map(c => +!!c.when()).join(''); if (s !== sig) { sig = s; chips.forEach((c, i) => c.b.hidden = s[i] === '0'); }
 });
 // ---- phone manners
 let lock = null; const awake = async () => { if (lock || document.hidden) return; try { lock = await navigator.wakeLock?.request('screen'); lock?.addEventListener('release', () => { lock = null; }); } catch { lock = null; } };

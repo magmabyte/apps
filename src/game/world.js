@@ -100,6 +100,8 @@ layer(draw, 0);
 // ---- colour returns
 export async function colour() { const P = M.P; if (!isGray()) return; snd('colour'); music(null); M.hole = { x: P.x * 16 + 8, y: P.y * 16 + 4, r: 0 }; const f = M.def.gray; await tween(2600, k => { M.hole.r = k * k * 460; if (L.t % 2 === 0) { const a = Math.random() * 6.28; burst(M.hole.x - M.camx + Math.cos(a) * M.hole.r, M.hole.y - M.camy + Math.sin(a) * M.hole.r, 2, { c: ['#ff6b8a', '#ffd84a', '#6fe08a', '#6ac4ff', '#c58aff'], v: 1.2 }); } }); S.flags[f] = true; M.hole = null; amb(); refresh(); }
 // ---- main walking loop
+// is there something in front that A would do something with? (the A button of phones lights up)
+export const noteAt = o => !!(o?.D.word && !S.labels[o.D.word] && WORD[o.D.word]); export function ahead() { const [x, y] = frontCell(); if (facing() || M.items.some(i => i.x === x && i.y === y)) return true; const o = objAt(x, y); return !!(o && (o.opt?.script || o.opt?.text || o.D.word && WORD[o.D.word]) || M.def.water && /[~v]/.test(M.def.ground[y]?.[x] || '')); }
 export function facing() { const [x, y] = frontCell(); let n = M.npcs.find(n => n.on && n.x === x && n.y === y); if (!n) { const o = objAt(x, y); if (o && /mostrador/.test(o.id)) { const [dx, dy] = DIR[M.P.dir]; n = M.npcs.find(n => n.on && n.x === x + dx && n.y === y + dy) || (o.D.w > 1 ? M.npcs.find(n => n.on && n.y === y + dy && Math.abs(n.x - x) <= 1) : null); } } return n; }
 let turnT = 0, bumpT = 0;
 export async function walkLoop(H2) { // H2: hooks {menu, interact, trainer, encounter, trigger, warp}
