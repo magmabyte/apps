@@ -22091,9 +22091,10 @@ Te quiere,=querer / Rosa`;
           await s5.say("estela", "{Mmmmmmm.|Mmmmmmm.|0}", "happy");
           await s5.say("wayra", '{Dice que «aquí» es un trabajo muy aburrido.|She says "here" is a very boring job.|6}', "happy");
           await s5.fade("out", 250);
-          await curado(s5, "z3_estela", e);
+          s5.set("z3_estela");
           s5.hide("estela");
           await s5.fade("in", 250);
+          await curado(s5, "z3_estela", e);
           await s5.say("wayra", "{Está en el corral. ESTÁ. ¡Qué bien suena!|She is in the pen. IS. How good it sounds!|5} {La escalera está libre.|The stairs are free.|4}", "happy");
         },
         async z3_rumi_s(s5) {
@@ -33264,7 +33265,8 @@ Te quiere,=querer / Rosa`;
       touchMode(true);
       awake();
     }
-    if (ui(e) || f || e.button > 0 || L.paused || L.fade > 0.5) return;
+    if (f && e.isPrimary && f.id !== e.pointerId) end2({ pointerId: f.id }, false);
+    if (ui(e) || f || e.button > 0 || L.paused || L.fade > 0.5 && !I.wants("a", 6)) return;
     const [x, y] = local(e);
     f = { id: e.pointerId, x, y, cx: x, cy: y, t: performance.now(), mode: "tap", touch: e.pointerType !== "mouse" };
     if (I.typing) f.mode = "type";
