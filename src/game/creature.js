@@ -48,7 +48,7 @@ export const selfHit = c => Math.min(c.hp - 1, Math.max(1, maxhp(c) / 12 | 0)); 
 // ---- NOMBRAR. hp 0..1. Letters to write, and the chance that it breaks out of the orb although the name was right
 export const nHidden = (n, hp, less = 0) => Math.max(1, Math.ceil(n * Math.min(1, .18 + .95 * hp) - less));
 // o: {clean (no wrong letter), st, gentle (story, legends, golden ones), tries (throws that failed before)}
-export const breakOut = (hp, foeLvl, myLvl, o = {}) => { if (hp <= .2) return .05 * hp / .2; const p = hp < .5 ? .05 + .2 * (hp - .2) / .3 : .25 + .43 * (hp - .5) / .5; return Math.min(.85, p * (1 + Math.max(-.3, Math.min(.5, (foeLvl - myLvl) * .04)))) * (o.clean ? .6 : 1) * (o.st === 'dormido' || o.st === 'paralizado' ? .45 : o.st ? .8 : 1) * (o.gentle ? .45 : 1) * .8 ** (o.tries || 0); };
+export const breakOut = (hp, foeLvl, myLvl, o = {}) => { const p = hp <= .2 ? .05 * hp / .2 : hp < .5 ? .05 + .2 * (hp - .2) / .3 : .25 + .43 * (hp - .5) / .5; return Math.min(hp <= .2 ? .05 : .85, p * (1 + Math.max(-.3, Math.min(.5, (foeLvl - myLvl) * .04)))) * (o.clean ? .6 : 1) * (o.st === 'dormido' || o.st === 'paralizado' ? .45 : o.st ? .8 : 1) * (o.gentle ? .45 : 1) * .8 ** (o.tries || 0); };
 // Rivals play by the player's rules: they collect VOZ (one per turn) and need 3 for a sentence.
 // States: sometimes, never on a target that already has one, never twice in a row. o: {who, last (its move of the turn before)}
 export function foePick(foe, me, fv, turns, o = {}) {
