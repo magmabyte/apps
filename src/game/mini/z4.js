@@ -75,7 +75,7 @@ export async function ritmo(s, o = {}) {
     // ---- clock: the song itself
     const id = cancion(X, bpm, from); let T0 = performance.now() / 1000, useCtx = false; music(id, { restart: true }); await X.tick(); const cur = A.cur; if (A.ctx && A.ctx.state === 'running' && cur?.id === id) { useCtx = true; T0 = cur.t0; } const lat = useCtx ? (A.ctx.outputLatency || 0) : 0; const now = () => ((useCtx ? A.ctx.currentTime - lat : performance.now() / 1000) - T0) / spb - 4; // 4 beats of count-in
     const comp = parseMML(A.tracks[id].ch.find(c => c.i === 'pluck').n).ev; const acorde = b => { const q = ((b + 4) * 2) % 160; const e = comp.filter(e => Math.abs(e.t - q) < 2.2).flatMap(e => e.f); const u = [...new Set(e.map(m => m % 12))].sort((a, b) => a - b); return u.length ? u : [0, 4, 7]; };
-    (o.debug || globalThis.__ritmo)?.({ N, now }); const pads = LANES.map(() => ({ f: 0, w: 0 })), pops = []; let fever = 0, jump = 0, end = false, verdict = null, abajo = 0, tarde = 0; const dedo = () => { abajo = performance.now(); }, pulsa = k => { tarde = Math.min(.25, (performance.now() - abajo) / 1000); X.I.press(k); }; addEventListener('pointerdown', dedo, true); // a tap reports when the finger leaves; what counts is when it came
+    (o.debug || globalThis.__ritmo)?.({ N, now }); const pads = LANES.map(() => ({ f: 0, w: 0 })), pops = []; let fever = 0, jump = 0, end = false, verdict = null, abajo = 0, tarde = 0, puesto = false; const dedo = e => { if (e.isPrimary) { abajo = performance.now(); puesto = true; } }, alza = e => { if (e.isPrimary) puesto = false; }, lleva = () => Math.min(.25, (performance.now() - abajo) / 1000), pulsa = k => { tarde = lleva(); X.I.press(k); }, oye = [['pointerdown', dedo], ['pointerup', alza], ['pointercancel', alza]]; for (const [e, h] of oye) addEventListener(e, h, true); // a tap reports when the finger leaves; what counts is when it came
     const verbAt = b => { let v = F[0]; for (const f of F) if (b >= f.b - 1.1) v = f; return v; };
     const off = X.layer(t => {
       const b = now(), bt = ((b % 1) + 1) % 1, hop = Math.abs(Math.sin(b * Math.PI)) * 4, bar = Math.floor(b); drawBg(t); const fv = verbAt(b), v = fv.v;
@@ -105,8 +105,8 @@ export async function ritmo(s, o = {}) {
     // how: 2 perfect, 1 good, 0 right but early (counts, scores little, does not feed the streak)
     const acierta = (n, i, how) => { n.st = 1; okN++; if (how) { combo++; best = Math.max(best, combo); } score += [30, 60, 100][how] + (how ? Math.min(combo, 20) * 5 : 0); ani = Math.min(1, ani + .045); jump = 14; (porVerbo[n.v.inf] ||= [0, 0])[0]++; const ch = acorde(n.b); nota(72 + ch[i % ch.length] + (i >= ch.length ? 12 : 0)); canta(fv(n)); pops.length = 0; pops.push({ t: 0, a: cap(n.v.f[n.p]), b: enForm(n.v, n.p), c: how > 1 ? '#ffe27a' : '#d8ffd8' }); burst(64, 104, how > 1 ? 16 : 7, { c: [LANES[i][2], '#fff', '#ffe27a'], v: 2, l: 26 }); if (how && (combo === 8 || combo === 16)) { snd('voz'); burst(160, 40, 40, { c: ['#ff6b8a', '#ffd84a', '#6fe08a', '#6ac4ff'], v: 3 }); } };
     while (!end) {
-      await X.tick(); const b = now() - tarde / spb; tarde = 0; if (b < 0 && Math.floor(b) !== clicked) { clicked = Math.floor(b); snd('tickk'); }
-      for (const n of N) if (!n.st && dt(n, b) > WG) { if (n.pronto === n.p) acierta(n, n.p, 0); else falla(n); }
+      await X.tick(); const b1 = now(), b = b1 - tarde / spb, gracia = tarde ? 0 : puesto ? lleva() : 0; /* a finger is down: no note is lost before it lifts */ tarde = 0; if (b1 < 0 && Math.floor(b1) !== clicked) { clicked = Math.floor(b1); snd('tickk'); }
+      for (const n of N) if (!n.st && dt(n, b) - gracia > WG) { if (n.pronto === n.p) acierta(n, n.p, 0); else falla(n); }
       LANES.forEach(([k], i) => { if (!X.I.hit(k)) return; pads[i].f = 1; const cerca = N.filter(n => !n.st && Math.abs(dt(n, b)) <= WG), n = cerca.find(n => n.p === i) || cerca[0]; // two notes close together: the one you meant
         if (n) { if (n.p !== i) { pads[i].w = 1; falla(n, i); } else { const d = (b - n.b) * spb; des = Math.max(-.08, Math.min(.12, des + (d - des) * .12)); acierta(n, i, Math.abs(d - des) <= WP ? 2 : 1); } return; }
         // too early: the answer is kept (the last one counts) and the player learns to wait for the ring
@@ -114,7 +114,7 @@ export async function ritmo(s, o = {}) {
       if (X.I.hit('b')) { quit = true; break; } if (b > 33) end = true;
     }
     if (!quit) { verdict = r + 1 < nR ? '¡Más rápido!' : '¡Bravo!'; canta(X.vkey('celia', verdict)); snd('perfect'); for (let i = 0; i < 4; i++) { burst(50 + i * 72, 50, 20, { c: ['#ff6b8a', '#ffd84a', '#6fe08a', '#6ac4ff'], v: 2.6 }); await X.wait(160); } await X.wait(500); }
-    off(); removeEventListener('pointerdown', dedo, true);
+    off(); for (const [e, h] of oye) removeEventListener(e, h, true);
   }
   for (const [k, [a, b]] of Object.entries(porVerbo)) R.gradeG({ k: 'ritmo' + k, it: { t: VERBOS[k]?.irr ? /rse$/.test(k) ? 'reflexivos' : 'irregulares' : 'presente' } }, a >= b * 2); for (const v of verbs) if (R.seen(v.inf) && porVerbo[v.inf]) R.grade(v.inf, porVerbo[v.inf][0] > porVerbo[v.inf][1]);
   S.flags.z4_desfase = +des.toFixed(3); const ratio = tot ? okN / tot : 0, res = fin(quit ? Math.min(ratio, .4) : ratio, score, best, quit);
