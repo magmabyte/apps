@@ -1,5 +1,5 @@
 // ECOS offline: page from the network when it answers quickly, else from the cache. Voices are big (about 45 MB in all): each pack is kept when a region first needs it, and only until its content changes (?v=…).
-const VOICES = 'ecos-voices', CACHE = 'ecos-b80ab8760f6f', FILES = ["./","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-mask.png"];
+const VOICES = 'ecos-voices', CACHE = 'ecos-0f780ca8ab9a', FILES = ["./","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-mask.png"];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ecos-') && k !== CACHE && k !== VOICES).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
