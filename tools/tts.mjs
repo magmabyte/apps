@@ -9,6 +9,7 @@ for (const v of VOCAB) { add('word', (v.art ? v.art + ' ' : '') + v.es, null, 'w
 for (const z in GRAMMAR) { for (const q of GRAMMAR[z].cloze) add('ex', q.s.replace(/_+/, q.a), null, 'g' + (z <= 3 ? 1 : 2)); for (const q of GRAMMAR[z].frases) add('ex', q.es, null, 'g' + (z <= 3 ? 1 : 2)); }
 for (const e of Object.values(ECOS)) { add('eco', e.name, null, 'e'); add('dex', e.dex, null, 'e'); } for (const m of Object.values(MOVES)) add('call', `¡${m.imp}!`, null, 'e'); for (const m of Object.values(MAPS)) if (!m.indoor) add('place', m.name, null, 'e'); for (const n in PAGES) add('mateo', PAGES[n].map(l => spoken(l)).join(' '), vkey('mateo', 'p' + n), 'm'); for (const g of ['o', 'a']) add('rosa', CARTA_ES(g), null, 'm');
 // dialogue in map data
+Object.assign(CAST, { brujula: ['Paulina', .98] }); // the captain of the caravan
 const looks = {}; const NAMED = new Set(['rosa', 'nico', 'pena', 'lupe', 'inti', 'celia', 'astor', 'alma', 'vega', 'nadie', 'mateo', 'callado_m', 'callada_f', 'tomas', 'don_paco', 'doctora', 'tendero', 'tendera']); const zp = z => 'd' + z;
 for (const m of Object.values(MAPS)) for (const n of m.npcs || []) { (looks[n.id] ||= new Set()).add(NAMED.has(n.id) ? n.id : n.look); const w = NAMED.has(n.id) ? n.id : n.look, p = zp(m.zone); for (const l of n.say || []) { const q = /^([a-z_]+):(?=[{¡¿A-Z…<"])/.exec(l); line(q ? q[1] : w, q ? l.slice(q[0].length) : l, p); } if (n.trainer) for (const k of ['before', 'win', 'after']) for (const l of [].concat(n.trainer[k] || [])) line(w, l, p); }
 // dialogue in code
