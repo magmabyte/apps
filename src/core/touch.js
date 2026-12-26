@@ -50,7 +50,7 @@ const at = e => { const [x, y] = local(e); return [(x - view.x) / view.k - view.
 const arrows = () => Dk.some(d => I.wants(d, 12)); let f = null; const R = 46;
 const ui = e => e.target.closest?.('.chip,.k,.save');
 addEventListener('pointerdown', e => {
-  if (e.pointerType === 'touch') { touchMode(true); awake(); } if (ui(e) || f || e.button > 0 || L.paused || L.fade > .5) return; const [x, y] = local(e); f = { id: e.pointerId, x, y, cx: x, cy: y, t: performance.now(), mode: 'tap', touch: e.pointerType !== 'mouse' };
+  if (e.pointerType === 'touch') { touchMode(true); awake(); } if (f && e.isPrimary && f.id !== e.pointerId) end({ pointerId: f.id }, false); /* its end was lost (a system gesture, a screenshot) */ if (ui(e) || f || e.button > 0 || L.paused || L.fade > .5 && !I.wants('a', 6)) return; /* some stories speak on a black screen: those words must go on, too */ const [x, y] = local(e); f = { id: e.pointerId, x, y, cx: x, cy: y, t: performance.now(), mode: 'tap', touch: e.pointerType !== 'mouse' };
   if (I.typing) f.mode = 'type'; else if (WD && walking()) { f.mode = 'walk'; if (goal) drop(); } else if (!I.zones.length && !arrows()) { f.mode = 'press'; I.press('a'); I.hold('a', true); }
 }, true);
 addEventListener('pointermove', e => {
