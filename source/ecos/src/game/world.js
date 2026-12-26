@@ -1,5 +1,5 @@
 // Overworld: map compiling, rendering, movement, interaction, encounters.
-import { view, OXM, g, W, H, C, mk, text, tw, win, rect, rrect, bake, baked, inject, sheet, desaturate, burst, parts } from '../core/gfx.js'; import { cells, sizeOf } from '../core/ground.js'; import { I } from '../core/input.js'; import { L, tick, wait, layer, tween, E, fade, flash } from '../core/loop.js'; import { snd, music, voice, vkey } from '../core/audio.js';
+import { view, OXM, g, W, H, C, mk, text, tw, win, rect, rrect, bake, baked, inject, sheet, desaturate, burst, parts } from '../core/gfx.js'; import { cells, sizeOf } from '../core/ground.js'; import { I } from '../core/input.js'; import { L, tick, wait, layer, tween, E, fade, flash } from '../core/loop.js'; import { snd, music, voice, vkey, A } from '../core/audio.js';
 import { S, save } from '../core/state.js'; import { GROUND } from '../data/art/tiles.js'; import { OBJECTS_OUT, decorOpt } from '../data/art/objects_out.js'; import { OBJECTS_IN } from '../data/art/objects_in.js'; import { drawBuilding } from '../data/art/buildings.js'; import { LOOKS, drawPerson } from '../data/art/people.js'; import { MAPS, SCRIPTS } from '../data/maps/index.js'; import { WORD } from '../data/vocab/index.js'; import { COL, drawWord, plain, toast, say } from './ui.js'; import { mini } from './ecoart.js'; import { warmTrack } from '../core/audio.js'; import { PORTRAITS } from '../data/art/portraits.js'; import { portrait } from './ui.js';
 export const OBJ = { ...OBJECTS_OUT, ...OBJECTS_IN };
 const DEC = { T: 'arbol', P: 'palmera', N: 'pino', K: 'cactus', B: 'arbusto', F: 'valla', R: 'roca', o: 'flor' };
@@ -34,7 +34,7 @@ export function enter(id, spot, dir) {
   (d.items || []).forEach(([x, y, it, n], i) => { const k = `item:${id}:${i}`; if (!S.flags[k]) M.items.push({ x, y, it, n: n || 1, k }); });
   M.npcs = (d.npcs || []).map(n => ({ ...n, ox: n.x, oy: n.y, px: 0, py: 0, dir: n.dir || 'down', fr: 0, on: ok(n), nt: 60 + Math.random() * 120 })); const P = M.P ||= { px: 0, py: 0, fr: 0, dir: 'down' };
   P.look = S.look; if (spot) { const s = typeof spot === 'string' ? d.spots?.[spot] : spot; if (!s) { console.error('no spot', id, spot); } const [x, y, dd] = s || Object.values(d.spots || {})[0] || [1, 1]; P.x = x; P.y = y; P.dir = dir || dd || P.dir; } P.px = P.py = 0; P.mv = null; M.fol = { x: P.x, y: P.y, px: 0, py: 0, hist: [], hid: true };
-  M.grayK = 1; S.map = id; S.x = P.x; S.y = P.y; S.dir = P.dir; const nz = d.zone || S.zone; S.zone = nz; S.gzone = Math.max(S.gzone || 1, nz); if (prev !== id && !d.indoor && d.name) { banner(d.name); } S.visited[id] = 1; amb();
+  M.grayK = 1; S.map = id; S.x = P.x; S.y = P.y; S.dir = P.dir; const nz = d.zone || S.zone; S.zone = nz; S.gzone = Math.max(S.gzone || 1, nz); if (L.turbo === 1 && !L.bot) for (const p of ['d' + nz, ...['w', 'x'].map(k => k + (nz <= 2 ? 1 : nz <= 4 ? 2 : 3)), 'g' + (nz <= 3 ? 1 : 2), 'e']) A.preload(p); /* the voices of this region */ if (prev !== id && !d.indoor && d.name) { banner(d.name); } S.visited[id] = 1; amb();
   M.pending = d.enter && SCRIPTS[d.enter] ? d.enter : null; warm(id); return true;
 }
 // ---- bake ahead: everything this map can show (people, portraits with the moods its scripts use, creatures, music) and the maps next door
@@ -100,6 +100,8 @@ layer(draw, 0);
 // ---- colour returns
 export async function colour() { const P = M.P; if (!isGray()) return; snd('colour'); music(null); M.hole = { x: P.x * 16 + 8, y: P.y * 16 + 4, r: 0 }; const f = M.def.gray; await tween(2600, k => { M.hole.r = k * k * 460; if (L.t % 2 === 0) { const a = Math.random() * 6.28; burst(M.hole.x - M.camx + Math.cos(a) * M.hole.r, M.hole.y - M.camy + Math.sin(a) * M.hole.r, 2, { c: ['#ff6b8a', '#ffd84a', '#6fe08a', '#6ac4ff', '#c58aff'], v: 1.2 }); } }); S.flags[f] = true; M.hole = null; amb(); refresh(); }
 // ---- main walking loop
+// is there something in front that A would do something with? (the A button of phones lights up)
+export const noteAt = o => !!(o?.D.word && !S.labels[o.D.word] && WORD[o.D.word]); export function ahead() { const [x, y] = frontCell(); if (facing() || M.items.some(i => i.x === x && i.y === y)) return true; const o = objAt(x, y); return !!(o && (o.opt?.script || o.opt?.text || o.D.word && WORD[o.D.word]) || M.def.water && /[~v]/.test(M.def.ground[y]?.[x] || '')); }
 export function facing() { const [x, y] = frontCell(); let n = M.npcs.find(n => n.on && n.x === x && n.y === y); if (!n) { const o = objAt(x, y); if (o && /mostrador/.test(o.id)) { const [dx, dy] = DIR[M.P.dir]; n = M.npcs.find(n => n.on && n.x === x + dx && n.y === y + dy) || (o.D.w > 1 ? M.npcs.find(n => n.on && n.y === y + dy && Math.abs(n.x - x) <= 1) : null); } } return n; }
 let turnT = 0, bumpT = 0;
 export async function walkLoop(H2) { // H2: hooks {menu, interact, trainer, encounter, trigger, warp}

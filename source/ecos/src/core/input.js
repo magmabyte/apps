@@ -4,7 +4,7 @@ const BYKEY = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight:
 const down = new Set(), q = new Set(), hits = new Set(), raw = new Map(); let rep = {}; const typed = []; let n = 0; const ask = {};
 const DIRS = ['up', 'down', 'left', 'right'];
 export const I = {
-  typing: false, pad: false, touch: false,
+  typing: false, blank: false, /* nothing written yet: Enter means «I don't know» */ pad: false, touch: false,
   zones: [], zone(x, y, w, h, f) { I.zones.push({ x, y, w, h, f }); }, // drawn this frame: places a finger (or the mouse) can press
   // which keys the screen of this moment listens to (asked in the last half second)
   wants: (a, k = 30) => n - (ask[a] ?? -999) < k,
