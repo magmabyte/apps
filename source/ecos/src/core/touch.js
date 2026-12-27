@@ -71,7 +71,7 @@ function steer() { // the stick: eight directions. The world has four: a slant w
 let sig = '', was = false; L.up.push(() => {
   const ty = !!I.typing; if (ty !== was) { was = ty; root.classList.toggle('typing', ty); if (ty) drop(); else I.must = I.blank = false; if (I.touch) refit(); }
   if (WD) { if (f?.mode === 'stick') steer(); else if (goal) follow(); } if (!I.touch) return; hint.hidden = used > 60 || !walking();
-  if (walking()) chips[3].b.classList.toggle('on', WD.ahead()); if (ty) { const w = I.must || !I.blank ? 'OK' : 'No sé'; if (okKey.textContent !== w) okKey.textContent = w; } const s = chips.map(c => +!!c.when()).join(''); if (s !== sig) { sig = s; chips.forEach((c, i) => c.b.hidden = s[i] === '0'); }
+  if (ty) { const w = I.must || !I.blank ? 'OK' : 'No sé'; if (okKey.textContent !== w) okKey.textContent = w; } const s = chips.map(c => +!!c.when()).join(''); if (s !== sig) { sig = s; chips.forEach((c, i) => c.b.hidden = s[i] === '0'); }
 });
 // ---- phone manners
 let lock = null; const awake = async () => { if (lock || document.hidden) return; try { lock = await navigator.wakeLock?.request('screen'); lock?.addEventListener('release', () => { lock = null; }); } catch { lock = null; } };
