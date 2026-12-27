@@ -37,7 +37,7 @@ body.touch #game{box-shadow:none}
 .chips{position:absolute;top:10px;display:flex;flex-direction:column;gap:8px}
 .chips.l{left:12px}.chips.r{right:12px}
 .tc .chip{position:relative;min-width:44px;height:44px;border-radius:12px;font-size:18px;font-weight:700;line-height:1;padding:0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(58,44,100,.86);color:#fff6dc}
-.tc .chip{background:rgba(58,44,100,.5)}.tc .chip.on{background:rgba(216,67,106,.72);box-shadow:0 0 0 2px #ffe27a}
+.tc .chip{background:rgba(58,44,100,.5)}
 .chip small{font-size:11px;font-weight:500}
 .stick{position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;background:rgba(255,246,220,.16);border:2px solid rgba(255,246,220,.5);box-sizing:border-box}
 .stick i{position:absolute;left:22px;top:22px;width:44px;height:44px;border-radius:50%;background:rgba(255,246,220,.85)}
@@ -36370,7 +36370,6 @@ Te quiere,=querer / Rosa`;
     }
     if (!I.touch) return;
     hint2.hidden = used > 60 || !walking();
-    if (walking()) chips[3].b.classList.toggle("on", WD.ahead());
     if (ty) {
       const w2 = I.must || !I.blank ? "OK" : "No sé";
       if (okKey.textContent !== w2) okKey.textContent = w2;
@@ -41809,7 +41808,7 @@ Te quiere,=querer / Rosa`;
   fit();
   addEventListener("resize", fit);
   initTouch();
-  setWorld({ M: M2, S: () => S, solidAt, objAt, ahead, noteAt });
+  setWorld({ M: M2, S: () => S, solidAt, objAt, noteAt });
   var boot = () => {
     initAudio();
   };
