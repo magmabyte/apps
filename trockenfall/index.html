@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Trockenfall</title>
+<meta name="description" content="Ein deutsches Text-Rollenspiel für das Handy, auf dem Grund eines verschwundenen Sees.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#15110d">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Vollkorn:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header id="bild"><div id="maler"></div><div id="schild"><h1 id="ortname">Trockenfall</h1><span id="uhr"></span></div></header>
+<div id="stand"><div><span id="lebent"></span><span class="balken" id="lebenb" role="img"><i></i></span></div><div><span id="kraftt"></span><span class="balken" id="kraftb" role="img"><i></i></span></div><span id="geld"></span></div>
+<main id="buch" aria-live="polite"></main>
+<section id="blatt" hidden></section>
+<nav><button id="n-spiel" aria-pressed="true">Geschichte</button><button id="n-karte" aria-pressed="false">Karte</button><button id="n-tage" aria-pressed="false">Tagebuch</button><button id="n-beutel" aria-pressed="false">Beutel</button><button id="n-mehr" aria-pressed="false">Mehr</button></nav>
+<script src="inhalt/welt.js"></script>
+<script src="inhalt/karte.js"></script>
+<script src="inhalt/wissen.js"></script>
+<script src="inhalt/szenen_1.js"></script>
+<script src="inhalt/szenen_2.js"></script>
+<script src="inhalt/szenen_3.js"></script>
+<script src="inhalt/spiele.js"></script>
+<script src="bild.js"></script>
+<script src="motor.js"></script>
+<script src="melder.js"></script>
+<script src="ansicht.js"></script>
+</body>
+</html>
