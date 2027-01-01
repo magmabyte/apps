@@ -17,7 +17,7 @@ const F = `/functions/v1beta1/regions/${REGION}`;
 const bis = async (pfad, gut) => { for (let i = 0; i < 120; i++) { const x = await api('GET', pfad); if (gut.includes(x.status)) return x; if (x.status === 'error') throw new Error(x.error_message || x.build_message || 'Fehler: ' + pfad); await warte(5000); } throw new Error('Dauert zu lange: ' + pfad); };
 
 const projekte = (await api('GET', `/account/v3/projects?organization_id=${ORG}&page_size=100`)).projects;
-const projekt = projekte.find(p => p.name === PROJEKT) || await api('POST', '/account/v3/projects', { name: PROJEKT, organization_id: ORG, description: 'Trockenfall: Benachrichtigungen' });
+const projekt = projekte.find(p => p.name.toLowerCase() === PROJEKT.toLowerCase()) || await api('POST', '/account/v3/projects', { name: PROJEKT, organization_id: ORG, description: 'Trockenfall: Benachrichtigungen' });
 console.log('Projekt', projekt.name, projekt.id);
 
 const raum = (await api('GET', `${F}/namespaces?project_id=${projekt.id}`)).namespaces.find(n => n.name === 'trockenfall') || await api('POST', F + '/namespaces', { name: 'trockenfall', project_id: projekt.id });
@@ -39,8 +39,8 @@ if (!fn) {
 execFileSync('npm', ['ci', '--omit=dev', '--silent', '--no-audit', '--no-fund']);
 rmSync('function.zip', { force: true }); execFileSync('zip', ['-qr', 'function.zip', 'package.json', 'handler.js', 'node_modules']);
 const zip = readFileSync('function.zip'), ziel = await api('GET', `${F}/functions/${fn.id}/upload-url?content_length=${zip.length}`);
-const kopfz = {}; for (const [k, v] of Object.entries(ziel.headers || {})) if (!/^(host|content-length)$/i.test(k)) kopfz[k] = (v.values || v.value || [v]).join(',');
-const hoch = await fetch(ziel.url, { method: 'PUT', body: zip, headers: { 'Content-Type': 'application/octet-stream', ...kopfz } }); if (!hoch.ok) throw new Error('Hochladen: ' + hoch.status + await hoch.text());
+const kopfz = {}; for (const [k, v] of Object.entries(ziel.headers || {})) if (!/^(host|content-length)$/i.test(k)) kopfz[k] = [v].flat().join(',');
+const hoch = await fetch(ziel.url, { method: 'PUT', body: zip, headers: kopfz }); if (!hoch.ok) throw new Error('Hochladen: ' + hoch.status + await hoch.text());
 await api('POST', `${F}/functions/${fn.id}/deploy`, {}); await warte(5000);
 fn = await bis(`${F}/functions/${fn.id}`, ['ready']);
 console.log('Adresse  https://' + fn.domain_name); console.log('Schlüssel', fn.environment_variables.VAPID_OEFFENTLICH);

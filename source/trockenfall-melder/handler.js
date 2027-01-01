@@ -32,7 +32,8 @@ export function pruefeTimer(liste, jetzt) {
   }
   return aus;
 }
-export const geraet = endpoint => createHash('sha256').update(endpoint).digest('hex').slice(0, 24);
+// Das g vorn muss sein: Scaleway lehnt Namen ab, die mit einer Ziffer beginnen
+export const geraet = endpoint => 'g' + createHash('sha256').update(endpoint).digest('hex').slice(0, 24);
 // CRON kennt nur ganze Minuten (UTC). Aufrunden, damit die Meldung nie vor dem Spiel dran ist, und Scaleway etwas Zeit zum Anlegen lassen.
 export function minute(um, jetzt) { const d = new Date(Math.ceil(Math.max(um, jetzt + GRENZEN.vorlauf) / MIN) * MIN); return `${d.getUTCMinutes()} ${d.getUTCHours()} ${d.getUTCDate()} ${d.getUTCMonth() + 1} *`; }
 
@@ -104,5 +105,5 @@ export async function handle(event) {
     if (typeof d === 'string') { if (event.isBase64Encoded) d = Buffer.from(d, 'base64').toString(); if (d.length > 8000) return gib(413, 'Zu groß'); d = JSON.parse(d); }
   } catch { return gib(400, 'Ungültige Angaben'); }
   try { dienst ??= bau(); return gib(...await dienst(d)); }
-  catch (f) { console.error(f.message); return gib(500, 'Fehler'); }
+  catch (f) { console.error(f.message); return gib(500, 'Fehler: ' + f.message); }
 }

@@ -2,7 +2,7 @@
    Das Spiel schickt nach jedem Speichern die Liste der offenen Timer, aber nur, wenn sie sich geändert hat. */
 const Melder = (() => {
   // Trägt source/trockenfall-melder/einrichten.mjs ein. Solange leer, gibt es den Knopf nicht.
-  const ADRESSE = '', SCHLUESSEL = '';
+  const ADRESSE = 'https://trockenfallzvuxflu8-trockenfall-melder.functions.fnc.fr-par.scw.cloud/', SCHLUESSEL = 'BKHBbkhIEsTNY1mm8minscYsk8o5n9R72i3klUo57DnwS7GgLZkLU4-41XGhGKV7PImyoGXDU0GhJUMnws0iZHk';
   const KEY = 'trockenfall.melder.1', MIN = 60000;
   const merk = { lies: () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }, setz: x => { try { localStorage.setItem(KEY, JSON.stringify({ ...merk.lies(), ...x })); } catch { } } };
   const kann = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;

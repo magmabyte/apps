@@ -6,7 +6,7 @@ import { melder, pruefeAbo, minute, GRENZEN } from './handler.js';
 const abo = (host = 'fcm.googleapis.com', n = 'a') => ({ endpoint: `https://${host}/send/${n}`, keys: { p256dh: randomBytes(65).toString('base64url'), auth: randomBytes(16).toString('base64url') } });
 function aufbau(...status) {
   const m = new Map(), post = []; let uhr = Date.UTC(2027, 0, 31, 23, 50), nr = 0;
-  const plan = { liste: async () => [...m].map(([id, c]) => ({ id, name: c.name })), neu: async (name, schedule, args) => { m.set('c' + nr++, { name, schedule, args }); }, loesch: async id => { m.delete(id); } };
+  const plan = { liste: async () => [...m].map(([id, c]) => ({ id, name: c.name })), neu: async (name, schedule, args) => { assert.match(name, /^[a-z][a-z0-9-]{0,60}[a-z0-9]$/); m.set('c' + nr++, { name, schedule, args }); }, loesch: async id => { m.delete(id); } };
   const w = { m, post, vor: min => { uhr += min * 60000; }, jetzt: () => uhr };
   w.ruf = melder({ plan, sende: async (a, t) => { post.push(JSON.parse(t)); return status.shift() || 201; }, jetzt: () => uhr, warte: async () => {}, takt: 'geheim' });
   w.laeute = () => Promise.all([...m.values()].map(c => w.ruf(c.args)));
@@ -37,4 +37,7 @@ test('fremde Adressen und unsinnige Angaben werden abgelehnt', async () => {
   for (const h of ['web.push.apple.com', 'updates.push.services.mozilla.com', 'wns2-par02p.notify.windows.com']) assert.ok(pruefeAbo(abo(h)), h);
   for (const d of [null, 5, {}, { abo: a }, { abo: a, timer: [t(w, 49 * 60)] }, { abo: a, timer: [t(w, -10)] }, { abo: a, timer: [t(w, 1, 'a-b')] }, { abo: a, timer: Array(GRENZEN.timer + 1).fill(t(w, 1)) }, { abo: a, timer: [{ ...t(w, 1), text: 'x'.repeat(201) }] }]) assert.equal((await w.ruf(d))[0], 400);
   assert.equal((await w.ruf({ takt: 'falsch' }))[0], 403); assert.equal((await w.ruf({ takt: '' }))[0], 403); assert.equal(w.m.size, 0);
+});
+test('Namen der Zeitpläne beginnen immer mit einem Buchstaben', async () => {
+  const w = aufbau(); for (let i = 0; i < 30; i++) assert.equal((await w.ruf({ abo: abo(undefined, 'n' + i), timer: [t(w, 5)] }))[0], 200);
 });
