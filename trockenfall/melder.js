@@ -8,10 +8,10 @@ const Melder = (() => {
   const kann = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-  /* nichts = hier nicht möglich, app = iPhone: erst auf den Startbildschirm, verboten, aus, an */
+  /* nichts = kein Dienst eingetragen, fehlt = der Browser kann es nicht, app = iPhone: erst auf den Startbildschirm, verboten, aus, an */
   function stand() {
     if (!ADRESSE) return 'nichts';
-    if (!kann) return iphone && !navigator.standalone ? 'app' : 'nichts';
+    if (!kann) return iphone && !navigator.standalone ? 'app' : 'fehlt';
     if (Notification.permission === 'denied') return 'verboten';
     return merk.lies().an && Notification.permission === 'granted' ? 'an' : 'aus';
   }

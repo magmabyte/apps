@@ -103,7 +103,7 @@ const Ansicht = (() => {
       if (Melder.stand() === 'app') return blaettern('mehr');      // dort steht, wie es auf dem iPhone geht
       k.disabled = true; k.textContent = 'Einen Moment …';
       try { if (await Melder.an()) { k.textContent = 'Eingeschaltet. Gleich kommt eine Probe.'; return; } k.textContent = 'Nicht erlaubt. Mehr dazu steht unter „Mehr“.'; }
-      catch { k.disabled = false; k.textContent = 'Hat nicht geklappt. Noch einmal versuchen'; }
+      catch (f) { k.disabled = false; k.textContent = 'Hat nicht geklappt. Noch einmal versuchen (' + (f.message || f.name) + ')'; }
     };
     return k;
   }
@@ -111,6 +111,7 @@ const Ansicht = (() => {
     const st = Melder.stand(); if (st === 'nichts') return;
     b.append(el('h2', '', 'Benachrichtigungen'), el('p', '', {
       app: 'Auf dem iPhone geht das nur, wenn das Spiel auf dem Startbildschirm liegt. Tippe in Safari auf „Teilen“, dann auf „Zum Home-Bildschirm“, und öffne das Spiel von dort. Es fängt dort von vorn an. Nimm deinen Spielstand mit dem Sicherungstext von hier unten mit.',
+      fehlt: 'Dieser Browser kann keine Benachrichtigungen empfangen. Öffne das Spiel in einem anderen, zum Beispiel in Chrome oder Firefox. Deinen Spielstand nimmst du mit dem Sicherungstext von hier unten mit.',
       verboten: 'Benachrichtigungen sind für dieses Spiel gesperrt. Erlaube sie in den Einstellungen deines Geräts oder Browsers.',
       aus: 'Du bekommst Bescheid, wenn eine Arbeit fertig ist oder du gebraucht wirst, auch wenn das Spiel zu ist. Dafür merkt sich ein Server die Uhrzeit, den Text und die Adresse deines Browsers, bis die Meldung verschickt ist.',
       an: 'Eingeschaltet. Meldungen kommen bis zu einer Minute nach Ablauf.' }[st]));
@@ -142,8 +143,8 @@ const Ansicht = (() => {
       b.append(el('p', 'leise', 'Zusammen ' + kg.toFixed(1).replace('.', ',') + ' kg.'));
     },
     mehr(b) {
-      b.append(el('h2', '', 'Zeit und Kraft'), el('p', '', 'Für die Geschichte gibt es keine Frist. Du kannst so viele Tage brauchen, wie du willst.'), el('p', '', 'Aber du kannst nicht ewig wach bleiben. Der gelbe Balken zeigt, wie viele Stunden du noch durchhältst. Schwere Arbeit macht schneller müde, Essen hilft etwas. Ist der Balken leer, schläfst du ein, wo du gerade bist, und wirst vielleicht bestohlen.'), el('p', '', 'Am besten erholst du dich nachts in einem richtigen Bett. Draußen schläfst du schlechter. Tagsüber kannst du dich an manchen Orten ausruhen, das bringt weniger.'), el('p', '', 'Manches läuft nebenher in echter Zeit weiter, auch wenn das Spiel zu ist. Du siehst es unter der Karte und im Tagebuch.'));
       melden(b);
+      b.append(el('h2', '', 'Zeit und Kraft'), el('p', '', 'Für die Geschichte gibt es keine Frist. Du kannst so viele Tage brauchen, wie du willst.'), el('p', '', 'Aber du kannst nicht ewig wach bleiben. Der gelbe Balken zeigt, wie viele Stunden du noch durchhältst. Schwere Arbeit macht schneller müde, Essen hilft etwas. Ist der Balken leer, schläfst du ein, wo du gerade bist, und wirst vielleicht bestohlen.'), el('p', '', 'Am besten erholst du dich nachts in einem richtigen Bett. Draußen schläfst du schlechter. Tagsüber kannst du dich an manchen Orten ausruhen, das bringt weniger.'), el('p', '', 'Manches läuft nebenher in echter Zeit weiter, auch wenn das Spiel zu ist. Du siehst es unter der Karte und im Tagebuch.'));
       b.append(el('h2', '', 'Spielstand'), el('p', '', speicherText));
       const ta = el('textarea'); ta.id = 'code'; ta.setAttribute('aria-label', 'Sicherungstext');
       const k1 = el('button', 'knopf', 'Sicherungstext erzeugen und kopieren'); k1.onclick = async () => { ta.value = Motor.code(); try { await navigator.clipboard.writeText(ta.value); k1.textContent = 'Kopiert'; } catch { ta.select(); } };
